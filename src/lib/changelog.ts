@@ -21,6 +21,36 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.11.2",
+    date: "2026-12-20",
+    notes: {
+      en: [
+        "Open folder: a new command in the File menu and a button on the start page. It shows a folder in Files, with no document open as well.",
+        "With no document open, Files starts right under the toolbar and leaves no gap.",
+      ],
+      tr: [
+        "Klasör aç: Dosya menüsünde yeni bir komut ve başlangıç sayfasında bir düğme. Bir klasörü Dosyalar panelinde gösterir; hiç belge açık değilken de çalışır.",
+        "Belge açık değilken Dosyalar paneli araç çubuğunun hemen altından başlar, boşluk bırakmaz.",
+      ],
+      de: [
+        "Ordner öffnen: ein neuer Befehl im Menü „Datei“ und eine Schaltfläche auf der Startseite. Er zeigt einen Ordner unter „Dateien“ an, auch wenn kein Dokument geöffnet ist.",
+        "Ohne geöffnetes Dokument beginnt „Dateien“ direkt unter der Symbolleiste und lässt keine Lücke.",
+      ],
+      es: [
+        "Abrir carpeta: un comando nuevo en el menú Archivo y un botón en la página de inicio. Muestra una carpeta en Archivos, también sin ningún documento abierto.",
+        "Sin ningún documento abierto, Archivos empieza justo debajo de la barra de herramientas y no deja hueco.",
+      ],
+      fr: [
+        "Ouvrir un dossier : une nouvelle commande dans le menu Fichier et un bouton sur la page d’accueil. Elle affiche un dossier dans Fichiers, même sans document ouvert.",
+        "Sans document ouvert, Fichiers commence juste sous la barre d’outils et ne laisse pas de vide.",
+      ],
+      "zh-CN": [
+        "打开文件夹：“文件”菜单中的新命令，起始页上也有相应按钮。它在“文件”面板中显示文件夹，未打开任何文档时同样可用。",
+        "未打开文档时，“文件”面板紧贴工具栏下方，不再留出空隙。",
+      ],
+    },
+  },
+  {
     version: "0.11.1",
     date: "2026-12-20",
     notes: {
