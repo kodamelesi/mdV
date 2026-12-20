@@ -142,6 +142,7 @@ pub fn run() {
             commands::list_claude_plans,
             commands::list_tree_entries,
             commands::list_folder_md_files,
+            commands::scan_document_links,
             commands::quit_app,
             watcher::watch_file,
             watcher::unwatch_file,

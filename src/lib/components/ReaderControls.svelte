@@ -123,165 +123,28 @@
 {/if}
 
 <style>
-  .rc-panel {
-    position: fixed;
-    right: 12px;
-    top: 44px;
-    width: 240px;
-    background: white;
-    border: 1px solid #e5e5ea;
-    border-radius: 10px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
-    z-index: 30;
-    padding: 14px;
-  }
-
-  :global(html.dark) .rc-panel {
-    background: #2c2c2e;
-    border-color: #3a3a3c;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
-  }
-
-  .rc-arrow {
-    position: absolute;
-    top: -5px;
-    right: 60px;
-    width: 10px;
-    height: 10px;
-    background: white;
-    border-left: 1px solid #e5e5ea;
-    border-top: 1px solid #e5e5ea;
-    transform: rotate(45deg);
-  }
-
-  :global(html.dark) .rc-arrow {
-    background: #2c2c2e;
-    border-color: #3a3a3c;
-  }
-
-  .rc-title {
-    font-size: 11px;
-    font-weight: 600;
-    color: #aeaeb2;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin: 0 0 12px;
-  }
-
-  .rc-group {
-    margin-bottom: 14px;
-  }
-
+  /* A pop-over in the shared surface (app.css), like the context menu. */
+  .rc-panel {position:fixed;right:12px;top:48px;width:256px;z-index:30;padding:16px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 16px 48px #08282026,0 3px 9px #08282010;font:13px/1.45 "Segoe UI",sans-serif;}
+  :global(html.dark) .rc-panel {box-shadow:0 18px 48px #0007}
+  .rc-arrow {display:none}
+  .rc-title {font:bold 16px Georgia,serif;letter-spacing:-.3px;margin:0 0 14px}
+  .rc-group {margin-bottom:15px}
   /* Content width has no effect while "Wide" is active — dim + block it so the
      dependency is visible rather than a silently dead slider. */
-  .rc-group.disabled {
-    opacity: 0.4;
-  }
-
-  .rc-group.disabled .rc-range {
-    cursor: not-allowed;
-  }
-
-  .rc-label {
-    font-size: 12px;
-    color: #636366;
-  }
-
-  :global(html.dark) .rc-label {
-    color: #8e8e93;
-  }
-
-  .rc-label-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-  }
-
-  .rc-value {
-    font-size: 11px;
-    font-family: "SF Mono", monospace;
-    color: #aeaeb2;
-  }
-
-  .rc-segmented {
-    display: flex;
-    gap: 1px;
-    background: #e5e5ea;
-    border-radius: 7px;
-    overflow: hidden;
-    margin-top: 6px;
-  }
-
-  :global(html.dark) .rc-segmented {
-    background: #3a3a3c;
-  }
-
-  .rc-seg-btn {
-    flex: 1;
-    padding: 5px 0;
-    font-size: 11px;
-    font-weight: 500;
-    background: #f2f2f7;
-    color: #636366;
-    border: none;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-
-  :global(html.dark) .rc-seg-btn {
-    background: #1c1c1e;
-    color: #8e8e93;
-  }
-
-  .rc-seg-btn:hover {
-    background: #e5e5ea;
-  }
-
-  :global(html.dark) .rc-seg-btn:hover {
-    background: #2c2c2e;
-  }
-
-  .rc-seg-btn.active {
-    background: var(--accent);
-    color: white;
-  }
-
-  :global(html.dark) .rc-seg-btn.active {
-    background: var(--accent);
-    color: white;
-  }
-
-  .rc-range {
-    width: 100%;
-    height: 4px;
-    -webkit-appearance: none;
-    appearance: none;
-    background: #e5e5ea;
-    border-radius: 2px;
-    outline: none;
-  }
-
-  :global(html.dark) .rc-range {
-    background: #3a3a3c;
-  }
-
-  .rc-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--accent);
-    cursor: pointer;
-    border: 2px solid white;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-  }
-
-  :global(html.dark) .rc-range::-webkit-slider-thumb {
-    border-color: #2c2c2e;
-  }
-
-  @media print {
-    .rc-panel { display: none !important; }
-  }
+  .rc-group.disabled {opacity:.4}
+  .rc-group.disabled .rc-range {cursor:not-allowed}
+  .rc-label {font-size:12px;font-weight:600}
+  .rc-label-row {display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .rc-value {font:11px Consolas,monospace;color:var(--muted)}
+  .rc-segmented {display:flex;gap:2px;padding:3px;margin-top:7px;border-radius:10px;background:var(--desk);border:1px solid var(--line)}
+  .rc-seg-btn {flex:1;padding:4px 0;border-radius:7px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:background .12s,color .12s}
+  .rc-seg-btn:hover:not(.active) {color:var(--accent)}
+  .rc-seg-btn:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+  .rc-seg-btn.active {background:#1b5446;color:white}
+  :global(html.dark) .rc-seg-btn.active {background:var(--wash);color:var(--accent)}
+  .rc-range {width:100%;height:4px;-webkit-appearance:none;appearance:none;background:var(--line);border-radius:2px;outline:none;cursor:pointer}
+  .rc-range::-webkit-slider-thumb {-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--paper);box-shadow:0 1px 3px #0003}
+  .rc-range:focus-visible::-webkit-slider-thumb {box-shadow:0 0 0 2px var(--accent)}
+  @media print {.rc-panel {display:none!important}}
 </style>

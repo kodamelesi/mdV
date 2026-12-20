@@ -53,100 +53,20 @@
 {/if}
 
 <style>
-  .lang-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.25);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
-  }
-
-  .lang-dialog {
-    width: 320px;
-    background: white;
-    border: 1px solid #e5e5ea;
-    border-radius: 12px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 4px 16px rgba(0,0,0,0.08);
-    padding: 18px 16px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  :global(html.dark) .lang-dialog {
-    background: #2c2c2e;
-    border-color: #3a3a3c;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-  }
-
-  .lang-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #1c1c1e;
-    margin: 0;
-    text-align: center;
-  }
-
-  :global(html.dark) .lang-title {
-    color: #e5e5e7;
-  }
-
-  .lang-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .lang-option {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 12px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: none;
-    cursor: pointer;
-    transition: background 0.12s, border-color 0.12s;
-  }
-
-  .lang-option:hover {
-    background: #f2f2f7;
-  }
-
-  :global(html.dark) .lang-option:hover {
-    background: #3a3a3c;
-  }
-
-  .lang-option.selected {
-    border-color: var(--accent);
-    background: rgba(69, 148, 117, 0.06);
-  }
-
-  .lang-native {
-    font-size: 14px;
-    font-weight: 500;
-    color: #1c1c1e;
-  }
-
-  :global(html.dark) .lang-native {
-    color: #e5e5e7;
-  }
-
-  .lang-english {
-    font-size: 11px;
-    color: #8e8e93;
-  }
-
-  .lang-hint {
-    font-size: 11px;
-    color: #8e8e93;
-    text-align: center;
-    margin: 0;
-    line-height: 1.4;
-  }
+  /* Same surface as dialog.md-modal and the Settings dialog (app.css). */
+  .lang-backdrop {position:fixed;inset:0;display:flex;justify-content:center;background:#071e1b66;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:60;align-items:center}
+  .lang-dialog {width:min(340px,94vw);padding:22px 12px 14px;display:flex;flex-direction:column;gap:12px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 16px 48px #08282026,0 3px 9px #08282010;font:13px/1.45 "Segoe UI",sans-serif;}
+  :global(html.dark) .lang-dialog {box-shadow:0 18px 48px #0007}
+  .lang-title {font:23px/1.2 Georgia,serif;margin:0;text-align:center}
+  .lang-list {display:flex;flex-direction:column;gap:3px}
+  .lang-option {display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:36px;padding:7px 12px;border-radius:9px;cursor:pointer;transition:background .12s}
+  .lang-option:hover {background:var(--wash);color:var(--accent)}
+  .lang-option:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+  .lang-option.selected {background:#1b5446;color:white}
+  :global(html.dark) .lang-option.selected {background:var(--wash);color:var(--accent)}
+  .lang-native {font-size:14px;font-weight:500}
+  .lang-english {font-size:12px;color:var(--muted)}
+  .lang-option.selected .lang-english {color:inherit;opacity:.75}
+  .lang-hint {font-size:12px;color:var(--muted);text-align:center;margin:0;line-height:1.45}
 </style>

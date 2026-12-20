@@ -6,7 +6,7 @@
     FilePlus2, FolderOpen, Save, SaveAll, Printer, PanelTopClose, CopyX,
     ClipboardPaste, Undo2, Redo2, Scissors, Copy, Clipboard, Scan, Search,
     SunMoon, Focus, Maximize, Minimize, Minus, Square, FolderTree, ListTree,
-    RefreshCw, ChevronRight, Link2, Check
+    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles
   } from "@lucide/svelte";
   import { t, type MessageKey } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
@@ -42,7 +42,7 @@
 
   // Use the same guarded command handlers as the desktop accelerators.
   type Command = "save_as" | "print" | "close_tab" | "close_all_tabs" | "undo" | "redo" |
-    "find" | "toggle_theme" | "zen" | "about" | "check_updates" | "quit";
+    "find" | "toggle_theme" | "zen" | "graph" | "whats_new" | "about" | "check_updates" | "quit";
   function command(name: Command): Action {
     return () => (window as unknown as Record<string, Action>)["__mdhero_" + name]();
   }
@@ -88,6 +88,7 @@
     ],[
       {label:"workspace.files",icon:FolderTree,run:showTree,checked:$treeOpen,disabled:!hasDocument},
       {label:"workspace.outline",icon:ListTree,run:showOutline,checked:$tocVisible,disabled:!hasDocument || !$tocEntries.length},
+      {label:"graph.title",icon:Waypoints,keys:"Ctrl+Shift+G",run:command("graph")},
       {label:"menu.toggleTheme",icon:SunMoon,keys:"Ctrl+Shift+T",run:command("toggle_theme"),divider:true},
       {label:"menu.zenMode",icon:Focus,keys:"Ctrl+Shift+F",run:command("zen"),disabled:!hasDocument},
       {label:fullscreen?"workspace.exitFull":"menu.fullscreen",icon:fullscreen?Minimize:Maximize,run:()=>app.setFullscreen(!fullscreen)}
@@ -96,6 +97,7 @@
       {label:maximized?"workspace.restore":"menu.maximize",icon:Square,run:()=>app.toggleMaximize()},
       {label:"common.close",icon:X,run:()=>app.close(),divider:true}
     ],[
+      {label:"whatsNew.title",icon:Sparkles,run:command("whats_new")},
       {label:"menu.about",icon:Info,run:command("about")},
       {label:"menu.checkUpdates",icon:RefreshCw,run:command("check_updates")}
     ]

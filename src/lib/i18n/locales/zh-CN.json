@@ -404,5 +404,24 @@
     "untitled": "未命名",
     "saveAsNotText": "MDViewer 只能保存 Markdown 或文本文件。请在“{name}”末尾加上 .md 后重试。",
     "saveAsOpenElsewhere": "“{name}”已在另一个标签页中打开。请先关闭该标签页，或换一个名称。"
+  },
+  "graph": {
+    "title": "文档关系图",
+    "count": "{docs} 个文档 · {links} 个链接",
+    "filter": "查找文档…",
+    "fit": "适应窗口",
+    "refresh": "重新扫描",
+    "loading": "正在读取文件夹…",
+    "empty": "此文件夹中没有 Markdown 文档。",
+    "noFolder": "请先打开一个文档或文件夹。关系图显示一个文件夹中的文档及其之间的链接。",
+    "failed": "无法读取该文件夹。",
+    "truncated": "仅显示前 {max} 个文档。",
+    "hint": "点击文档即可打开 · 拖动可移动 · 滚动可缩放",
+    "canvas": "文档及其之间的链接"
+  },
+  "whatsNew": {
+    "title": "新增功能",
+    "current": "当前版本",
+    "allReleases": "在 GitHub 上查看所有版本"
   }
 }

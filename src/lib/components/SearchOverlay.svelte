@@ -172,140 +172,23 @@
 {/if}
 
 <style>
-  .search-bar {
-    position: fixed;
-    top: 44px;
-    right: 12px;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: white;
-    border: 1px solid #e5e5ea;
-    border-radius: 8px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
-    padding: 5px 8px;
-  }
-
-  :global(html.dark) .search-bar {
-    background: #2c2c2e;
-    border-color: #3a3a3c;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-  }
-
-  .search-icon {
-    color: #aeaeb2;
-    flex-shrink: 0;
-  }
-
-  .search-input {
-    width: 200px;
-    padding: 2px 0;
-    font-size: 13px;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: #1c1c1e;
-  }
-
-  :global(html.dark) .search-input {
-    color: #e5e5e7;
-  }
-
-  .search-input::placeholder {
-    color: #aeaeb2;
-  }
-
-  .search-count {
-    font-size: 11px;
-    color: #aeaeb2;
-    min-width: 32px;
-    text-align: center;
-    flex-shrink: 0;
-  }
-
-  .search-nav {
-    display: flex;
-    gap: 1px;
-  }
-
-  .search-nav-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border: none;
-    background: none;
-    color: #636366;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-
-  :global(html.dark) .search-nav-btn {
-    color: #8e8e93;
-  }
-
-  .search-nav-btn:hover:not(:disabled) {
-    background: #f2f2f7;
-  }
-
-  :global(html.dark) .search-nav-btn:hover:not(:disabled) {
-    background: #3a3a3c;
-  }
-
-  .search-nav-btn:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  .search-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border: none;
-    background: none;
-    color: #aeaeb2;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-
-  .search-close:hover {
-    background: #f2f2f7;
-    color: #636366;
-  }
-
-  :global(html.dark) .search-close:hover {
-    background: #3a3a3c;
-    color: #e5e5e7;
-  }
-
+  /* A small bar in the shared surface (app.css). */
+  .search-bar {position:fixed;top:48px;right:12px;z-index:40;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;
+    background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;
+    box-shadow:0 16px 48px #08282026,0 3px 9px #08282010;font:13px "Segoe UI",sans-serif}
+  :global(html.dark) .search-bar {box-shadow:0 18px 48px #0007}
+  .search-bar:focus-within {border-color:var(--accent)}
+  .search-icon {color:var(--accent);flex-shrink:0}
+  .search-input {width:200px;padding:3px 0;font-size:13px;background:transparent;border:none;outline:none;color:var(--ink)}
+  .search-input::placeholder {color:var(--muted)}
+  .search-count {font:11px Consolas,monospace;color:var(--muted);min-width:34px;text-align:center;flex-shrink:0}
+  .search-nav {display:flex;gap:1px}
+  .search-nav-btn,.search-close {display:flex;align-items:center;justify-content:center;width:26px;height:26px;color:var(--muted);border-radius:8px;cursor:pointer;transition:background .12s,color .12s}
+  .search-nav-btn:hover:not(:disabled),.search-close:hover {background:var(--wash);color:var(--accent)}
+  .search-nav-btn:focus-visible,.search-close:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+  .search-nav-btn:disabled {opacity:.3;cursor:default}
   /* Highlight styles */
-  :global(mark.mdv-search-highlight) {
-    background-color: #fde68a;
-    color: inherit;
-    padding: 1px 0;
-    border-radius: 2px;
-  }
-
-  :global(html.dark mark.mdv-search-highlight) {
-    background-color: #854d0e;
-  }
-
-  :global(mark.mdv-search-active) {
-    background-color: #f97316 !important;
-    color: white !important;
-  }
-
-  :global(html.dark mark.mdv-search-active) {
-    background-color: #ea580c !important;
-  }
-
-  @media print {
-    .search-bar { display: none !important; }
-  }
+  :global(mark.mdv-search-highlight) {background-color:color-mix(in srgb,var(--rust) 26%,transparent);color:inherit;padding:1px 0;border-radius:3px}
+  :global(mark.mdv-search-active) {background-color:var(--rust)!important;color:var(--paper)!important}
+  @media print {.search-bar {display:none!important}}
 </style>

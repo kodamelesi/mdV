@@ -20,7 +20,8 @@
      * and opens it in-app or via the OS (issue #30). When omitted, such links
      * fall back to the external opener.
      */
-    onLocalLink?: (href: string) => void;
+    /** `wikilink` is the name of a `[[name]]` link, as written. */
+    onLocalLink?: (href: string, wikilink?: string) => void;
   } = $props();
 
   /** True for hrefs that are real URLs (browser/mail/etc.), not filesystem paths. */
@@ -199,6 +200,20 @@
     });
   }
 
+  /**
+   * A link's address as shown in its tooltip. A local path is shown decoded
+   * (`Toplantı.md`, not `Toplant%C4%B1.md`); a web address is left as written,
+   * so the tooltip never shows a URL as something other than what it is.
+   */
+  function readableHref(href: string): string {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//")) return href;
+    try {
+      return decodeURI(href);
+    } catch {
+      return href;
+    }
+  }
+
   function addLinkTooltips() {
     if (!articleEl) return;
 
@@ -221,7 +236,7 @@
       link.addEventListener("mouseenter", (e) => {
         const href = link.getAttribute("href") ?? "";
         if (!href || href.startsWith("#")) return;
-        tooltipEl!.textContent = href;
+        tooltipEl!.textContent = readableHref(href);
         tooltipEl!.style.display = "block";
         const rect = (e.target as HTMLElement).getBoundingClientRect();
         tooltipEl!.style.left = `${rect.left}px`;
@@ -246,8 +261,9 @@
         hideTooltip();
         // Local file path (no URL scheme, or a file: URL) → let the parent
         // resolve it against the current document and open it (#30).
-        if (onLocalLink && !isUrlHref(href)) {
-          onLocalLink(href);
+        const wikilink = (link as HTMLElement).dataset.wikilink;
+        if (onLocalLink && (wikilink !== undefined || !isUrlHref(href))) {
+          onLocalLink(href, wikilink);
           return;
         }
         // Real URL → external opener (browser, mail client, …).

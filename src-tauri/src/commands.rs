@@ -830,6 +830,269 @@ mod asset_scope_tests {
     }
 }
 
+// --- Document graph ---------------------------------------------------------
+
+/// One Markdown document of a scanned folder, with the link targets found in
+/// it exactly as written. The front end decides which of them point at
+/// another document of the folder.
+#[derive(serde::Serialize, Debug)]
+pub struct LinkedFile {
+    pub name: String,
+    pub path: String,
+    pub rel_path: String,
+    /// `[text](target)` and `[label]: target`, without URLs.
+    pub links: Vec<String>,
+    /// `[[target]]` and `[[target|label]]`.
+    pub wikilinks: Vec<String>,
+}
+
+#[derive(serde::Serialize, Debug)]
+pub struct DocumentLinks {
+    pub files: Vec<LinkedFile>,
+    /// True when the folder holds more documents than `MAX_GRAPH_FILES`.
+    pub truncated: bool,
+}
+
+/// A graph of more documents than this is unreadable and slow to lay out.
+const MAX_GRAPH_FILES: usize = 1500;
+/// A bigger file is listed, but not read for links.
+const MAX_LINK_SCAN_BYTES: u64 = 2 * 1024 * 1024;
+const SKIPPED_FOLDERS: [&str; 6] = ["node_modules", "target", "dist", "build", "__pycache__", "vendor"];
+
+// `async` keeps the window responsive while a big folder is read.
+#[tauri::command(async)]
+pub fn scan_document_links(folder: String) -> Result<DocumentLinks, String> {
+    let root = Path::new(&folder);
+    if !root.is_dir() {
+        return Ok(DocumentLinks { files: Vec::new(), truncated: false });
+    }
+    let mut files = Vec::new();
+    let mut truncated = false;
+    let mut pending = vec![root.to_path_buf()];
+    'walk: while let Some(dir) = pending.pop() {
+        let Ok(entries) = fs::read_dir(&dir) else { continue };
+        // Sorted, so the same folder always gives the same graph.
+        let mut entries: Vec<_> = entries.flatten().collect();
+        entries.sort_by_key(|e| e.file_name());
+        for entry in entries {
+            let Some(kind) = tree_kind(&entry) else { continue };
+            let path = entry.path();
+            if kind.is_dir() {
+                let name = entry.file_name();
+                if !SKIPPED_FOLDERS.iter().any(|s| name.eq_ignore_ascii_case(s)) {
+                    pending.push(path);
+                }
+                continue;
+            }
+            if !kind.is_file() || !is_markdown(&path) {
+                continue;
+            }
+            if files.len() >= MAX_GRAPH_FILES {
+                truncated = true;
+                break 'walk;
+            }
+            let small = entry.metadata().map(|m| m.len() <= MAX_LINK_SCAN_BYTES).unwrap_or(false);
+            let text = if small { fs::read(&path).ok() } else { None };
+            let (links, wikilinks) = text
+                .map(|bytes| extract_links(&String::from_utf8_lossy(&bytes)))
+                .unwrap_or_default();
+            files.push(LinkedFile {
+                name: entry.file_name().to_string_lossy().into_owned(),
+                rel_path: path.strip_prefix(root).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default(),
+                path: path.to_string_lossy().into_owned(),
+                links,
+                wikilinks,
+            });
+        }
+    }
+    Ok(DocumentLinks { files, truncated })
+}
+
+/// True for `https:`, `mailto:` and the like, which never name a document of
+/// the folder. A Windows drive (`C:\notes\a.md`) is a path, not a scheme.
+fn is_url_target(target: &str) -> bool {
+    if target.starts_with("//") {
+        return true;
+    }
+    let Some(colon) = target.find(':') else { return false };
+    let scheme = &target[..colon];
+    scheme.len() > 1
+        && scheme.starts_with(|c: char| c.is_ascii_alphabetic())
+        && scheme.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '.' | '-'))
+        && !scheme.eq_ignore_ascii_case("file")
+}
+
+/// The link targets in a Markdown text: `(links, wikilinks)`. Code blocks and
+/// code spans are skipped. Anchors (`#heading`) are cut off, since the graph
+/// links documents, not headings.
+pub fn extract_links(text: &str) -> (Vec<String>, Vec<String>) {
+    let mut links = Vec::new();
+    let mut wikilinks = Vec::new();
+    let mut fence: Option<(char, usize)> = None;
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        let marker = trimmed.chars().next().filter(|c| *c == '`' || *c == '~');
+        let run = marker.map_or(0, |m| trimmed.chars().take_while(|c| *c == m).count());
+        if let Some((open, len)) = fence {
+            if marker == Some(open) && run >= len && trimmed[run..].trim().is_empty() {
+                fence = None;
+            }
+            continue;
+        }
+        if run >= 3 {
+            fence = marker.map(|m| (m, run));
+            continue;
+        }
+        // `[label]: target` on a line of its own.
+        if trimmed.starts_with('[') && !trimmed.starts_with("[[") {
+            if let Some(end) = trimmed.find("]:") {
+                // `<a b.md>` may hold spaces; a bare target ends at the first one.
+                let rest = trimmed[end + 2..].trim();
+                let target = match rest.strip_prefix('<') {
+                    Some(angle) => angle.split('>').next(),
+                    None => rest.split_whitespace().next(),
+                };
+                push_link(&mut links, target.unwrap_or(""));
+                continue;
+            }
+        }
+        let chars: Vec<char> = line.chars().collect();
+        let mut i = 0;
+        while i < chars.len() {
+            match chars[i] {
+                '\\' => i += 1,
+                '`' => {
+                    // Skip the code span, when it is closed on this line.
+                    let ticks = chars[i..].iter().take_while(|c| **c == '`').count();
+                    let mut j = i + ticks;
+                    let mut close = None;
+                    while j < chars.len() {
+                        if chars[j] == '`' {
+                            let n = chars[j..].iter().take_while(|c| **c == '`').count();
+                            if n == ticks {
+                                close = Some(j + n);
+                                break;
+                            }
+                            j += n;
+                        } else {
+                            j += 1;
+                        }
+                    }
+                    i = close.unwrap_or(i + ticks) - 1;
+                }
+                '[' if chars.get(i + 1) == Some(&'[') => {
+                    if let Some(len) = chars[i + 2..].windows(2).position(|w| w == [']', ']']) {
+                        let inner: String = chars[i + 2..i + 2 + len].iter().collect();
+                        let target = inner.split(['|', '#']).next().unwrap_or("").trim_end_matches('\\').trim();
+                        if !target.is_empty() && !target.contains(['[', ']']) {
+                            wikilinks.push(target.to_string());
+                            i += len + 3;
+                        }
+                    }
+                }
+                ']' if chars.get(i + 1) == Some(&'(') => {
+                    let start = i + 2;
+                    let mut j = start;
+                    let target: String = if chars.get(start) == Some(&'<') {
+                        while j < chars.len() && chars[j] != '>' {
+                            j += 1;
+                        }
+                        chars[(start + 1).min(j)..j].iter().collect()
+                    } else {
+                        let mut depth = 0;
+                        while j < chars.len() {
+                            match chars[j] {
+                                '(' => depth += 1,
+                                ')' if depth == 0 => break,
+                                ')' => depth -= 1,
+                                c if c.is_whitespace() => break,
+                                _ => {}
+                            }
+                            j += 1;
+                        }
+                        chars[start..j].iter().collect()
+                    };
+                    push_link(&mut links, &target);
+                    i = j.min(chars.len().saturating_sub(1));
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+    }
+    (links, wikilinks)
+}
+
+fn push_link(links: &mut Vec<String>, raw: &str) {
+    let target = raw.split(['#', '?']).next().unwrap_or("").trim();
+    if !target.is_empty() && !is_url_target(target) {
+        links.push(target.to_string());
+    }
+}
+
+#[cfg(test)]
+mod document_links_tests {
+    use super::test_support::scratch;
+    use super::{extract_links, scan_document_links};
+    use std::fs;
+
+    #[test]
+    fn finds_markdown_links_and_wikilinks() {
+        let (links, wiki) = extract_links(
+            "See [a](notes/a.md), [b](<my notes/b c.md> \"title\") and [[Plan]].\n\
+             [[Folder/Deep note|shown]] [[Idea#Part two]] ![[diagram.png]]\n\
+             [ref]: ../other.md#top\n\
+             [paren](a_(1).md)",
+        );
+        assert_eq!(links, ["notes/a.md", "my notes/b c.md", "../other.md", "a_(1).md"]);
+        assert_eq!(wiki, ["Plan", "Folder/Deep note", "Idea", "diagram.png"]);
+    }
+
+    #[test]
+    fn leaves_out_urls_anchors_and_code() {
+        let (links, wiki) = extract_links(
+            "[site](https://example.com/a.md) [mail](mailto:a@b.c) [top](#top) [net](//host/a.md)\n\
+             `[[not a link]]` and ``[x](code.md)`` then \\[[escaped]]\n\
+             ```md\n[[in a block]] [y](block.md)\n```\n\
+             ~~~\n[[tilde]]\n~~~\n\
+             [drive](C:\\notes\\a.md) [[]] [[real]]",
+        );
+        assert_eq!(links, ["C:\\notes\\a.md"]);
+        assert_eq!(wiki, ["real"]);
+    }
+
+    #[test]
+    fn scans_a_folder_and_skips_hidden_and_build_folders() {
+        let dir = scratch("graph");
+        for (file, text) in [
+            ("index.md", "[[Plan]] and [deep](sub/deep.md)"),
+            ("Plan.md", "back to [index](index.md)"),
+            ("sub/deep.md", "nothing"),
+            (".obsidian/hidden.md", "[[index]]"),
+            ("node_modules/pkg/readme.md", "[[index]]"),
+            ("notes.txt", "[[index]]"),
+        ] {
+            let path = dir.join(file);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        }
+        let scan = scan_document_links(dir.to_string_lossy().into_owned()).unwrap();
+        assert!(!scan.truncated);
+        let mut names: Vec<_> = scan.files.iter().map(|f| f.rel_path.replace('\\', "/")).collect();
+        names.sort();
+        assert_eq!(names, ["Plan.md", "index.md", "sub/deep.md"]);
+        let index = scan.files.iter().find(|f| f.name == "index.md").unwrap();
+        assert_eq!(index.wikilinks, ["Plan"]);
+        assert_eq!(index.links, ["sub/deep.md"]);
+    }
+
+    #[test]
+    fn a_missing_folder_is_an_empty_graph() {
+        let scan = scan_document_links(scratch("gone").join("nope").to_string_lossy().into_owned()).unwrap();
+        assert!(scan.files.is_empty());
+    }
+}
+
 #[cfg(test)]
 mod pinned_folder_scan_tests {
     use super::list_folder_md_files;

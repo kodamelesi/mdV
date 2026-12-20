@@ -406,5 +406,24 @@
     "untitled": "Adsız",
     "saveAsNotText": "MDViewer yalnızca Markdown veya metin dosyası kaydedebilir. “{name}” adının sonuna .md ekleyin.",
     "saveAsOpenElsewhere": "“{name}” başka bir sekmede açık. Önce o sekmeyi kapatın veya farklı bir ad seçin."
+  },
+  "graph": {
+    "title": "Belge ağı",
+    "count": "{docs} belge · {links} bağlantı",
+    "filter": "Belge ara…",
+    "fit": "Pencereye sığdır",
+    "refresh": "Yeniden tara",
+    "loading": "Klasör okunuyor…",
+    "empty": "Bu klasörde Markdown belgesi yok.",
+    "noFolder": "Önce bir belge ya da klasör açın. Ağ, bir klasördeki belgeleri ve aralarındaki bağlantıları gösterir.",
+    "failed": "Klasör okunamadı.",
+    "truncated": "Yalnızca ilk {max} belge gösteriliyor.",
+    "hint": "Açmak için belgeye tıklayın · taşımak için sürükleyin · yakınlaştırmak için kaydırın",
+    "canvas": "Belgeler ve aralarındaki bağlantılar"
+  },
+  "whatsNew": {
+    "title": "Yenilikler",
+    "current": "Bu sürüm",
+    "allReleases": "Tüm sürümler GitHub’da"
   }
 }

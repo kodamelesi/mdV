@@ -78,11 +78,25 @@ With a document open, the **Files** button opens the tree on the left. It starts
 
 On Windows the **☰** button at the top left opens the main menu, which follows the theme. Use the arrow keys to move between sections and commands, Enter to choose and Esc to close. Drag the empty part of the top bar to move the window; double-click it to maximize or restore.
 
+## Document graph and wikilinks
+
+Ctrl+Shift+G, or **View → Document graph** in the main menu, shows the Markdown documents of a folder and the links between them in one picture. Each document is a dot and each link a line; well-connected documents are drawn larger and the open document in its own colour.
+
+<div align="center"><img src=".github/assets/en/graph.png" width="760" alt="Document graph"></div>
+
+Click a dot to open the document. Hovering brings out its neighbours, dragging moves it and the wheel zooms. The search box brings out the documents whose name matches, and Enter opens the best match.
+
+The graph scans the folder open in the Files panel. With the panel closed it uses the pinned folder that holds the document, or else the document's own folder. Folders that start with a dot and folders such as `node_modules`, `target`, `dist` and `build` are skipped; at most 1500 documents are shown.
+
+Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[Note|shown text]]`, `[[Note#Heading]]` and `![[image.png]]`. A note is looked up by name anywhere in the folder, not only beside the document, and needs no extension.
+
 ## Privacy and updates
 
 The app works on local files offline. Opening a URL, remote images and sending selected text to an AI provider can use the network.
 
 The update check asks the kodamelesi/mdV repository on GitHub each time the app starts and can be turned off in Settings. From version 0.8.2 on, updates are signed with MDViewer's own key. Versions 0.8.1 and earlier cannot receive them automatically; install the new setup package by hand once.
+
+**What's new** in the main menu lists what changed in each release. It opens by itself once, the first time the app starts after an update.
 
 ## Building on Windows
 
@@ -111,7 +125,7 @@ The updater only accepts packages signed with the private key that matches the p
 pnpm tauri signer generate -w $HOME\.tauri\mdviewer.key
 ```
 
-The version must be the same in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`. For a signed build, pass the private key in the environment:
+The version must be the same in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`. The text of the What's new window is in `src/lib/changelog.ts`; add the new release's notes at the top of the list. `pnpm test` fails if either is missing. For a signed build, pass the private key in the environment:
 
 ```powershell
 $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content $HOME\.tauri\mdviewer.key -Raw

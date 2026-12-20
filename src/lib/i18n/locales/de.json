@@ -406,5 +406,24 @@
     "untitled": "Unbenannt",
     "saveAsNotText": "MDViewer kann nur Markdown- oder Textdateien speichern. Hängen Sie .md an „{name}“ an und versuchen Sie es erneut.",
     "saveAsOpenElsewhere": "„{name}“ ist bereits in einem anderen Tab geöffnet. Schließen Sie zuerst diesen Tab oder wählen Sie einen anderen Namen."
+  },
+  "graph": {
+    "title": "Dokumentgraph",
+    "count": "{docs} Dokumente · {links} Verknüpfungen",
+    "filter": "Dokument suchen…",
+    "fit": "An Fenster anpassen",
+    "refresh": "Erneut einlesen",
+    "loading": "Ordner wird gelesen…",
+    "empty": "In diesem Ordner gibt es keine Markdown-Dokumente.",
+    "noFolder": "Öffnen Sie zuerst ein Dokument oder einen Ordner. Der Graph zeigt die Dokumente eines Ordners und die Verknüpfungen zwischen ihnen.",
+    "failed": "Der Ordner konnte nicht gelesen werden.",
+    "truncated": "Nur die ersten {max} Dokumente werden angezeigt.",
+    "hint": "Zum Öffnen auf ein Dokument klicken · ziehen zum Verschieben · scrollen zum Zoomen",
+    "canvas": "Dokumente und die Verknüpfungen zwischen ihnen"
+  },
+  "whatsNew": {
+    "title": "Neuigkeiten",
+    "current": "Diese Version",
+    "allReleases": "Alle Versionen auf GitHub"
   }
 }

@@ -47,6 +47,12 @@
   import SettingsDialog from "$lib/components/SettingsDialog.svelte";
   import LanguageDialog from "$lib/components/LanguageDialog.svelte";
   import AboutDialog from "$lib/components/AboutDialog.svelte";
+  import GraphView from "$lib/components/GraphView.svelte";
+  import WhatsNewDialog from "$lib/components/WhatsNewDialog.svelte";
+  import { whatsNewDue } from "$lib/changelog";
+  import { getVersion } from "@tauri-apps/api/app";
+  import { graphRoot, scanDocumentLinks } from "$lib/tauri/links";
+  import { resolveWikilink } from "$lib/utils/doc-graph";
   import CustomPromptModal from "$lib/components/CustomPromptModal.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
   import MessageDialog from "$lib/components/MessageDialog.svelte";
@@ -78,6 +84,9 @@
   let settingsVisible = $state(false);
   let languageVisible = $state(false);
   let aboutVisible = $state(false);
+  let whatsNewVisible = $state(false);
+  let appVersion = $state("");
+  let graphVisible = $state(false);
   let customPromptVisible = $state(false);
   let customPromptSelection = $state("");
   // Zen mode lives in settings so it is remembered across launches and the
@@ -113,7 +122,7 @@
   // ESC handler. Each modal's own ESC handler also calls stopPropagation(); the
   // two together cover both focus-inside and focus-outside-modal cases.
   let anyModalVisible = $derived(
-    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || customPromptVisible || lightboxVisible || languageVisible
+    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || graphVisible || customPromptVisible || lightboxVisible || languageVisible
   );
 
   // Reading progress: debounced scroll save + restore guard
@@ -540,7 +549,22 @@
    * new in-app tab, other files (PDF, images, …) open in the OS default app,
    * and a missing target surfaces a toast without disturbing the current tab.
    */
-  async function handleLocalLink(href: string) {
+  /**
+   * The document a `[[name]]` link means when no file of that name sits beside
+   * the linking document: Obsidian looks for it anywhere in the vault. Here
+   * the vault is the folder `graphRoot` gives.
+   */
+  async function findWikilinkTarget(name: string, fromPath: string): Promise<string | null> {
+    const root = graphRoot(fromPath);
+    if (!root) return null;
+    try {
+      return resolveWikilink(name, fromPath, (await scanDocumentLinks(root)).files);
+    } catch {
+      return null;
+    }
+  }
+
+  async function handleLocalLink(href: string, wikilink?: string) {
     const tab = activeTab;
     // paste:// and url:// tabs have no real base dir to resolve against — keep
     // the prior external-opener behavior for their links.
@@ -560,15 +584,19 @@
     target = target.replace(/^file:\/\//i, "");
     if (!target) return;
 
-    const resolved = resolveLocalPath(target, getBaseDir(tab.filePath));
+    let resolved = resolveLocalPath(target, getBaseDir(tab.filePath));
     const name = basename(resolved);
 
     if (!(await pathExists(resolved))) {
-      showToast(translate("page.cantFind", { name }));
-      return;
+      const found = wikilink ? await findWikilinkTarget(wikilink, tab.filePath) : null;
+      if (!found) {
+        showToast(translate("page.cantFind", { name }));
+        return;
+      }
+      resolved = found;
     }
 
-    if (/\.(md|markdown)$/i.test(resolved)) {
+    if (/\.(md|markdown|mdown|mkd|mdx)$/i.test(resolved)) {
       await openFile(resolved);
       return;
     }
@@ -748,7 +776,15 @@
     // First run: ask for a language. The picker highlights the OS-detected
     // one (English when the OS language isn't supported); choosing or
     // dismissing stores a choice, so it only ever appears once.
-    if (!hasChosenLocale()) languageVisible = true;
+    const firstRun = !hasChosenLocale();
+    if (firstRun) languageVisible = true;
+
+    // After an update, show what changed, once. Not over another dialog and
+    // not on a first run, where the language picker is already up.
+    getVersion().then((version) => {
+      appVersion = version;
+      if (whatsNewDue(version, firstRun) && !anyModalVisible) whatsNewVisible = true;
+    }).catch(() => {});
 
     // Expose functions for native menu and OS file-open handlers
     (window as any).__mdhero_open_file = () => { openVisible = true; };
@@ -796,6 +832,12 @@
     };
     (window as any).__mdhero_zen = () => {
       setZen(!zenMode);
+    };
+    (window as any).__mdhero_graph = () => {
+      graphVisible = true;
+    };
+    (window as any).__mdhero_whats_new = () => {
+      whatsNewVisible = true;
     };
     (window as any).__mdhero_about = () => {
       aboutVisible = true;
@@ -1159,6 +1201,13 @@
       return;
     }
 
+    // Ctrl+Shift+G: the document graph.
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "g") {
+      e.preventDefault();
+      if (!anyModalVisible) graphVisible = true;
+      return;
+    }
+
     // Escape — close panels, then optionally close-tab-on-ESC
     if (e.key === "Escape") {
       if (zenMode) { setZen(false); return; }
@@ -1378,6 +1427,8 @@
   <MessageDialog />
   <ContextMenu onCustom={(text) => { customPromptSelection = text; customPromptVisible = true; }} />
   <AboutDialog bind:visible={aboutVisible} />
+  <WhatsNewDialog bind:visible={whatsNewVisible} currentVersion={appVersion} />
+  <GraphView bind:visible={graphVisible} currentPath={activeTab?.filePath ?? ""} onOpen={(path) => openFile(path)} />
   <CustomPromptModal bind:visible={customPromptVisible} selection={customPromptSelection} />
 
   <div class="doc-area">

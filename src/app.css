@@ -161,12 +161,7 @@ html.dark {
   html body .page-root article.md-content th {background:var(--wash);color:var(--ink)}
   html body .page-root article.md-content :is(th,td) {border-color:var(--line)}
   html body .page-root article.md-content :not(pre)>code {background:var(--wash);color:var(--accent)}
-  html body .page-root :is(.lang-dialog,.dialog,.modal,.dropdown,.reader-controls) {background:var(--paper);border-color:var(--line);color:var(--ink);border-radius:14px}
-  html body .page-root :is(.lang-title,.dialog-title) {font:24px Georgia,serif;color:var(--ink)}
-  html body .page-root .lang-option.selected {background:var(--wash);border-color:var(--accent);color:var(--accent)}
-  html body .page-root .lang-option {border-radius:7px}
-  html body .page-root .dialog-header {background:var(--desk);border-color:var(--line)}
-  html body .page-root .settings-section .section-title {color:var(--accent)}
+  html body .page-root .dropdown {background:var(--paper);border-color:var(--line);color:var(--ink);border-radius:14px}
   @media (max-width:600px) {
     html body .page-root article.md-content {padding-inline:18px}
     html body .page-root article.md-content h1 {font-size:1.85em}

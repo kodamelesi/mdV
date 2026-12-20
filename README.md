@@ -78,11 +78,25 @@ Bir belge açıkken **Dosyalar** düğmesi soldaki ağacı açar. İlk dizin bel
 
 Windows'ta sol üstteki **☰** düğmesi temayla uyumlu ana menüyü açar. Ok tuşlarıyla bölümler ve komutlar arasında geçiş yapabilir, Enter ile seçebilir ve Esc ile menüyü kapatabilirsiniz. Pencereyi taşımak için üst çubuğun boş alanından sürükleyin. Aynı alana çift tıklayarak pencereyi büyütün veya eski boyutuna döndürün.
 
+## Belge ağı ve wiki bağlantıları
+
+Ctrl+Shift+G veya ana menüde **Görünüm → Belge ağı**, bir klasördeki Markdown belgelerini ve aralarındaki bağlantıları tek resimde gösterir. Her belge bir nokta, her bağlantı bir çizgidir; çok bağlantılı belgeler daha büyük, açık olan belge farklı renkte çizilir.
+
+<div align="center"><img src=".github/assets/tr/graph.png" width="760" alt="Belge ağı"></div>
+
+Bir noktaya tıklamak belgeyi açar. Üzerine gelince komşuları öne çıkar, sürükleyerek taşıyabilir, tekerlekle yakınlaştırabilirsiniz. Arama kutusu adı uyan belgeleri öne çıkarır, Enter en iyi eşleşmeyi açar.
+
+Ağ, Dosyalar panelinde açık olan klasörü tarar. Panel kapalıysa belgeyi içeren sabitlenmiş klasöre, o da yoksa belgenin kendi klasörüne bakar. Noktayla başlayan klasörler ile `node_modules`, `target`, `dist`, `build` gibi klasörler atlanır; en fazla 1500 belge gösterilir.
+
+Obsidian tarzı bağlantılar önizlemede çalışır ve ağda sayılır: `[[Not]]`, `[[Not|görünen metin]]`, `[[Not#Başlık]]` ve `![[resim.png]]`. Not, yalnızca belgenin yanında değil klasörün tamamında adıyla aranır; uzantı yazmak gerekmez.
+
 ## Gizlilik ve güncellemeler
 
 Uygulama yerel dosyaları çevrimdışı işler. URL açma, uzak resimler ve seçili metni bir yapay zekâ sağlayıcısına gönderme ağ erişimi kullanabilir.
 
 Güncelleme denetimi her açılışta GitHub üzerindeki kodamelesi/mdV deposuna bakar ve ayarlardan kapatılabilir. Güncellemeler 0.8.2 sürümünden itibaren MDViewer'ın kendi anahtarıyla imzalanır. 0.8.1 ve öncesi bu güncellemeleri otomatik alamaz; bu sürümlerde yeni kurulum paketini bir kez elle kurun.
+
+Ana menüdeki **Yenilikler** her sürümde nelerin değiştiğini listeler. Pencere güncellemeden sonraki ilk açılışta bir kez kendiliğinden açılır.
 
 ## Windows üzerinde derleme
 
@@ -111,7 +125,7 @@ Otomatik güncelleme yalnızca `src-tauri/tauri.conf.json` içindeki açık anah
 pnpm tauri signer generate -w $HOME\.tauri\mdviewer.key
 ```
 
-Sürüm numarası `package.json`, `src-tauri/tauri.conf.json` ve `src-tauri/Cargo.toml` dosyalarında aynı olmalıdır. İmzalı derleme için özel anahtarı ortam değişkeniyle verin:
+Sürüm numarası `package.json`, `src-tauri/tauri.conf.json` ve `src-tauri/Cargo.toml` dosyalarında aynı olmalıdır. Yenilikler penceresinin metni `src/lib/changelog.ts` dosyasındadır; yeni sürümün notlarını listenin başına ekleyin. Bu ikisinden biri eksikse `pnpm test` hata verir. İmzalı derleme için özel anahtarı ortam değişkeniyle verin:
 
 ```powershell
 $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content $HOME\.tauri\mdviewer.key -Raw

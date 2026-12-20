@@ -130,6 +130,24 @@ export function installFakeBackend(seed: FakeSeed): void {
         .map((p) => ({ name: p.split("/").pop(), path: p, rel_path: p.slice(root.length), modified: modified.get(p) ?? 0 }))
         .sort((a, b) => b.modified - a.modified);
     },
+    // Like the real scan: each Markdown file with its link targets as written.
+    scan_document_links: ({ folder }) => {
+      const root = String(folder).replace(/\/+$/, "") + "/";
+      const targets = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => m[1].trim());
+      return {
+        truncated: false,
+        files: [...files.keys()]
+          .filter((p) => p.startsWith(root) && /\.(md|markdown|mdown|mkd|mdx)$/i.test(p))
+          .sort()
+          .map((p) => ({
+            name: p.split("/").pop(),
+            path: p,
+            rel_path: p.slice(root.length),
+            links: targets(files.get(p) ?? "", /\]\(([^)#\s]+)[^)]*\)/g).filter((t) => !/^[a-z][a-z0-9+.-]+:/i.test(t)),
+            wikilinks: targets(files.get(p) ?? "", /\[\[([^\]|#]+)[^\]]*\]\]/g),
+          })),
+      };
+    },
     quit_app: () => null,
     watch_file: ({ path }) => {
       watched.add(path);

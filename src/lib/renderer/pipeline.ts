@@ -312,7 +312,66 @@ function buildRenderer(): MarkdownIt {
   instance.use(anchor, { permalink: false, slugify: slugifyHeading });
   addSourceLinePlugin(instance);
   addDirPlugin(instance);
+  addWikilinks(instance);
   return instance;
+}
+
+const WIKI_IMAGE = /\.(png|jpe?g|gif|svg|webp|bmp|avif)$/i;
+const WIKI_FILE = /\.(md|markdown|mdown|mkd|mdx|txt|text|pdf|png|jpe?g|gif|svg|webp|bmp|avif)$/i;
+
+/**
+ * Obsidian-style links: `[[Note]]`, `[[Note|shown text]]`, `[[Note#Heading]]`
+ * and `[[#Heading]]`. `![[picture.png]]` embeds the picture; any other embed
+ * is shown as a link.
+ *
+ * The link carries the name as written in `data-wikilink`. A click first
+ * looks beside the document (the `href`), then for that name anywhere in the
+ * folder, as Obsidian does (`handleLocalLink` in +page.svelte).
+ */
+function addWikilinks(instance: MarkdownIt): void {
+  instance.inline.ruler.before("link", "wikilink", (state, silent) => {
+    const src = state.src;
+    let pos = state.pos;
+    const embed = src.charCodeAt(pos) === 0x21; /* ! */
+    if (embed) pos++;
+    if (src.charCodeAt(pos) !== 0x5b || src.charCodeAt(pos + 1) !== 0x5b) return false;
+    const end = src.indexOf("]]", pos + 2);
+    if (end < 0 || end + 2 > state.posMax) return false;
+    const inner = src.slice(pos + 2, end);
+    if (/[\[\]\n]/.test(inner)) return false;
+    // In a table the bar has to be written `\|`.
+    const bar = inner.search(/\\?\|/);
+    const target = (bar < 0 ? inner : inner.slice(0, bar)).trim();
+    const shown = bar < 0 ? "" : inner.slice(inner.indexOf("|", bar) + 1).trim();
+    const hash = target.indexOf("#");
+    const file = (hash < 0 ? target : target.slice(0, hash)).trim();
+    const heading = hash < 0 ? "" : target.slice(hash + 1).trim();
+    if (!file && !heading) return false;
+
+    const anchor = heading ? "#" + slugifyHeading(heading) : "";
+    const href = file ? encodeURI(WIKI_FILE.test(file) ? file : file + ".md") + anchor : anchor;
+    if (!state.md.validateLink(href)) return false;
+
+    if (!silent) {
+      const label = shown || (file && heading ? `${file} › ${heading}` : file || heading);
+      const text = new state.Token("text", "", 0);
+      text.content = label;
+      if (embed && WIKI_IMAGE.test(file)) {
+        const image = state.push("image", "img", 0);
+        image.attrs = [["src", encodeURI(file)], ["alt", ""]];
+        image.children = [text];
+        image.content = label;
+      } else {
+        const open = state.push("link_open", "a", 1);
+        open.attrs = [["href", href], ["class", "wikilink"]];
+        if (file) open.attrs.push(["data-wikilink", file]);
+        state.push("text", "", 0).content = label;
+        state.push("link_close", "a", -1);
+      }
+    }
+    state.pos = end + 2;
+    return true;
+  });
 }
 
 export async function initRenderer(): Promise<void> {

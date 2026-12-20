@@ -406,5 +406,24 @@
     "untitled": "Untitled",
     "saveAsNotText": "MDViewer can only save Markdown or text files. Add .md to the end of \"{name}\" and try again.",
     "saveAsOpenElsewhere": "\"{name}\" is already open in another tab. Close that tab first, or choose a different name."
+  },
+  "graph": {
+    "title": "Document graph",
+    "count": "{docs} documents · {links} links",
+    "filter": "Find a document…",
+    "fit": "Fit to window",
+    "refresh": "Scan again",
+    "loading": "Reading the folder…",
+    "empty": "No Markdown documents in this folder.",
+    "noFolder": "Open a document or a folder first. The graph shows the documents of one folder and the links between them.",
+    "failed": "The folder couldn’t be read.",
+    "truncated": "Only the first {max} documents are shown.",
+    "hint": "Click a document to open it · drag to move · scroll to zoom",
+    "canvas": "Documents and the links between them"
+  },
+  "whatsNew": {
+    "title": "What’s new",
+    "current": "This version",
+    "allReleases": "All releases on GitHub"
   }
 }
