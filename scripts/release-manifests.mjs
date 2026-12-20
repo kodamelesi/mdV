@@ -36,13 +36,19 @@ const setup = `MDViewer_${version}_x64-setup.exe`;
 const macApp = `MDViewer_${version}_macos-universal.app.tar.gz`;
 const dmg = `MDViewer_${version}_macos-universal.dmg`;
 const appImage = `MDViewer_${version}_amd64.AppImage`;
+const deb = `MDViewer_${version}_amd64.deb`;
 
 // ── latest.json ────────────────────────────────────────────────────────────
 const platforms = {};
 const signed = (name) => ({ signature: readFileSync(join(folder, name + ".sig"), "utf8").trim(), url: url(name) });
 if (has(setup + ".sig")) platforms["windows-x86_64"] = signed(setup);
 if (has(macApp + ".sig")) platforms["darwin-aarch64"] = platforms["darwin-x86_64"] = signed(macApp);
-if (has(appImage + ".sig")) platforms["linux-x86_64"] = signed(appImage);
+// On Linux the updater asks for the kind of package the app was installed
+// from first, and takes "linux-x86_64" when that is not listed. An install
+// from the .deb must be given a .deb: an AppImage is refused there
+// ("invalid updater binary format").
+if (has(appImage + ".sig")) platforms["linux-x86_64"] = platforms["linux-x86_64-appimage"] = signed(appImage);
+if (has(deb + ".sig")) platforms["linux-x86_64-deb"] = signed(deb);
 if (!platforms["windows-x86_64"] || !platforms["darwin-aarch64"]) {
   console.error("The Windows and macOS updater files must both be there: a latest.json without one would stop that platform's updates.");
   process.exit(1);

@@ -179,6 +179,7 @@ jobs:
               cp "$OUT"/appimage/*.AppImage "upload/MDViewer_${VERSION}_amd64.AppImage"
               cp "$OUT"/appimage/*.AppImage.sig "upload/MDViewer_${VERSION}_amd64.AppImage.sig"
               cp "$OUT"/deb/*.deb "upload/MDViewer_${VERSION}_amd64.deb"
+              cp "$OUT"/deb/*.deb.sig "upload/MDViewer_${VERSION}_amd64.deb.sig"
               # The .zsync file is written where the packaging tool ran. It
               # names the AppImage it describes, so the names must agree.
               ZSYNC=$(find . -name '*.AppImage.zsync' -not -path './node_modules/*' -not -path './upload/*' | head -n 1)
