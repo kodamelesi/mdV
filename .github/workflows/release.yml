@@ -1,0 +1,223 @@
+# Builds MDViewer for Windows, macOS and Linux on GitHub's own machines and
+# publishes them as a release.
+#
+# To release: set the version (package.json, src-tauri/Cargo.toml,
+# src-tauri/tauri.conf.json), commit, push, then push a tag of that version:
+#
+#     git tag v0.11.0
+#     git push origin v0.11.0
+#
+# The release appears only when everything is built, with all its files and
+# the latest.json the in-app updater reads. Its text is
+# .github/release-notes/<version>.md when that file exists.
+#
+# From the Actions tab ("Run workflow") it only builds: the files are kept
+# with the run for a week and nothing is published. Give a tag there to
+# publish that tag's release, or to build it again and replace its files.
+#
+# Needs the repository secret TAURI_SIGNING_PRIVATE_KEY, the key the updater
+# trusts (and TAURI_SIGNING_PRIVATE_KEY_PASSWORD if the key has one).
+#
+# Windows and macOS must build for a release to be published. Linux is new and
+# nobody has tried it on a real machine yet: if it fails, the release goes out
+# without it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish (for example v0.11.0). Empty: build only."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.optional }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            optional: false
+          - name: macOS
+            os: macos-latest
+            optional: false
+          - name: Linux
+            # The oldest Ubuntu GitHub offers: an AppImage runs on systems as
+            # new as the one it was built on, or newer.
+            os: ubuntu-22.04
+            optional: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+
+      - name: Check the version
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [ -n "$TAG" ] && [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::The tag is $TAG but the app is version $VERSION."
+            exit 1
+          fi
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file xdg-utils
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --lib
+
+      # The menu bar is the whole menu on macOS; this checks every command is in it.
+      - name: Menu test
+        if: runner.os == 'macOS'
+        working-directory: src-tauri
+        run: cargo test --test menu_window
+
+      - name: Build
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::The secret TAURI_SIGNING_PRIVATE_KEY is not set: the updater files cannot be signed."
+            exit 1
+          fi
+          case "$RUNNER_OS" in
+            Windows)
+              pnpm tauri build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":true}}' ;;
+            macOS)
+              # "-" signs the app ad hoc: without any signature an Apple
+              # Silicon Mac will not start it at all.
+              pnpm tauri build --target universal-apple-darwin --bundles app,dmg \
+                --config '{"bundle":{"createUpdaterArtifacts":true,"macOS":{"signingIdentity":"-"}}}' ;;
+            Linux)
+              pnpm tauri build --bundles appimage,deb --config '{"bundle":{"createUpdaterArtifacts":true}}' ;;
+          esac
+
+      # One name per file, whatever the bundler called it: the updater's
+      # latest.json, winget and Homebrew all point at these names.
+      - name: Collect the files
+        shell: bash
+        run: |
+          mkdir upload
+          case "$RUNNER_OS" in
+            Windows)
+              OUT=src-tauri/target/release
+              cp "$OUT"/bundle/nsis/*-setup.exe "upload/MDViewer_${VERSION}_x64-setup.exe"
+              cp "$OUT"/bundle/nsis/*-setup.exe.sig "upload/MDViewer_${VERSION}_x64-setup.exe.sig"
+              mkdir portable
+              cp "$OUT/mdviewer.exe" portable/MDViewer.exe
+              cp LICENSE portable/LICENSE.txt
+              cp packaging/Baslangic.md portable/Baslangic.md
+              (cd portable && 7z a -tzip ../upload/MDViewer-portable.zip MDViewer.exe LICENSE.txt Baslangic.md)
+              ;;
+            macOS)
+              OUT=src-tauri/target/universal-apple-darwin/release/bundle
+              cp "$OUT"/dmg/*.dmg "upload/MDViewer_${VERSION}_macos-universal.dmg"
+              cp "$OUT"/macos/*.app.tar.gz "upload/MDViewer_${VERSION}_macos-universal.app.tar.gz"
+              cp "$OUT"/macos/*.app.tar.gz.sig "upload/MDViewer_${VERSION}_macos-universal.app.tar.gz.sig"
+              ;;
+            Linux)
+              OUT=src-tauri/target/release/bundle
+              cp "$OUT"/appimage/*.AppImage "upload/MDViewer_${VERSION}_amd64.AppImage"
+              cp "$OUT"/appimage/*.AppImage.sig "upload/MDViewer_${VERSION}_amd64.AppImage.sig"
+              cp "$OUT"/deb/*.deb "upload/MDViewer_${VERSION}_amd64.deb"
+              ;;
+          esac
+          ls -l upload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MDViewer-${{ matrix.name }}
+          path: upload/*
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: build
+    if: inputs.tag != '' || github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: upload
+          pattern: MDViewer-*
+          merge-multiple: true
+
+      # latest.json, and the winget and Homebrew files for this version.
+      - name: Write the manifests
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          ls -l upload
+          node scripts/release-manifests.mjs upload "$VERSION" manifests
+          cp manifests/latest.json upload/latest.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-manifests
+          path: manifests/*
+          retention-days: 30
+
+      - name: Publish the release
+        run: |
+          NOTES=".github/release-notes/$VERSION.md"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" upload/* --clobber
+          elif [ -f "$NOTES" ]; then
+            gh release create "$TAG" upload/* --title "MDViewer $VERSION" --notes-file "$NOTES" --verify-tag
+          else
+            gh release create "$TAG" upload/* --title "MDViewer $VERSION" --generate-notes --verify-tag
+          fi

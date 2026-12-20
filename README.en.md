@@ -42,6 +42,22 @@ Based on the source code of [MDHero 0.2.12](https://github.com/vaibhav-kakde-in/
 <td align="center"><em>Main menu</em></td>
 <td align="center"><em>Settings</em></td>
 </tr>
+<tr>
+<td><img src=".github/assets/en/palette.png" alt="Command palette"></td>
+<td><img src=".github/assets/en/callouts.png" alt="Callouts"></td>
+</tr>
+<tr>
+<td align="center"><em>Command palette</em></td>
+<td align="center"><em>Callouts</em></td>
+</tr>
+<tr>
+<td><img src=".github/assets/en/table.png" alt="Table editing"></td>
+<td><img src=".github/assets/en/replace.png" alt="Find and replace in the folder"></td>
+</tr>
+<tr>
+<td align="center"><em>Table editing</em></td>
+<td align="center"><em>Find and replace in the folder</em></td>
+</tr>
 </table>
 
 ## Download
@@ -51,6 +67,7 @@ The latest version is on the [Releases](https://github.com/kodamelesi/mdV/releas
 - `MDViewer_<version>_x64-setup.exe` installs the app and associates `.md`, `.markdown`, `.mdown` and `.mkd` files with MDViewer.
 - `MDViewer-portable.zip` needs no installation; run the `MDViewer.exe` inside it.
 - `MDViewer_<version>_macos-universal.dmg` is for macOS (Apple Silicon and Intel). Open it and drag MDViewer to the Applications folder.
+- `MDViewer_<version>_amd64.AppImage` and `MDViewer_<version>_amd64.deb` are for Linux (x86-64). Make the AppImage executable and run it (`chmod +x`); the `.deb` installs on Debian and Ubuntu with `sudo apt install ./MDViewer_<version>_amd64.deb`. The Linux version is new and has not been tried on a real machine yet; only the AppImage updates itself.
 
 On Windows, WebView2 Runtime is required. The installers carry no Windows code signature, so SmartScreen may show a warning the first time you run them.
 
@@ -104,8 +121,22 @@ The graph scans the folder open in the Files panel. With the panel closed it use
 
 Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[Note|shown text]]`, `[[Note#Heading]]` and `![[image.png]]`. A note is looked up by name anywhere in the folder, not only beside the document, and needs no extension.
 
+## Commands and the editor
+
+- **Command palette:** Ctrl+Shift+P finds and runs any command of the app as you type.
+- **Go to file:** Ctrl+G opens a document of the folder from a few letters of its name.
+- **Tables:** in the editor, Tab goes to the next cell of a table and Shift+Tab to the previous one; Enter goes down a row and adds one after the last. The columns are lined up on the way. Inserting a table and adding or deleting rows and columns are in the command palette.
+- **Saving automatically:** turned on under Settings → Editor; it writes to the file two seconds after you stop typing and when you leave the window.
+- **Recovery:** unsaved text is kept aside. If the app ends without asking (a crash, a power cut), it comes back at the next start.
+- **Callouts:** Obsidian blocks such as `> [!note]`, `> [!tip]` and `> [!warning]` are drawn as coloured boxes; `> [!note]-` starts folded.
+
 ## Working with notes
 
+- **Renaming:** F2 gives the open document a new name and updates the `[[wiki]]` and Markdown links to it in the folder.
+- **Replace in folder:** the replace field of Search in Folder changes the found text in every document, after asking.
+- **Daily note:** Ctrl+Shift+D opens today's note, making it first when it is not there.
+- **Templates:** Ctrl+Shift+N starts a new document from one in the `Templates` folder. `{{date}}`, `{{time}}` and `{{title}}` are filled in; a template named "Daily" starts the daily notes. The folders are changed under Settings → Editor.
+- **Tag list:** Ctrl+Shift+L lists the folder's tags with their counts; choosing one lists the documents that carry it.
 - **Backlinks:** the Outline panel also lists the documents that link to the open one.
 - **Search in folder:** Ctrl+Shift+H searches every document in the folder and opens a result at its line.
 - **Tags:** `#tag` and `tags:` in the front matter are clickable; a click searches the folder for the tag. The document graph can be filtered by tag.
@@ -144,41 +175,33 @@ pnpm tauri build --bundles nsis
 
 The output is `src-tauri/target/release/mdviewer.exe` and the files under `src-tauri/target/release/bundle/nsis/`. Use `pnpm tauri dev` for development.
 
-## Building for macOS
+## Publishing a release
 
-The macOS version is built with GitHub Actions (`.github/workflows/macos.yml`). It runs by itself when a release is published: it attaches the universal `.dmg` and the updater package to the release and adds the macOS entries to `latest.json`. It can also be started by hand from the Actions tab. Signing the updater package needs the repository secret `TAURI_SIGNING_PRIVATE_KEY`; without it only the `.dmg` is made.
+Releases are built with GitHub Actions (`.github/workflows/release.yml`): the Windows installer and portable zip, a universal `.dmg` for macOS, and an AppImage and `.deb` for Linux. Nothing has to be built on your own machine.
 
-To build by hand on a Mac: `pnpm tauri build --target universal-apple-darwin --bundles app,dmg`.
+1. Set the same version number in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`.
+2. Add the text of the What's New window at the top of the list in `src/lib/changelog.ts`. If either is missing, `pnpm test` fails and no release is made.
+3. If you like, write the text of the release page in `.github/release-notes/<version>.md`; without it GitHub makes one from the commits.
+4. Commit and push, then push the version's tag:
 
-## Publishing a signed release
+```powershell
+git tag v0.11.0
+git push origin v0.11.0
+```
 
-The updater only accepts packages signed with the private key that matches the public key in `src-tauri/tauri.conf.json`. If you fork the repository, generate your own key and replace the `pubkey` field:
+The workflow runs the tests, builds the three platforms and, when all are done, publishes the release with its files and the `latest.json` the app reads for updates. If Windows or macOS fails to build, no release is made; if Linux fails, the release goes out without it. Started by hand from the Actions tab it only builds, and keeps the files for a week.
+
+The same run also makes the winget manifests and the Homebrew cask, as `package-manifests` (`scripts/release-manifests.mjs`).
+
+The macOS package is not signed with an Apple Developer ID, only locally (ad hoc). To build by hand on a Mac: `pnpm tauri build --target universal-apple-darwin --bundles app,dmg`.
+
+### The update key
+
+Automatic updates only accept packages signed with the private key that matches the public key in `src-tauri/tauri.conf.json`. The workflow takes that key from the repository secret `TAURI_SIGNING_PRIVATE_KEY`. If you fork the repository, generate your own key, replace the `pubkey` field and add the private key to your repository as a secret:
 
 ```powershell
 pnpm tauri signer generate -w $HOME\.tauri\mdviewer.key
+gh secret set TAURI_SIGNING_PRIVATE_KEY < $HOME\.tauri\mdviewer.key
 ```
 
-The version must be the same in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`. The text of the What's new window is in `src/lib/changelog.ts`; add the new release's notes at the top of the list. `pnpm test` fails if either is missing. For a signed build, pass the private key in the environment:
-
-```powershell
-$env:TAURI_SIGNING_PRIVATE_KEY = Get-Content $HOME\.tauri\mdviewer.key -Raw
-$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
-pnpm tauri build --bundles nsis --config src-tauri/tauri.release.conf.json
-```
-
-The build writes a `.sig` file next to the installer. The app reads updates from `latest.json` in the latest release; Tauri does not produce this file, so add it to the release by hand:
-
-```json
-{
-  "version": "0.8.2",
-  "pub_date": "2026-12-20T00:19:47Z",
-  "platforms": {
-    "windows-x86_64": {
-      "signature": "<contents of the .sig file>",
-      "url": "https://github.com/kodamelesi/mdV/releases/download/v0.8.2/MDViewer_0.8.2_x64-setup.exe"
-    }
-  }
-}
-```
-
-Keep the private key out of the repository and back it up. If it is lost, installed copies will not accept new updates.
+Never commit the private key, and keep a backup. If the key is lost, installed copies will not accept new updates.

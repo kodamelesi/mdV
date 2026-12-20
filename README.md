@@ -42,6 +42,22 @@ Windows ve macOS için Markdown okuyucu ve düzenleyici.
 <td align="center"><em>Ana menü</em></td>
 <td align="center"><em>Ayarlar</em></td>
 </tr>
+<tr>
+<td><img src=".github/assets/tr/palette.png" alt="Komut paleti"></td>
+<td><img src=".github/assets/tr/callouts.png" alt="Uyarı kutuları"></td>
+</tr>
+<tr>
+<td align="center"><em>Komut paleti</em></td>
+<td align="center"><em>Uyarı kutuları</em></td>
+</tr>
+<tr>
+<td><img src=".github/assets/tr/table.png" alt="Tablo düzenleme"></td>
+<td><img src=".github/assets/tr/replace.png" alt="Klasörde bul ve değiştir"></td>
+</tr>
+<tr>
+<td align="center"><em>Tablo düzenleme</em></td>
+<td align="center"><em>Klasörde bul ve değiştir</em></td>
+</tr>
 </table>
 
 ## İndirme
@@ -51,6 +67,7 @@ Son sürüm [Releases](https://github.com/kodamelesi/mdV/releases/latest) sayfas
 - `MDViewer_<sürüm>_x64-setup.exe` uygulamayı kurar ve `.md`, `.markdown`, `.mdown`, `.mkd` dosyalarını MDViewer ile ilişkilendirir.
 - `MDViewer-portable.zip` kurulum gerektirmez; içindeki `MDViewer.exe` doğrudan çalışır.
 - `MDViewer_<sürüm>_macos-universal.dmg` macOS içindir (Apple Silicon ve Intel). Açıp MDViewer'ı Uygulamalar klasörüne sürükleyin.
+- `MDViewer_<sürüm>_amd64.AppImage` ve `MDViewer_<sürüm>_amd64.deb` Linux içindir (x86-64). AppImage'ı çalıştırılabilir yapıp açın (`chmod +x`); `.deb` Debian ve Ubuntu'da `sudo apt install ./MDViewer_<sürüm>_amd64.deb` ile kurulur. Linux sürümü yenidir ve gerçek bir makinede henüz denenmedi; kendiliğinden güncelleme yalnızca AppImage'da çalışır.
 
 Windows'ta WebView2 Runtime gerekir. Kurulum dosyaları Windows kod imzası taşımadığı için SmartScreen ilk çalıştırmada uyarı gösterebilir.
 
@@ -104,8 +121,22 @@ Ağ, Dosyalar panelinde açık olan klasörü tarar. Panel kapalıysa belgeyi i�
 
 Obsidian tarzı bağlantılar önizlemede çalışır ve ağda sayılır: `[[Not]]`, `[[Not|görünen metin]]`, `[[Not#Başlık]]` ve `![[resim.png]]`. Not, yalnızca belgenin yanında değil klasörün tamamında adıyla aranır; uzantı yazmak gerekmez.
 
+## Komutlar ve düzenleyici
+
+- **Komut paleti:** Ctrl+Shift+P uygulamadaki her komutu yazarak bulup çalıştırır.
+- **Dosyaya git:** Ctrl+G klasördeki bir belgeyi adının birkaç harfiyle açar.
+- **Tablolar:** düzenleyicide tablonun içinde Tab sonraki, Shift+Tab önceki hücreye gider; Enter bir alt satıra iner, son satırda yenisini açar. Sütunlar yol üstünde hizalanır. Tablo ekleme, satır ve sütun ekleme ve silme komut paletindedir.
+- **Otomatik kaydetme:** Ayarlar → Düzenleyici'den açılır; yazmayı bıraktıktan iki saniye sonra ve pencereden ayrılınca dosyaya yazar.
+- **Kurtarma:** kaydedilmemiş metin kenarda tutulur. Uygulama sormadan kapanırsa (çökme, elektrik kesintisi) sonraki açılışta geri gelir.
+- **Uyarı kutuları:** `> [!note]`, `> [!tip]`, `> [!warning]` gibi Obsidian blokları renkli kutu olarak çizilir; `> [!note]-` katlanmış başlar.
+
 ## Notlarla çalışma
 
+- **Yeniden adlandırma:** F2 açık belgeye yeni ad verir ve klasörde ona giden `[[wiki]]` ve Markdown bağlantılarını günceller.
+- **Klasörde değiştirme:** Klasörde Ara penceresindeki değiştirme alanı, bulunan metni bütün belgelerde değiştirir; önce onay ister.
+- **Günlük not:** Ctrl+Shift+D bugünün notunu açar, yoksa oluşturur.
+- **Şablonlar:** Ctrl+Shift+N, `Templates` klasöründeki bir belgeden yeni belge başlatır. `{{date}}`, `{{time}}` ve `{{title}}` doldurulur; "Günlük" adlı şablon günlük notların başlangıcıdır. Klasörler Ayarlar → Düzenleyici'den değişir.
+- **Etiket listesi:** Ctrl+Shift+L klasördeki etiketleri sayılarıyla listeler; birini seçince o etiketi taşıyan belgeler gelir.
 - **Geri bağlantılar:** Başlıklar paneli, açık belgeye bağlantı veren diğer belgeleri de listeler.
 - **Klasörde arama:** Ctrl+Shift+H klasördeki bütün belgelerde arar ve sonucu bulunduğu satırda açar.
 - **Etiketler:** `#etiket` ve ön bilgideki `tags:` tıklanabilir; tıklamak o etiketi klasörde arar. Belge ağı etiketlere göre süzülebilir.
@@ -144,41 +175,33 @@ pnpm tauri build --bundles nsis
 
 Çıktılar `src-tauri/target/release/mdviewer.exe` ve `src-tauri/target/release/bundle/nsis/` altında oluşur. Geliştirme için `pnpm tauri dev` komutunu kullanın.
 
-## macOS için derleme
+## Sürüm yayınlama
 
-macOS sürümü GitHub Actions ile derlenir (`.github/workflows/macos.yml`). Bir sürüm yayınlandığında kendiliğinden çalışır; evrensel `.dmg` dosyasını ve güncelleme paketini sürüme ekler, `latest.json` dosyasına macOS girişlerini yazar. Actions sekmesinden elle de başlatılabilir. Güncelleme paketinin imzalanması için depoda `TAURI_SIGNING_PRIVATE_KEY` sırrı bulunmalıdır; yoksa yalnızca `.dmg` üretilir.
+Sürümler GitHub Actions ile derlenir (`.github/workflows/release.yml`): Windows kurulum paketi ve taşınabilir zip, macOS için evrensel `.dmg`, Linux için AppImage ve `.deb`. Bu bilgisayarda bir şey derlemek gerekmez.
 
-Bir Mac üzerinde elle derlemek için: `pnpm tauri build --target universal-apple-darwin --bundles app,dmg`.
+1. Sürüm numarasını `package.json`, `src-tauri/tauri.conf.json` ve `src-tauri/Cargo.toml` dosyalarında aynı yapın.
+2. Yenilikler penceresinin metnini `src/lib/changelog.ts` dosyasında listenin başına ekleyin. Bu ikisinden biri eksikse `pnpm test` hata verir ve sürüm çıkmaz.
+3. İsterseniz sürüm sayfasının metnini `.github/release-notes/<sürüm>.md` dosyasına yazın; yoksa GitHub commit'lerden üretir.
+4. Commit'leyip gönderin, sonra sürümün etiketini gönderin:
 
-## İmzalı sürüm yayınlama
+```powershell
+git tag v0.11.0
+git push origin v0.11.0
+```
 
-Otomatik güncelleme yalnızca `src-tauri/tauri.conf.json` içindeki açık anahtarın eşi olan özel anahtarla imzalanmış paketleri kabul eder. Depoyu çatallıyorsanız kendi anahtarınızı üretin ve `pubkey` alanını değiştirin:
+İş akışı testleri çalıştırır, üç platformu derler ve hepsi bitince sürümü dosyalarıyla ve uygulamanın güncelleme için okuduğu `latest.json` ile birlikte yayınlar. Windows ve macOS derlenemezse sürüm çıkmaz; Linux derlenemezse sürüm onsuz çıkar. Actions sekmesinden elle başlatılırsa yalnızca derler ve dosyaları bir hafta saklar.
+
+Aynı çalıştırma `package-manifests` adıyla winget manifestlerini ve Homebrew cask dosyasını da üretir (`scripts/release-manifests.mjs`).
+
+macOS paketi bir Apple geliştirici kimliğiyle değil, yalnızca yerel olarak (ad hoc) imzalanır. Bir Mac üzerinde elle derlemek için: `pnpm tauri build --target universal-apple-darwin --bundles app,dmg`.
+
+### Güncelleme anahtarı
+
+Otomatik güncelleme yalnızca `src-tauri/tauri.conf.json` içindeki açık anahtarın eşi olan özel anahtarla imzalanmış paketleri kabul eder. İş akışı bu anahtarı deponun `TAURI_SIGNING_PRIVATE_KEY` sırrından alır. Depoyu çatallıyorsanız kendi anahtarınızı üretin, `pubkey` alanını değiştirin ve özel anahtarı kendi deponuza sır olarak ekleyin:
 
 ```powershell
 pnpm tauri signer generate -w $HOME\.tauri\mdviewer.key
-```
-
-Sürüm numarası `package.json`, `src-tauri/tauri.conf.json` ve `src-tauri/Cargo.toml` dosyalarında aynı olmalıdır. Yenilikler penceresinin metni `src/lib/changelog.ts` dosyasındadır; yeni sürümün notlarını listenin başına ekleyin. Bu ikisinden biri eksikse `pnpm test` hata verir. İmzalı derleme için özel anahtarı ortam değişkeniyle verin:
-
-```powershell
-$env:TAURI_SIGNING_PRIVATE_KEY = Get-Content $HOME\.tauri\mdviewer.key -Raw
-$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
-pnpm tauri build --bundles nsis --config src-tauri/tauri.release.conf.json
-```
-
-Derleme kurulum paketinin yanına bir `.sig` dosyası yazar. Uygulama güncellemeyi son sürümdeki `latest.json` dosyasından okur; Tauri bu dosyayı üretmez, sürüme elle eklenir:
-
-```json
-{
-  "version": "0.8.2",
-  "pub_date": "2026-12-20T00:19:47Z",
-  "platforms": {
-    "windows-x86_64": {
-      "signature": "<.sig dosyasının içeriği>",
-      "url": "https://github.com/kodamelesi/mdV/releases/download/v0.8.2/MDViewer_0.8.2_x64-setup.exe"
-    }
-  }
-}
+gh secret set TAURI_SIGNING_PRIVATE_KEY < $HOME\.tauri\mdviewer.key
 ```
 
 Özel anahtarı depoya eklemeyin ve yedekleyin. Anahtar kaybolursa kurulu sürümler yeni güncellemeleri kabul etmez.
