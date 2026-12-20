@@ -16,7 +16,7 @@ A Markdown viewer and editor for Windows, macOS and Linux.
 
 **English** · [Türkçe](README.md)
 
-**[Download the latest version](https://github.com/kodamelesi/mdV/releases/latest)**
+**[Download the latest version](https://github.com/kodamelesi/mdV/releases/latest)** · [Website](https://kodamelesi.github.io/mdV/en/)
 
 <img src=".github/assets/en/reader.png" width="860" alt="Reading view with the file tree and outline panels">
 

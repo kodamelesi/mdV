@@ -16,7 +16,7 @@ Windows, macOS ve Linux için Markdown okuyucu ve düzenleyici.
 
 [English](README.en.md) · **Türkçe**
 
-**[Son sürümü indir](https://github.com/kodamelesi/mdV/releases/latest)**
+**[Son sürümü indir](https://github.com/kodamelesi/mdV/releases/latest)** · [Web sitesi](https://kodamelesi.github.io/mdV/)
 
 <img src=".github/assets/tr/reader.png" width="860" alt="Dosya ağacı ve başlıklar paneliyle okuma görünümü">
 
