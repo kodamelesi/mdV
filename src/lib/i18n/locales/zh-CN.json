@@ -243,6 +243,8 @@
     "closeTitle": "关闭 (Esc)"
   },
   "settings": {
+    "autoSave": "自动保存",
+    "autoSaveHint": "停止输入两秒后以及离开窗口时，将更改写入文件。尚无文件的新文档仍会询问保存位置。",
     "dailyFolder": "每日笔记文件夹",
     "dailyFolderHint": "“每日笔记”存放笔记的位置，位于所打开的文件夹下。留空则为该文件夹本身。",
     "templateFolder": "模板文件夹",
@@ -351,6 +353,7 @@
     "errOpenUrl": "打开 URL 失败"
   },
   "page": {
+    "draftsRestored": "已恢复上次未保存的更改：{count} 处。保存后才会保留。",
     "loadingRenderer": "正在加载渲染器…",
     "openingFile": "正在打开文件…",
     "saveFailed": "保存失败：{err}",
@@ -564,5 +567,16 @@
     "placeholder": "输入标签…",
     "docsPlaceholder": "带有 #{tag} 的文档…",
     "none": "此文件夹中没有标签。"
+  },
+  "table": {
+    "insert": "插入表格",
+    "row": "在下方添加表格行",
+    "column": "在右侧添加表格列",
+    "deleteRow": "删除表格行",
+    "deleteColumn": "删除表格列",
+    "format": "对齐表格",
+    "needEditor": "请先在编辑器中打开文档。",
+    "needTable": "请先将光标放在表格内。",
+    "inTable": "光标已在表格内。"
   }
 }

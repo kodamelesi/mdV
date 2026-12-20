@@ -40,6 +40,8 @@ export interface ReaderSettings {
   /** Margins of a printed page (#259): the printer's own, or a fixed width. */
   printMargin: PrintMargin;
   /** Where Daily Note keeps its notes, below the open folder; "" is the folder itself. */
+  /** Write a document's changes to its file a moment after typing stops. */
+  autoSave: boolean;
   dailyFolder: string;
   /** The folder, below the open one, whose documents are the templates. */
   templateFolder: string;
@@ -134,6 +136,7 @@ function loadSettings(): ReaderSettings {
     autoCheckUpdates: true,
     tabsPosition: "top",
     printMargin: "default",
+    autoSave: false,
     dailyFolder: "",
     templateFolder: "Templates",
     tabsWidth: DEFAULT_TABS_WIDTH,
@@ -167,6 +170,7 @@ function loadSettings(): ReaderSettings {
         tabsPosition: parsed.tabsPosition === "side" ? "side" : "top",
         tabsWidth: clampTabsWidth(parsed.tabsWidth),
         printMargin: parsed.printMargin in PRINT_MARGINS ? parsed.printMargin : defaults.printMargin,
+        autoSave: storedBoolean(parsed.autoSave, defaults.autoSave),
         dailyFolder: typeof parsed.dailyFolder === "string" ? parsed.dailyFolder : defaults.dailyFolder,
         templateFolder: typeof parsed.templateFolder === "string" ? parsed.templateFolder : defaults.templateFolder,
       };

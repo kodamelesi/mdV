@@ -244,6 +244,8 @@
     "closeTitle": "Cerrar (Esc)"
   },
   "settings": {
+    "autoSave": "Guardar automáticamente",
+    "autoSaveHint": "Escribe tus cambios en el archivo dos segundos después de dejar de escribir, y al salir de la ventana. Los documentos nuevos sin archivo siguen preguntando dónde guardarse.",
     "dailyFolder": "Carpeta de notas diarias",
     "dailyFolderHint": "Donde Nota diaria guarda sus notas, dentro de la carpeta abierta. Vacío: la propia carpeta.",
     "templateFolder": "Carpeta de plantillas",
@@ -353,6 +355,7 @@
     "errOpenUrl": "Error al abrir la URL"
   },
   "page": {
+    "draftsRestored": "Se han recuperado cambios sin guardar de la última vez: {count}. Guárdalos para conservarlos.",
     "loadingRenderer": "Cargando renderizador…",
     "openingFile": "Abriendo archivo…",
     "saveFailed": "Error al guardar: {err}",
@@ -566,5 +569,16 @@
     "placeholder": "Escribe una etiqueta…",
     "docsPlaceholder": "Documentos con #{tag}…",
     "none": "No hay etiquetas en esta carpeta."
+  },
+  "table": {
+    "insert": "Insertar tabla",
+    "row": "Añadir fila de tabla debajo",
+    "column": "Añadir columna de tabla a la derecha",
+    "deleteRow": "Eliminar fila de tabla",
+    "deleteColumn": "Eliminar columna de tabla",
+    "format": "Alinear tabla",
+    "needEditor": "Abre primero el documento en el editor.",
+    "needTable": "Pon primero el cursor dentro de una tabla.",
+    "inTable": "El cursor ya está dentro de una tabla."
   }
 }

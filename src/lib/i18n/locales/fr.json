@@ -244,6 +244,8 @@
     "closeTitle": "Fermer (Échap)"
   },
   "settings": {
+    "autoSave": "Enregistrer automatiquement",
+    "autoSaveHint": "Écrit vos modifications dans le fichier deux secondes après la dernière frappe, et quand vous quittez la fenêtre. Les nouveaux documents sans fichier demandent toujours où aller.",
     "dailyFolder": "Dossier des notes du jour",
     "dailyFolderHint": "Là où Note du jour range ses notes, sous le dossier ouvert. Vide : le dossier lui-même.",
     "templateFolder": "Dossier des modèles",
@@ -353,6 +355,7 @@
     "errOpenUrl": "Échec de l'ouverture de l'URL"
   },
   "page": {
+    "draftsRestored": "Des modifications non enregistrées de la dernière fois ont été récupérées : {count}. Enregistrez-les pour les garder.",
     "loadingRenderer": "Chargement du moteur de rendu…",
     "openingFile": "Ouverture du fichier…",
     "saveFailed": "Échec de l'enregistrement : {err}",
@@ -566,5 +569,16 @@
     "placeholder": "Saisissez une étiquette…",
     "docsPlaceholder": "Documents étiquetés #{tag}…",
     "none": "Ce dossier ne contient aucune étiquette."
+  },
+  "table": {
+    "insert": "Insérer un tableau",
+    "row": "Ajouter une ligne de tableau en dessous",
+    "column": "Ajouter une colonne de tableau à droite",
+    "deleteRow": "Supprimer la ligne du tableau",
+    "deleteColumn": "Supprimer la colonne du tableau",
+    "format": "Aligner le tableau",
+    "needEditor": "Ouvrez d’abord le document dans l’éditeur.",
+    "needTable": "Placez d’abord le curseur dans un tableau.",
+    "inTable": "Le curseur est déjà dans un tableau."
   }
 }

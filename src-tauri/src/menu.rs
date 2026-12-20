@@ -204,6 +204,13 @@ pub fn create_menu_with<R: Runtime>(
             &separator()?,
             &item("find", "menu.find", "Find...")?,
             &item("folder_search", "folderSearch.title", "Search in Folder")?,
+            &separator()?,
+            &item("table_insert", "table.insert", "Insert Table")?,
+            &item("table_row", "table.row", "Add Table Row")?,
+            &item("table_column", "table.column", "Add Table Column")?,
+            &item("table_delete_row", "table.deleteRow", "Delete Table Row")?,
+            &item("table_delete_column", "table.deleteColumn", "Delete Table Column")?,
+            &item("table_format", "table.format", "Align Table")?,
         ],
     )?;
 

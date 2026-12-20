@@ -6,7 +6,7 @@
     FilePlus2, FolderOpen, Save, SaveAll, Printer, PanelTopClose, CopyX,
     ClipboardPaste, Undo2, Redo2, Scissors, Copy, Clipboard, Scan, Search,
     SunMoon, Focus, Maximize, Minimize, Minus, Square, FolderTree, ListTree,
-    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2, FileSearch, SquareTerminal, PencilLine, CalendarDays, LayoutTemplate, Hash
+    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2, FileSearch, SquareTerminal, PencilLine, CalendarDays, LayoutTemplate, Hash, Table, AlignHorizontalSpaceAround
   } from "@lucide/svelte";
   import { t, type MessageKey } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
@@ -94,6 +94,8 @@
       {label:"menu.copy",icon:Copy,keys:"Ctrl+C",run:()=>edit("copy"),disabled:!hasDocument},
       {label:"menu.paste",icon:Clipboard,keys:"Ctrl+V",run:()=>edit("paste"),disabled:!isEditing},
       {label:"menu.selectAll",icon:Scan,keys:"Ctrl+A",run:()=>edit("selectAll"),disabled:!hasDocument},
+      {label:"table.insert",icon:Table,keys:$shortcuts.table_insert,run:menu("table_insert"),disabled:!isEditing,divider:true},
+      {label:"table.format",icon:AlignHorizontalSpaceAround,keys:$shortcuts.table_format,run:menu("table_format"),disabled:!isEditing},
       {label:"menu.find",icon:Search,keys:$shortcuts.find,run:command("find"),disabled:!hasDocument,divider:true},
       {label:"folderSearch.title",icon:FolderSearch,keys:$shortcuts.folder_search,run:command("folder_search")}
     ],[

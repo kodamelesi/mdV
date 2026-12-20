@@ -244,6 +244,8 @@
     "closeTitle": "Schließen (Esc)"
   },
   "settings": {
+    "autoSave": "Automatisch speichern",
+    "autoSaveHint": "Schreibt Ihre Änderungen zwei Sekunden nach dem letzten Tastendruck in die Datei, und wenn Sie das Fenster verlassen. Neue Dokumente ohne Datei fragen weiterhin nach dem Speicherort.",
     "dailyFolder": "Ordner für Tagesnotizen",
     "dailyFolderHint": "Wo „Tagesnotiz“ ihre Notizen ablegt, unterhalb des geöffneten Ordners. Leer: der Ordner selbst.",
     "templateFolder": "Vorlagenordner",
@@ -353,6 +355,7 @@
     "errOpenUrl": "URL konnte nicht geöffnet werden"
   },
   "page": {
+    "draftsRestored": "Nicht gespeicherte Änderungen vom letzten Mal wurden wiederhergestellt: {count}. Speichern Sie sie, um sie zu behalten.",
     "loadingRenderer": "Renderer wird geladen…",
     "openingFile": "Datei wird geöffnet…",
     "saveFailed": "Speichern fehlgeschlagen: {err}",
@@ -566,5 +569,16 @@
     "placeholder": "Tag eingeben…",
     "docsPlaceholder": "Dokumente mit #{tag}…",
     "none": "In diesem Ordner gibt es keine Tags."
+  },
+  "table": {
+    "insert": "Tabelle einfügen",
+    "row": "Tabellenzeile darunter einfügen",
+    "column": "Tabellenspalte rechts einfügen",
+    "deleteRow": "Tabellenzeile löschen",
+    "deleteColumn": "Tabellenspalte löschen",
+    "format": "Tabelle ausrichten",
+    "needEditor": "Öffnen Sie das Dokument zuerst im Editor.",
+    "needTable": "Setzen Sie den Cursor zuerst in eine Tabelle.",
+    "inTable": "Der Cursor steht bereits in einer Tabelle."
   }
 }

@@ -244,6 +244,8 @@
     "closeTitle": "Close (Esc)"
   },
   "settings": {
+    "autoSave": "Save automatically",
+    "autoSaveHint": "Writes your changes to the file two seconds after you stop typing, and when you leave the window. New documents without a file still ask where to go.",
     "dailyFolder": "Daily notes folder",
     "dailyFolderHint": "Where Daily Note keeps its notes, below the open folder. Empty: the folder itself.",
     "templateFolder": "Templates folder",
@@ -353,6 +355,7 @@
     "errOpenUrl": "Failed to open URL"
   },
   "page": {
+    "draftsRestored": "Unsaved changes from last time were brought back: {count}. Save them to keep them.",
     "loadingRenderer": "Loading renderer...",
     "openingFile": "Opening file...",
     "saveFailed": "Save failed: {err}",
@@ -566,5 +569,16 @@
     "placeholder": "Type a tag…",
     "docsPlaceholder": "Documents tagged #{tag}…",
     "none": "There are no tags in this folder."
+  },
+  "table": {
+    "insert": "Insert Table",
+    "row": "Add Table Row Below",
+    "column": "Add Table Column to the Right",
+    "deleteRow": "Delete Table Row",
+    "deleteColumn": "Delete Table Column",
+    "format": "Align Table",
+    "needEditor": "Open the document in the editor first.",
+    "needTable": "Put the cursor in a table first.",
+    "inTable": "The cursor is already in a table."
   }
 }

@@ -290,6 +290,14 @@
                 </label>
                 <label class="setting-row">
                   <div class="setting-text">
+                    <span class="setting-label">{$t('settings.autoSave')}</span>
+                    <span class="setting-hint">{$t('settings.autoSaveHint')}</span>
+                  </div>
+                  <input type="checkbox" class="setting-switch" checked={$settings.autoSave}
+                    onchange={(e) => settings.update((s) => ({ ...s, autoSave: e.currentTarget.checked }))} />
+                </label>
+                <label class="setting-row">
+                  <div class="setting-text">
                     <span class="setting-label">{$t('settings.dailyFolder')}</span>
                     <span class="setting-hint">{$t('settings.dailyFolderHint')}</span>
                   </div>

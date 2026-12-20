@@ -59,6 +59,7 @@
   import RenameDialog from "$lib/components/RenameDialog.svelte";
   import { createDocument, renameDocument } from "$lib/tauri/links";
   import { dayName, fillTemplate, joinPath } from "$lib/utils/templates";
+  import { clearDrafts, hashText, readDrafts, writeDrafts } from "$lib/utils/drafts";
   import ShortcutsDialog from "$lib/components/ShortcutsDialog.svelte";
   import { COMMANDS, commandFor, shortcuts, type CommandId } from "$lib/shortcuts";
   import { toggleTaskAt } from "$lib/utils/task-toggle";
@@ -945,10 +946,12 @@
     if (activeTab && activeTab.id !== HOME_TAB_ID) {
       const closed = await handleCloseTab(activeTab.id);
       if (closed && tabsBeforeClose === 1) {
+        closeDrafts();
         invoke("quit_app").catch(() => {});
       }
     } else if (tabsBeforeClose === 0) {
       // Active is home tab and no file tabs are open → quit
+      closeDrafts();
       invoke("quit_app").catch(() => {});
     }
     // Else: home tab is active with file tabs in background — do nothing.
@@ -1069,6 +1072,7 @@
         }
       }
       saveProgressNow();
+      closeDrafts();
       invoke("quit_app").catch(() => {});
     };
     (window as any).__mdhero_check_updates = async () => {
@@ -1089,6 +1093,9 @@
     window.addEventListener("wheel", handleWheel, { passive: false });
     // Safety net: if focus leaves while j/k is held, keyup may never fire — stop the loop.
     window.addEventListener("blur", stopScroll);
+    // Leaving the window is a pause in typing too.
+    const saveOnBlur = () => void autoSaveAll();
+    window.addEventListener("blur", saveOnBlur);
     window.addEventListener("scroll", handleScrollForProgress, { passive: true });
     window.addEventListener("beforeunload", saveProgressNow);
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -1115,6 +1122,9 @@
         }
       } catch {}
 
+      // Unsaved text of a run that ended without asking (a crash, a power cut).
+      await recoverDrafts();
+
       // Check for updates (non-blocking, skips in dev)
       checkForUpdates();
 
@@ -1139,6 +1149,7 @@
       stopScroll();
       window.removeEventListener("scroll", handleScrollForProgress);
       window.removeEventListener("beforeunload", saveProgressNow);
+      window.removeEventListener("blur", saveOnBlur);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   });
@@ -1308,6 +1319,12 @@
       // The same keys again close it; the other list takes its place.
       case "palette": if (pickMode || !anyModalVisible) pickMode = pickMode === "commands" ? null : "commands"; break;
       case "quick_open": if (pickMode || !anyModalVisible) pickMode = pickMode === "files" ? null : "files"; break;
+      case "table_insert": tableCommand("insert"); break;
+      case "table_row": tableCommand("row"); break;
+      case "table_column": tableCommand("column"); break;
+      case "table_delete_row": tableCommand("delete_row"); break;
+      case "table_delete_column": tableCommand("delete_column"); break;
+      case "table_format": tableCommand("format"); break;
       case "tags": if (pickMode || !anyModalVisible) pickMode = pickMode === "tags" ? null : "tags"; break;
       case "from_template": if (pickMode || !anyModalVisible) pickMode = pickMode === "templates" ? null : "templates"; break;
       case "daily_note": if (!anyModalVisible) void openDailyNote(); break;
@@ -1317,6 +1334,103 @@
         else if (activeTab) showToast(translate("rename.needFile"));
         break;
     }
+  }
+
+  /** A table command of the menu or the palette: the editor does it, at its cursor. */
+  function tableCommand(action: string) {
+    const editor = document.querySelector<HTMLTextAreaElement>("textarea.editor");
+    if (!editor) { showToast(translate("table.needEditor")); return; }
+    const done = editor.dispatchEvent(new CustomEvent("mdherotable", { detail: action, cancelable: true }));
+    if (!done) showToast(translate(action === "insert" ? "table.inTable" : "table.needTable"));
+  }
+
+  // ── Auto-save and drafts ──────────────────────────────────────────────
+  /** Tabs whose unsaved text can simply be written: they have a file, and it did not change under them. */
+  const autoSavable = (t: Tab) => t.dirty && isFilePath(t.filePath) && !t.diskChanged;
+  let autoSaving = false;
+  let autoSaveFailed = "";
+
+  async function autoSaveAll() {
+    if (autoSaving || !$settings.autoSave) return;
+    autoSaving = true;
+    try {
+      for (const tab of get(tabs).filter(autoSavable)) {
+        const text = tab.editContent;
+        try {
+          await saveFile(tab.filePath, text);
+          const result = renderFull(text, getBaseDir(tab.filePath));
+          await allowAssets(result.assetPaths, tab.filePath);
+          tabStore.markSavedAs(tab.id, text);
+          tabStore.updateTabContent(tab.filePath, text, result.html, result.frontmatter, result.wordCount);
+          if (tabStore.getActiveTab()?.id === tab.id) {
+            docStore.set({ filePath: tab.filePath, fileName: tab.fileName, content: text, renderedHtml: result.html,
+              frontmatter: result.frontmatter, wordCount: result.wordCount, loading: false, error: null });
+          }
+          autoSaveFailed = "";
+        } catch (err) {
+          // Say it once per document, not after every pause in typing.
+          if (autoSaveFailed !== tab.filePath) showToast(translate("page.saveFailed", { err: String(err) }));
+          autoSaveFailed = tab.filePath;
+        }
+      }
+    } finally {
+      autoSaving = false;
+    }
+  }
+
+  // Two seconds after the last change; every change moves $tabs and starts the wait again.
+  $effect(() => {
+    if (!$settings.autoSave || !$tabs.some(autoSavable)) return;
+    const timer = setTimeout(() => void autoSaveAll(), 2000);
+    return () => clearTimeout(timer);
+  });
+
+  /** False until the drafts of the last run were looked at: they must not be written over first. */
+  let draftsReady = $state(false);
+  /** Set when the app is closing by the user's choice: nothing is a draft any more. */
+  let draftsClosed = false;
+
+  function saveDraftsNow() {
+    if (!draftsReady || draftsClosed) return;
+    writeDrafts(get(tabs)
+      .filter((t) => t.dirty && (isFilePath(t.filePath) || t.filePath.startsWith("new://")))
+      .map((t) => ({ path: t.filePath, name: t.fileName, text: t.editContent, base: hashText(t.content) })));
+  }
+
+  function closeDrafts() {
+    draftsClosed = true;
+    clearDrafts();
+  }
+
+  $effect(() => {
+    void $tabs;
+    if (!draftsReady) return;
+    const timer = setTimeout(saveDraftsNow, 1000);
+    return () => clearTimeout(timer);
+  });
+
+  /** Put back the unsaved text the last run ended with, if it ended without asking. */
+  async function recoverDrafts() {
+    const drafts = readDrafts();
+    let count = 0;
+    for (const draft of drafts) {
+      try {
+        if (isFilePath(draft.path) && (await pathExists(draft.path))) {
+          await openFile(draft.path);
+          const tab = get(tabs).find((t) => t.filePath === draft.path);
+          if (!tab || tab.content === draft.text) continue;
+          const changed = hashText(tab.content) !== draft.base;
+          tabStore.setEditing(tab.id, true);
+          tabStore.updateEditContent(tab.id, draft.text);
+          if (changed) tabStore.markDiskChanged(tab.id);
+        } else if (draft.text.trim()) {
+          newDocument(draft.text);
+        } else continue;
+        count++;
+      } catch {}
+    }
+    draftsReady = true;
+    if (count) showToast(translate("page.draftsRestored", { count }));
   }
 
   const isFilePath = (path: string) => !!path && !/^(new|paste|url):\/\//.test(path);

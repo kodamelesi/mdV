@@ -203,6 +203,12 @@ const MENU_KEYS = [
   "notes.dailyNote",
   "notes.fromTemplate",
   "tags.title",
+  "table.insert",
+  "table.row",
+  "table.column",
+  "table.deleteRow",
+  "table.deleteColumn",
+  "table.format",
 ] as const satisfies readonly MessageKey[];
 
 /** The locale last sent to the native menu (null after a failed push, so the

@@ -450,6 +450,22 @@ function createTabStore() {
     );
   }
 
+  /**
+   * `text` was written to the tab's file. Unlike `markSaved`, text typed
+   * while the write was under way stays unsaved: auto-save writes while the
+   * user is typing.
+   */
+  function markSavedAs(id: string, text: string) {
+    tabs.update((ts) =>
+      ts.map((t) => (t.id !== id ? t : { ...t, content: text, dirty: t.editContent !== text, diskChanged: false, lastSavedAt: Date.now() }))
+    );
+  }
+
+  /** The file is not what the tab's unsaved edits started from: Save asks first. */
+  function markDiskChanged(id: string) {
+    tabs.update((ts) => ts.map((t) => (t.id !== id || !t.dirty ? t : { ...t, diskChanged: true })));
+  }
+
   function getLastSavedAt(filePath: string): number {
     const t = get(tabs).find((x) => x.filePath === filePath);
     return t?.lastSavedAt ?? 0;
@@ -497,6 +513,8 @@ function createTabStore() {
     setEditing,
     updateEditContent,
     markSaved,
+    markSavedAs,
+    markDiskChanged,
     getLastSavedAt,
     rebindPath,
     setRendered,

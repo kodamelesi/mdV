@@ -10,6 +10,7 @@
   import { patchLines } from "$lib/utils/line-patch";
   import { diffText, editKind, historyFor, type HistoryState, type TextSelection } from "$lib/utils/edit-history";
   import { formatForShortcut, type FormatEdit } from "$lib/utils/markdown-format";
+  import { insertTable, tableEdit, type TableAction } from "$lib/utils/markdown-table";
   import { isMac } from "$lib/utils/platform";
 
   let {
@@ -211,6 +212,16 @@
       else undo();
     };
     textareaEl?.addEventListener("mdherohistory", onMenuHistory);
+    // The table commands of the menu and the command palette.
+    textareaEl?.addEventListener("mdherotable", (e) => {
+      const ta = textareaEl;
+      if (!ta) return;
+      const action = (e as CustomEvent).detail as TableAction | "insert";
+      ta.focus();
+      const edit = action === "insert" ? insertTable(ta.value, currentSelection()) : tableEdit(ta.value, currentSelection(), action);
+      if (edit) applyFormat(ta, edit);
+      else e.preventDefault();
+    });
     tick().then(() => {
       textareaEl?.setSelectionRange(0,0);
       try {
@@ -260,6 +271,21 @@
   // native menus); `applying` keeps them from being recorded twice.
   let selectionBefore: TextSelection = { start: 0, end: 0 };
   let applying = false;
+
+  // Where the cursor was when focus left. A dialog that closes hands focus
+  // back, and the web view then sometimes puts the cursor at the very start
+  // or the very end (once something was typed in the dialog, for one): a
+  // command from the palette would act on the wrong place. A click sets its
+  // own cursor right after this.
+  let leftAt: TextSelection | null = null;
+  function handleFocus() {
+    const ta = textareaEl;
+    if (ta && leftAt && leftAt.end <= ta.value.length && (ta.selectionStart !== leftAt.start || ta.selectionEnd !== leftAt.end)) {
+      ta.setSelectionRange(leftAt.start, leftAt.end);
+    }
+    leftAt = null;
+    updateActiveLine();
+  }
 
   function currentSelection(): TextSelection {
     return { start: textareaEl?.selectionStart ?? 0, end: textareaEl?.selectionEnd ?? 0 };
@@ -364,6 +390,17 @@
       }
     }
 
+    // In a table, Tab and Shift+Tab go from cell to cell and Enter goes down
+    // a row; the columns are lined up on the way.
+    if ((e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing) {
+      const edit = tableEdit(t.value, currentSelection(), e.key === "Enter" ? "enter" : e.shiftKey ? "prev" : "next");
+      if (edit) {
+        e.preventDefault();
+        applyFormat(t, edit);
+        return;
+      }
+    }
+
     // Tab inserts 2 spaces instead of moving focus
     if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
@@ -419,7 +456,8 @@
       onselect={updateActiveLine}
       onkeyup={updateActiveLine}
       onclick={updateActiveLine}
-      onfocus={updateActiveLine}
+      onfocus={handleFocus}
+      onblur={() => (leftAt = currentSelection())}
       onscroll={syncBackdropScroll}
       class="editor"
       class:with-gutter={showLineNumbers}

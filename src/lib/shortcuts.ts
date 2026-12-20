@@ -15,7 +15,8 @@ export type CommandId =
   | "new_document" | "open" | "paste_md" | "save" | "save_as" | "export_html" | "print" | "close_tab" | "quit"
   | "toggle_edit" | "toggle_raw" | "find" | "folder_search"
   | "files" | "outline" | "graph" | "toggle_theme" | "zen" | "zoom_in" | "zoom_out" | "zoom_reset"
-  | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open" | "rename" | "daily_note" | "from_template" | "tags";
+  | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open" | "rename" | "daily_note" | "from_template" | "tags"
+  | "table_insert" | "table_row" | "table_column" | "table_delete_row" | "table_delete_column" | "table_format";
 
 export type ShortcutGroup = "file" | "edit" | "view";
 
@@ -46,6 +47,12 @@ export const COMMANDS: ShortcutCommand[] = [
   { id: "toggle_raw", group: "edit", label: "shortcuts.toggleRaw", keys: "Ctrl+U" },
   { id: "find", group: "edit", label: "menu.find", keys: "Ctrl+F" },
   { id: "folder_search", group: "edit", label: "folderSearch.title", keys: "Ctrl+Shift+H" },
+  { id: "table_insert", group: "edit", label: "table.insert", keys: "" },
+  { id: "table_row", group: "edit", label: "table.row", keys: "" },
+  { id: "table_column", group: "edit", label: "table.column", keys: "" },
+  { id: "table_delete_row", group: "edit", label: "table.deleteRow", keys: "" },
+  { id: "table_delete_column", group: "edit", label: "table.deleteColumn", keys: "" },
+  { id: "table_format", group: "edit", label: "table.format", keys: "" },
   { id: "files", group: "view", label: "workspace.files", keys: "Ctrl+Shift+B" },
   { id: "outline", group: "view", label: "workspace.outline", keys: "Ctrl+Shift+O" },
   { id: "graph", group: "view", label: "graph.title", keys: "Ctrl+Shift+G" },

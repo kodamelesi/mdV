@@ -244,6 +244,8 @@
     "closeTitle": "Kapat (Esc)"
   },
   "settings": {
+    "autoSave": "Otomatik kaydet",
+    "autoSaveHint": "Yazmayı bıraktıktan iki saniye sonra ve pencereden ayrıldığınızda değişiklikleri dosyaya yazar. Dosyası olmayan yeni belgeler yine nereye kaydedileceğini sorar.",
     "dailyFolder": "Günlük notlar klasörü",
     "dailyFolderHint": "Günlük Not’un notlarını tuttuğu yer; açık klasörün altında. Boşsa klasörün kendisi.",
     "templateFolder": "Şablonlar klasörü",
@@ -353,6 +355,7 @@
     "errOpenUrl": "URL açılamadı"
   },
   "page": {
+    "draftsRestored": "Geçen seferden kalan kaydedilmemiş değişiklikler geri getirildi: {count}. Kalmaları için kaydedin.",
     "loadingRenderer": "Görüntüleyici yükleniyor…",
     "openingFile": "Dosya açılıyor…",
     "saveFailed": "Kaydedilemedi — {err}",
@@ -566,5 +569,16 @@
     "placeholder": "Bir etiket yazın…",
     "docsPlaceholder": "#{tag} etiketli belgeler…",
     "none": "Bu klasörde etiket yok."
+  },
+  "table": {
+    "insert": "Tablo Ekle",
+    "row": "Alta Tablo Satırı Ekle",
+    "column": "Sağa Tablo Sütunu Ekle",
+    "deleteRow": "Tablo Satırını Sil",
+    "deleteColumn": "Tablo Sütununu Sil",
+    "format": "Tabloyu Hizala",
+    "needEditor": "Önce belgeyi düzenleyicide açın.",
+    "needTable": "Önce imleci bir tablonun içine getirin.",
+    "inTable": "İmleç zaten bir tablonun içinde."
   }
 }
