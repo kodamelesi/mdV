@@ -4,7 +4,7 @@ Windows x64 için Markdown okuyucu ve düzenleyici. [MDHero 0.2.12](https://gith
 
 ## Kullanım
 
-`dist/MDViewer.exe` doğrudan çalışır. Windows dosya ilişkilendirmeleri için `dist/MDViewer_0.8.1_x64-setup.exe` paketini kullanın. WebView2 Runtime gerekir. İlk açılışta Türkçe seçilebilir. Dil tercihini daha sonra Ayarlar menüsünden değiştirebilirsiniz.
+`dist/MDViewer.exe` doğrudan çalışır. Windows dosya ilişkilendirmeleri için `dist/MDViewer_0.8.2_x64-setup.exe` paketini kullanın. WebView2 Runtime gerekir. İlk açılışta Türkçe seçilebilir. Dil tercihini daha sonra Ayarlar menüsünden değiştirebilirsiniz.
 
 Yerel dosyaları sürükleyip bırakabilir, Ctrl+O ile açabilir veya komut satırında ilk parametre olarak verebilirsiniz. Ctrl+E düzenlemeye geçer, Ctrl+S kaydeder. Bölünmüş görünümde canlı önizlemeyi sağa veya sola alabilirsiniz. PDF oluşturmak için yazdırma penceresinde Microsoft Print to PDF seçin.
 
