@@ -21,6 +21,30 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.11.1",
+    date: "2026-12-20",
+    notes: {
+      en: [
+        "Documents open from GitLab and Bitbucket addresses again; before, only GitHub and Gist addresses worked.",
+      ],
+      tr: [
+        "GitLab ve Bitbucket adreslerinden belge yeniden açılıyor; önceden yalnızca GitHub ve Gist adresleri çalışıyordu.",
+      ],
+      de: [
+        "Dokumente lassen sich wieder über GitLab- und Bitbucket-Adressen öffnen; zuvor funktionierten nur GitHub- und Gist-Adressen.",
+      ],
+      es: [
+        "Los documentos vuelven a abrirse desde direcciones de GitLab y Bitbucket; antes solo funcionaban las de GitHub y Gist.",
+      ],
+      fr: [
+        "Les documents s’ouvrent de nouveau depuis les adresses GitLab et Bitbucket ; auparavant, seules celles de GitHub et Gist fonctionnaient.",
+      ],
+      "zh-CN": [
+        "可以再次从 GitLab 和 Bitbucket 地址打开文档；此前只有 GitHub 和 Gist 地址可用。",
+      ],
+    },
+  },
+  {
     version: "0.11.0",
     date: "2026-12-20",
     notes: {

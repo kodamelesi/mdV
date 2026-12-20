@@ -648,6 +648,9 @@ pub(crate) mod test_support {
             std::process::id(),
             COUNTER.fetch_add(1, Ordering::SeqCst)
         ));
+        // Windows hands out process ids again, so a folder a past run left
+        // behind can carry this very name; start from an empty one.
+        let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
     }
