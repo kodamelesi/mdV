@@ -56,7 +56,7 @@ WebView2 Runtime gerekir. Kurulum dosyaları Windows kod imzası taşımadığı
 
 Yerel dosyaları sürükleyip bırakabilir, Ctrl+O ile açabilir veya komut satırında ilk parametre olarak verebilirsiniz. Ctrl+E düzenlemeye geçer, Ctrl+S kaydeder. Bölünmüş görünümde canlı önizlemeyi sağa veya sola alabilirsiniz. PDF oluşturmak için yazdırma penceresinde Microsoft Print to PDF seçin.
 
-Kod blokları renklendirilir, KaTeX ile matematik ve Mermaid ile diyagramlar görüntülenir. Ön bilgisinde `marp: true` bulunan belgeler sunum olarak açılabilir.
+Kod blokları renklendirilir, KaTeX ile matematik ve Mermaid ile diyagramlar görüntülenir. `<details>` / `<summary>` ile yazılan açılır bölümler ve görev listeleri desteklenir; `- [>]` süren bir görevi gösterir. Ön bilgisinde `marp: true` bulunan belgeler sunum olarak açılabilir.
 
 Arayüz Türkçe, İngilizce, Almanca, İspanyolca, Fransızca ve Basitleştirilmiş Çince olarak kullanılabilir. Dil ilk açılışta sorulur.
 

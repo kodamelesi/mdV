@@ -56,7 +56,7 @@ WebView2 Runtime is required. The installers carry no Windows code signature, so
 
 Drag and drop local files, open them with Ctrl+O, or pass a file as the first command-line argument. Ctrl+E switches to editing and Ctrl+S saves. In Split view the live preview can sit on the right or the left. To make a PDF, choose Microsoft Print to PDF in the print dialog.
 
-Code blocks are highlighted, math is rendered with KaTeX and diagrams with Mermaid. Documents with `marp: true` in their front matter can open as a presentation.
+Code blocks are highlighted, math is rendered with KaTeX and diagrams with Mermaid. Collapsible sections written with `<details>` / `<summary>` and task lists are supported; `- [>]` marks a task under way. Documents with `marp: true` in their front matter can open as a presentation.
 
 The interface is available in English, Turkish, German, Spanish, French and Simplified Chinese. The app asks for a language on first launch.
 

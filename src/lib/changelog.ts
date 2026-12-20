@@ -16,6 +16,24 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.9.2",
+    date: "2026-12-20",
+    notes: {
+      en: [
+        "The folder of the first document opened is no longer locked while the app runs: it can be renamed or deleted once its documents are closed.",
+        "Collapsible sections written with <details> and <summary> work as on GitHub, also nested and with <details open>.",
+        "- [>] is drawn as a task under way: a half-filled box between the checked and the empty one.",
+        "In the dark theme the tick of a checked task is dark, so it shows on the light green box.",
+      ],
+      tr: [
+        "İlk açılan belgenin klasörü artık uygulama çalışırken kilitli kalmıyor: belgeleri kapatıldıktan sonra yeniden adlandırılabilir ya da silinebilir.",
+        "<details> ve <summary> ile yazılan açılır bölümler GitHub’daki gibi çalışır; iç içe ve <details open> biçiminde de.",
+        "- [>] süren bir görev olarak çizilir: işaretli ve boş kutunun arasında yarısı dolu bir kutu.",
+        "Koyu temada işaretli görevin onay işareti koyu renkte; açık yeşil kutunun üstünde görünür.",
+      ],
+    },
+  },
+  {
     version: "0.9.1",
     date: "2026-12-20",
     notes: {

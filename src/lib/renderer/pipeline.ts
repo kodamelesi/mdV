@@ -270,6 +270,112 @@ function addDirPlugin(mdInstance: MarkdownIt) {
   });
 }
 
+const DETAILS_OPEN = /^<details(\s+open)?\s*>\s*(?:<summary>([\s\S]*?)<\/summary>)?$/i;
+const DETAILS_SUMMARY = /^<summary>([\s\S]*?)<\/summary>$/i;
+const DETAILS_CLOSE = /^<\/details\s*>$/i;
+
+/**
+ * Collapsible sections, as GitHub renders them (#266):
+ *
+ *     <details>
+ *     <summary>Click to expand</summary>
+ *
+ *     Hidden **Markdown**
+ *
+ *     </details>
+ *
+ * Raw HTML stays off (`html: false`). Only a paragraph that is exactly one of
+ * these tags becomes the element; what is between them is ordinary Markdown.
+ * The summary takes Markdown emphasis and the simple tags `<b>`, `<i>`,
+ * `<strong>`, `<em>` and `<code>`; anything else in it is shown as text. A
+ * `</details>` with nothing open stays text, and a section left open is closed
+ * at the end of the block it started in.
+ */
+function addDetailsPlugin(mdInstance: MarkdownIt) {
+  const summaryHtml = (text: string) => {
+    const markdown = text
+      .trim()
+      .replace(/<\/?(?:b|strong)>/gi, "**")
+      .replace(/<\/?(?:i|em)>/gi, "*")
+      .replace(/<\/?code>/gi, "`");
+    return `<summary>${mdInstance.renderInline(markdown)}</summary>\n`;
+  };
+  mdInstance.core.ruler.push("details", (state) => {
+    if (state.inlineMode) return;
+    const tokens = state.tokens;
+    const kept: typeof tokens = [];
+    /** Nesting level each open section started at. */
+    const open: number[] = [];
+    const html = (content: string, level: number) => {
+      const token = new state.Token("html_block", "", 0);
+      token.content = content;
+      token.level = level;
+      token.block = true;
+      kept.push(token);
+    };
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i];
+      // The block a section was opened in ends: so does the section.
+      while (open.length && token.level < open[open.length - 1]) html("</details>\n", open.pop()!);
+      if (
+        token.type === "paragraph_open" &&
+        !token.hidden &&
+        tokens[i + 1]?.type === "inline" &&
+        tokens[i + 2]?.type === "paragraph_close"
+      ) {
+        const content = tokens[i + 1].content.trim();
+        const opening = DETAILS_OPEN.exec(content);
+        if (opening) {
+          html(opening[1] ? "<details open>\n" : "<details>\n", token.level);
+          if (opening[2] !== undefined) html(summaryHtml(opening[2]), token.level);
+          open.push(token.level);
+          i += 2;
+          continue;
+        }
+        if (open.length && open[open.length - 1] === token.level) {
+          const summary = DETAILS_SUMMARY.exec(content);
+          if (summary) {
+            html(summaryHtml(summary[1]), token.level);
+            i += 2;
+            continue;
+          }
+          if (DETAILS_CLOSE.test(content)) {
+            html("</details>\n", open.pop()!);
+            i += 2;
+            continue;
+          }
+        }
+      }
+      kept.push(token);
+    }
+    while (open.length) html("</details>\n", open.pop()!);
+    state.tokens = kept;
+  });
+}
+
+/**
+ * `- [>] task`: a task that is under way (#263). The task-list plugin knows
+ * `[ ]` and `[x]` only and left this one as a bullet with the literal `[>]`.
+ * It is drawn as a third state of the same checkbox.
+ */
+function addInProgressTasks(mdInstance: MarkdownIt) {
+  mdInstance.core.ruler.push("task_in_progress", (state) => {
+    const tokens = state.tokens;
+    for (let i = 2; i < tokens.length; i++) {
+      const inline = tokens[i];
+      if (inline.type !== "inline" || tokens[i - 1].type !== "paragraph_open" || tokens[i - 2].type !== "list_item_open") continue;
+      const first = inline.children?.[0];
+      if (!first || first.type !== "text" || !/^\[>\] \S/.test(first.content)) continue;
+      first.content = first.content.slice(3);
+      inline.content = inline.content.slice(3);
+      const box = new state.Token("html_inline", "", 0);
+      box.content = '<input class="task-list-item-checkbox task-in-progress" disabled="" type="checkbox" aria-checked="mixed">';
+      inline.children!.unshift(box);
+      tokens[i - 2].attrJoin("class", "task-list-item");
+    }
+  });
+}
+
 function addFootnotes(mdInstance: MarkdownIt) {
   mdInstance.use(footnote);
   // A bare superscript number, as GitHub shows it, rather than the plugin's `[1]`
@@ -312,6 +418,8 @@ function buildRenderer(): MarkdownIt {
   instance.use(anchor, { permalink: false, slugify: slugifyHeading });
   addSourceLinePlugin(instance);
   addDirPlugin(instance);
+  addDetailsPlugin(instance);
+  addInProgressTasks(instance);
   addWikilinks(instance);
   return instance;
 }

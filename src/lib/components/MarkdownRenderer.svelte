@@ -525,9 +525,44 @@
     border-color: #636366;
   }
 
+  /* The dark theme's accent is a light green: a white tick does not show on
+     it, so the tick is dark there. */
   :global(html.dark) article :global(.task-list-item input[type="checkbox"]:checked) {
     border-color: var(--accent);
     background-color: var(--accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230f1f1b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  /* A task under way, `- [>]`: the box half filled. */
+  article :global(.task-list-item input.task-in-progress) {
+    border-color: var(--accent);
+    background-image: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
+    background-size: 100% 100%;
+  }
+
+  /* Collapsible sections (<details>) */
+  article :global(details) {
+    margin: 1em 0;
+    padding: 0.55em 1em;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+  }
+
+  article :global(details > summary) {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  article :global(details > summary::marker) {
+    color: var(--accent);
+  }
+
+  article :global(details[open] > summary) {
+    margin-bottom: 0.6em;
+  }
+
+  article :global(details > :last-child) {
+    margin-bottom: 0.2em;
   }
 
   /* Footnotes */

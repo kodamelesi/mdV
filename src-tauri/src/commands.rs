@@ -132,16 +132,45 @@ fn strip_verbatim_prefix(path: String) -> String {
     path
 }
 
+/// The directory the app was started from, kept so a relative path on the
+/// command line still means what it meant there after `leave_launch_dir`.
+static LAUNCH_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Move the process out of the directory it was started from.
+///
+/// Explorer starts the app in the folder of the document that was opened, and
+/// Windows keeps a handle on a process's working directory: that folder could
+/// not be renamed or deleted until the app exited, even with every tab closed.
+/// The app's own folder is used instead, which nobody renames while it runs.
+pub fn leave_launch_dir() {
+    let Ok(launch) = std::env::current_dir() else { return };
+    let _ = LAUNCH_DIR.set(launch);
+    let home = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_path_buf))
+        .unwrap_or_else(std::env::temp_dir);
+    if std::env::set_current_dir(&home).is_err() {
+        let _ = std::env::set_current_dir(std::env::temp_dir());
+    }
+}
+
+/// `path` as an absolute path; a relative one is relative to the directory
+/// the app was started from.
+fn absolute_from_launch_dir(path: &Path) -> Result<std::path::PathBuf, String> {
+    if path.is_absolute() {
+        return Ok(path.to_path_buf());
+    }
+    let base = match LAUNCH_DIR.get() {
+        Some(dir) => dir.clone(),
+        None => std::env::current_dir()
+            .map_err(|e| format!("Failed to determine current directory: {}", e))?,
+    };
+    Ok(base.join(path))
+}
+
 #[tauri::command]
 pub fn resolve_path(path: String) -> Result<String, String> {
-    let p = Path::new(&path);
-    let absolute = if p.is_absolute() {
-        p.to_path_buf()
-    } else {
-        std::env::current_dir()
-            .map_err(|e| format!("Failed to determine current directory: {}", e))?
-            .join(p)
-    };
+    let absolute = absolute_from_launch_dir(Path::new(&path))?;
 
     absolute
         .canonicalize()

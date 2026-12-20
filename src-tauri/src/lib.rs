@@ -154,6 +154,14 @@ pub fn run() {
             print::print_page,
         ])
         .setup(|app| {
+            // Let go of the folder the app was started in (#230). Here and not
+            // at the top of `run`: a later launch reports its working
+            // directory to the running window from the single-instance
+            // plugin, which has run by now, and that has to be the directory
+            // its relative paths are written against.
+            #[cfg(windows)]
+            commands::leave_launch_dir();
+
             let handle = app.handle().clone();
             let menu = menu::create_menu(&handle)?;
             menu::install_menu(&handle, menu)?;
