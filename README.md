@@ -155,9 +155,24 @@ Obsidian tarzı bağlantılar önizlemede çalışır ve ağda sayılır: `[[Not
 - **Yazdırma kenar boşlukları** Ayarlar → Okuma bölümünden seçilir.
 - WSL klasörlerindeki (`\\wsl$\…`) dosyalar da değişince kendiliğinden yenilenir.
 
-## Gizlilik ve güncellemeler
+## Gizlilik
 
-Uygulama yerel dosyaları çevrimdışı işler. URL açma, uzak resimler ve seçili metni bir yapay zekâ sağlayıcısına gönderme ağ erişimi kullanabilir.
+MDViewer telemetri içermez: kullanım verisi, hata raporu ya da cihaz kimliği toplamaz ve göndermez. Hesap açmak gerekmez. Belgeleriniz, ayarlarınız, son dosyalar, okuma konumu ve kurtarma taslakları yalnızca bilgisayarınızda durur.
+
+Uygulama yerel dosyaları çevrimdışı işler. İnternete yalnızca şu durumlarda çıkar:
+
+| Ne zaman | Nereye | Ne gider |
+| --- | --- | --- |
+| Açılışta güncelleme denetimi ve güncellemenin indirilmesi | GitHub | Yalnızca istek. Ayarlardan kapatılabilir. |
+| URL'den belge açma | Yazdığınız GitHub ya da Gist adresi | Yalnızca istek |
+| Uzak resim içeren bir belge | Resmin bulunduğu sunucu | Yalnızca istek |
+| Web'de arama ya da bir yapay zekâ sağlayıcısına sorma | Seçtiğiniz site; tarayıcınızda açılır | Seçtiğiniz metin |
+
+Her istekte karşı sunucu, her web isteğinde olduğu gibi IP adresinizi görür. Uygulama içinden başka adreslere bağlantı, içerik güvenlik kuralıyla engellidir.
+
+Windows'ta arayüzü Microsoft'un WebView2 bileşeni çizer; onun kendi tanılama ayarları Windows'a aittir ve MDViewer'ın denetiminde değildir.
+
+## Güncellemeler
 
 Güncelleme denetimi her açılışta GitHub üzerindeki kodamelesi/mdV deposuna bakar ve ayarlardan kapatılabilir. Güncellemeler 0.8.2 sürümünden itibaren MDViewer'ın kendi anahtarıyla imzalanır. 0.8.1 ve öncesi bu güncellemeleri otomatik alamaz; bu sürümlerde yeni kurulum paketini bir kez elle kurun.
 

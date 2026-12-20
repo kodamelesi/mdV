@@ -155,9 +155,24 @@ Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[
 - **Print margins** are chosen under Settings → Reading.
 - Files in WSL folders (`\\wsl$\…`) also reload by themselves when they change.
 
-## Privacy and updates
+## Privacy
 
-The app works on local files offline. Opening a URL, remote images and sending selected text to an AI provider can use the network.
+MDViewer has no telemetry: it does not collect or send usage data, crash reports or a device identifier. There is no account. Your documents, settings, recent files, reading position and recovery drafts stay on your computer.
+
+The app works on local files offline. It uses the network only in these cases:
+
+| When | Where | What is sent |
+| --- | --- | --- |
+| The update check at launch, and downloading an update | GitHub | The request only. Can be turned off in Settings. |
+| Opening a document from a URL | The GitHub or Gist address you typed | The request only |
+| A document with remote images | The server that holds the image | The request only |
+| Searching the web or asking an AI provider | The site you chose; it opens in your browser | The text you selected |
+
+With every request the other server sees your IP address, as with any web request. Connections from inside the app to other addresses are blocked by its content security policy.
+
+On Windows the interface is drawn by Microsoft's WebView2 component; its own diagnostic settings belong to Windows and are outside MDViewer's control.
+
+## Updates
 
 The update check asks the kodamelesi/mdV repository on GitHub each time the app starts and can be turned off in Settings. From version 0.8.2 on, updates are signed with MDViewer's own key. Versions 0.8.1 and earlier cannot receive them automatically; install the new setup package by hand once.
 
