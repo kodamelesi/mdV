@@ -82,7 +82,7 @@ On Windows the **☰** button at the top left opens the main menu, which follows
 
 The app works on local files offline. Opening a URL, remote images and sending selected text to an AI provider can use the network.
 
-The update check asks the kodamelesi/mdV repository on GitHub once a day and can be turned off in Settings. From version 0.8.2 on, updates are signed with MDViewer's own key. Versions 0.8.1 and earlier cannot receive them automatically; install the new setup package by hand once.
+The update check asks the kodamelesi/mdV repository on GitHub each time the app starts and can be turned off in Settings. From version 0.8.2 on, updates are signed with MDViewer's own key. Versions 0.8.1 and earlier cannot receive them automatically; install the new setup package by hand once.
 
 ## Building on Windows
 

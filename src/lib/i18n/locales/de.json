@@ -267,7 +267,7 @@
     "zenMode": "Zen-Modus",
     "zenModeHint": "Nur das Dokument zeigen, ohne Symbolleiste, Tabs und Statusleiste. Beenden mit {mod}+Umschalt+F oder Esc.",
     "autoCheckUpdates": "Automatisch nach Updates suchen",
-    "autoCheckUpdatesHint": "Einmal am Tag bei GitHub nachfragen, ob es eine neuere Version gibt. Dabei wird nichts über Sie gesendet.",
+    "autoCheckUpdatesHint": "Bei jedem Start bei GitHub nachfragen, ob es eine neuere Version gibt. Dabei wird nichts über Sie gesendet.",
     "editor": "Editor",
     "lineNumbers": "Zeilennummern",
     "lineNumbersHint": "Zeilennummernleiste im Editor anzeigen.",

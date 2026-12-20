@@ -82,7 +82,7 @@ Windows'ta sol üstteki **☰** düğmesi temayla uyumlu ana menüyü açar. Ok 
 
 Uygulama yerel dosyaları çevrimdışı işler. URL açma, uzak resimler ve seçili metni bir yapay zekâ sağlayıcısına gönderme ağ erişimi kullanabilir.
 
-Güncelleme denetimi günde bir kez GitHub üzerindeki kodamelesi/mdV deposuna bakar ve ayarlardan kapatılabilir. Güncellemeler 0.8.2 sürümünden itibaren MDViewer'ın kendi anahtarıyla imzalanır. 0.8.1 ve öncesi bu güncellemeleri otomatik alamaz; bu sürümlerde yeni kurulum paketini bir kez elle kurun.
+Güncelleme denetimi her açılışta GitHub üzerindeki kodamelesi/mdV deposuna bakar ve ayarlardan kapatılabilir. Güncellemeler 0.8.2 sürümünden itibaren MDViewer'ın kendi anahtarıyla imzalanır. 0.8.1 ve öncesi bu güncellemeleri otomatik alamaz; bu sürümlerde yeni kurulum paketini bir kez elle kurun.
 
 ## Windows üzerinde derleme
 

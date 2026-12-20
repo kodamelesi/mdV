@@ -267,7 +267,7 @@
     "zenMode": "Zen modu",
     "zenModeHint": "Yalnızca belgeyi gösterir. Çıkmak için {mod}+Shift+F veya Esc tuşuna basın.",
     "autoCheckUpdates": "Güncellemeleri otomatik denetle",
-    "autoCheckUpdatesHint": "Yeni sürümler için günde bir kez GitHub’a bağlanır.",
+    "autoCheckUpdatesHint": "Yeni sürümler için her açılışta GitHub’a bağlanır.",
     "editor": "Düzenleyici",
     "lineNumbers": "Satır numaraları",
     "lineNumbersHint": "Düzenleyicinin kenarında satır numaralarını gösterir.",

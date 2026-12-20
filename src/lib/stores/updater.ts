@@ -16,8 +16,6 @@ import { settings } from "./settings";
  */
 const RELEASES_ENDPOINT = "https://api.github.com/repos/kodamelesi/mdV/releases/latest";
 
-const CHECK_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
-const LAST_CHECK_KEY = "mdhero_update_check";
 const DISMISSED_KEY = "mdhero_update_dismissed"; // value = the version number that was dismissed
 
 export interface UpdateInfo {
@@ -70,20 +68,18 @@ async function fetchLatestRelease(): Promise<UpdateInfo | null> {
 }
 
 /**
- * @param force - when true, bypass the 24h throttle (used by "Check for updates…" menu)
+ * Runs once at every launch, so a new release shows up the next time the app
+ * is opened and not up to a day later. It used to be held back to once in 24
+ * hours.
+ *
+ * @param force - when true, the user asked ("Check for updates…" menu): run
+ *   even in a dev build or with the automatic check switched off.
  */
 export async function checkForUpdates(force = false): Promise<void> {
   if (import.meta.env.DEV && !force) return;
-  // The automatic daily check can be switched off in Settings (#180). An
-  // explicit "Check for Updates…" is the user asking, so it always runs.
+  // The automatic check can be switched off in Settings (#180). An explicit
+  // "Check for Updates…" is the user asking, so it always runs.
   if (!force && !get(settings).autoCheckUpdates) return;
-
-  if (!force) {
-    try {
-      const last = localStorage.getItem(LAST_CHECK_KEY);
-      if (last && Date.now() - parseInt(last) < CHECK_INTERVAL) return;
-    } catch {}
-  }
 
   if (get(checkInFlight)) return;
   checkInFlight.set(true);
@@ -118,10 +114,6 @@ export async function checkForUpdates(force = false): Promise<void> {
     } else {
       updateAvailable.set(null);
     }
-
-    try {
-      localStorage.setItem(LAST_CHECK_KEY, Date.now().toString());
-    } catch {}
   } finally {
     checkInFlight.set(false);
   }

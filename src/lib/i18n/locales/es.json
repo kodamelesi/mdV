@@ -267,7 +267,7 @@
     "zenMode": "Modo zen",
     "zenModeHint": "Mostrar solo el documento, sin barra de herramientas, pestañas ni barra de estado. Sal con {mod}+Mayús+F o Esc.",
     "autoCheckUpdates": "Buscar actualizaciones automáticamente",
-    "autoCheckUpdatesHint": "Una vez al día, preguntar a GitHub si hay una versión más reciente. No se envía nada sobre ti.",
+    "autoCheckUpdatesHint": "Cada vez que se inicia la aplicación, preguntar a GitHub si hay una versión más reciente. No se envía nada sobre ti.",
     "editor": "Editor",
     "lineNumbers": "Números de línea",
     "lineNumbersHint": "Mostrar la numeración de líneas en el editor.",

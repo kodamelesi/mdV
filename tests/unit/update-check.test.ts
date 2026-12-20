@@ -90,7 +90,7 @@ describe("the notification still works", () => {
 });
 
 /**
- * The automatic daily check can be switched off (#180). The check already skips
+ * The automatic check at launch can be switched off (#180). The check already skips
  * itself in dev builds, and tests run as dev, so these switch DEV off first:
  * otherwise "no request when off" would pass for the wrong reason. The first
  * case proves the automatic path really runs here.
@@ -109,6 +109,20 @@ describe("the automatic check follows the Settings switch", () => {
     const { checkForUpdates } = await load();
     await checkForUpdates();
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  // It used to be held back to once in 24 hours, so a release published
+  // after today's check showed up a day late.
+  it("checks at every launch, even right after an earlier check", async () => {
+    store.set("mdhero_update_check", Date.now().toString()); // left by an older version
+    fetchMock.mockResolvedValue(release("v0.2.11"));
+    const first = await load();
+    await first.checkForUpdates();
+    vi.resetModules(); // the next launch
+    const second = await load();
+    await second.checkForUpdates();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(get(second.updateAvailable)).toMatchObject({ version: "0.2.11" });
   });
 
   it("makes no request at all when the switch is off", async () => {
