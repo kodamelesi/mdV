@@ -80,7 +80,7 @@ describe("translate", () => {
   });
 
   it("fills placeholders and formats numbers for the locale", () => {
-    expect(i18n.translate("toolbar.openTitle", { mod: "Ctrl" })).toBe("Open file (Ctrl+O)");
+    expect(i18n.translate("toolbar.openTitle", { keys: "Ctrl+O" })).toBe("Open file (Ctrl+O)");
     expect(i18n.translate("statusbar.words", { count: 1234 })).toBe("1,234 words");
     i18n.setLocale("fr");
     const n = new Intl.NumberFormat("fr").format(1234);

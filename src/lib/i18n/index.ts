@@ -197,6 +197,8 @@ const MENU_KEYS = [
   "graph.title",
   "shortcuts.title",
   "whatsNew.title",
+  "palette.title",
+  "quickOpen.title",
 ] as const satisfies readonly MessageKey[];
 
 /** The locale last sent to the native menu (null after a failed push, so the

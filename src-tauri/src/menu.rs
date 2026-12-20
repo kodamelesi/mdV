@@ -33,6 +33,7 @@ pub fn default_keys() -> MenuKeys {
     [
         ("new_document", "Ctrl+T"),
         ("open", "Ctrl+O"),
+        ("quick_open", "Ctrl+G"),
         ("paste_md", "Ctrl+Shift+V"),
         ("save", "Ctrl+S"),
         ("save_as", "Ctrl+Shift+S"),
@@ -48,6 +49,7 @@ pub fn default_keys() -> MenuKeys {
         ("toggle_theme", "Ctrl+Shift+T"),
         ("zen", "Ctrl+Shift+F"),
         ("settings", "Ctrl+,"),
+        ("palette", "Ctrl+Shift+P"),
         ("shortcuts", "F1"),
     ]
     .into_iter()
@@ -148,6 +150,7 @@ pub fn create_menu_with<R: Runtime>(
         &[
             &item("new_document", "empty.newDocument", "New Document")?,
             &item("open", "menu.open", "Open...")?,
+            &item("quick_open", "quickOpen.title", "Go to File…")?,
             &item("open_url", "empty.openUrl", "Open URL...")?,
             &item("paste_md", "menu.pasteMarkdown", "Paste Markdown...")?,
             &separator()?,
@@ -253,6 +256,7 @@ pub fn create_menu_with<R: Runtime>(
         tr(labels, "workspace.help", "Help"),
         true,
         &[
+            &item("palette", "palette.title", "Command Palette…")?,
             &item("shortcuts", "shortcuts.title", "Keyboard Shortcuts")?,
             &item("whats_new", "whatsNew.title", "What’s New")?,
         ],

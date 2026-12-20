@@ -22,9 +22,9 @@
   },
   "toolbar": {
     "open": "打开",
-    "openTitle": "打开文件 ({mod}+O)",
+    "openTitle": "打开文件 ({keys})",
     "paste": "粘贴",
-    "pasteTitle": "粘贴 Markdown ({mod}+Shift+V)",
+    "pasteTitle": "粘贴 Markdown ({keys})",
     "openUrlTitle": "打开 URL",
     "viewModeAria": "查看模式",
     "modeTitleNoFile": "查看 · 分屏 · 编辑（请先打开文件）",
@@ -44,11 +44,11 @@
     "useWide": "使用宽屏视图",
     "rawTitleNoFile": "查看 Markdown 源码（请先打开文件）",
     "rawTitleEditing": "查看 Markdown 源码（退出编辑模式后可用）",
-    "rawTitle": "查看 Markdown 源码 ({mod}+U)",
+    "rawTitle": "查看 Markdown 源码 ({keys})",
     "exitPresentTitle": "退出演示 (Esc)",
     "presentTitle": "开始幻灯片演示",
     "exitPresentAria": "退出演示",
-    "saveDirty": "保存未保存的更改 ({mod}+S)",
+    "saveDirty": "保存未保存的更改 ({keys})",
     "saveClean": "保存（没有需要保存的更改）",
     "copyTitleNoFile": "复制内容（请先打开文件）",
     "copyTitleEditing": "复制内容（退出编辑模式后可用）",
@@ -60,7 +60,7 @@
     "pdfTitleNoFile": "导出 PDF（请先打开文件）",
     "pdfTitleEditing": "导出 PDF（退出编辑模式后可用）",
     "pdfTitle": "导出 PDF",
-    "settings": "设置 ({mod}+,)",
+    "settings": "设置 ({keys})",
     "settingsAria": "设置",
     "theme": "切换主题"
   },
@@ -265,7 +265,7 @@
     "hardLineBreaks": "保留单个换行",
     "hardLineBreaksHint": "在文本换行处另起一行，就像聊天应用和 GitHub 评论那样。关闭时，相邻的行会合并为一个段落（标准 Markdown）。",
     "zenMode": "禅模式",
-    "zenModeHint": "只显示文档，不显示工具栏、标签栏和状态栏。按 {mod}+Shift+F 或 Esc 退出。",
+    "zenModeHint": "只显示文档，不显示工具栏、标签栏和状态栏。按 {keys} 或 Esc 退出。",
     "autoCheckUpdates": "自动检查更新",
     "autoCheckUpdatesHint": "每次启动时向 GitHub 查询是否有新版本，不会发送任何与你有关的信息。",
     "editor": "编辑器",
@@ -496,5 +496,34 @@
     "fixedHeading": "下一个 / 上一个标题",
     "fixedSearch": "在文档中查找",
     "fixedEscape": "关闭窗口、面板或专注模式"
+  },
+  "palette": {
+    "title": "命令面板",
+    "placeholder": "输入命令…"
+  },
+  "quickOpen": {
+    "title": "转到文件",
+    "placeholder": "输入文件名…",
+    "empty": "此文件夹中没有 Markdown 文档。",
+    "more": "显示 {count} 个结果中的前 {shown} 个。继续输入以缩小范围。"
+  },
+  "quickPick": {
+    "none": "没有匹配项。"
+  },
+  "callout": {
+    "note": "备注",
+    "abstract": "摘要",
+    "info": "信息",
+    "todo": "待办",
+    "tip": "提示",
+    "important": "重要",
+    "success": "成功",
+    "question": "问题",
+    "warning": "警告",
+    "failure": "失败",
+    "danger": "危险",
+    "bug": "缺陷",
+    "example": "示例",
+    "quote": "引用"
   }
 }

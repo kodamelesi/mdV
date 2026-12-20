@@ -22,9 +22,9 @@
   },
   "toolbar": {
     "open": "Abrir",
-    "openTitle": "Abrir archivo ({mod}+O)",
+    "openTitle": "Abrir archivo ({keys})",
     "paste": "Pegar",
-    "pasteTitle": "Pegar Markdown ({mod}+Shift+V)",
+    "pasteTitle": "Pegar Markdown ({keys})",
     "openUrlTitle": "Abrir URL",
     "viewModeAria": "Modo de vista",
     "modeTitleNoFile": "Vista · Dividida · Edición (abre primero un archivo)",
@@ -44,11 +44,11 @@
     "useWide": "Usar ventana amplia",
     "rawTitleNoFile": "Ver Markdown sin procesar (abre primero un archivo)",
     "rawTitleEditing": "Ver Markdown sin procesar (sale del modo edición para usarlo)",
-    "rawTitle": "Ver Markdown sin procesar ({mod}+U)",
+    "rawTitle": "Ver Markdown sin procesar ({keys})",
     "exitPresentTitle": "Salir de la presentación (Esc)",
     "presentTitle": "Iniciar presentación",
     "exitPresentAria": "Salir de la presentación",
-    "saveDirty": "Guardar cambios sin guardar ({mod}+S)",
+    "saveDirty": "Guardar cambios sin guardar ({keys})",
     "saveClean": "Guardar (sin cambios que guardar)",
     "copyTitleNoFile": "Copiar contenido (abre primero un archivo)",
     "copyTitleEditing": "Copiar contenido (sale del modo edición para usarlo)",
@@ -60,7 +60,7 @@
     "pdfTitleNoFile": "Exportar PDF (abre primero un archivo)",
     "pdfTitleEditing": "Exportar PDF (sale del modo edición para usarlo)",
     "pdfTitle": "Exportar PDF",
-    "settings": "Configuración ({mod}+,)",
+    "settings": "Configuración ({keys})",
     "settingsAria": "Configuración",
     "theme": "Cambiar tema"
   },
@@ -266,7 +266,7 @@
     "hardLineBreaks": "Mantener los saltos de línea simples",
     "hardLineBreaksHint": "Empieza una línea nueva donde la empieza el texto, como en las apps de chat y los comentarios de GitHub. Si está desactivado, las líneas seguidas se unen en un solo párrafo (Markdown estándar).",
     "zenMode": "Modo zen",
-    "zenModeHint": "Mostrar solo el documento, sin barra de herramientas, pestañas ni barra de estado. Sal con {mod}+Mayús+F o Esc.",
+    "zenModeHint": "Mostrar solo el documento, sin barra de herramientas, pestañas ni barra de estado. Sal con {keys} o Esc.",
     "autoCheckUpdates": "Buscar actualizaciones automáticamente",
     "autoCheckUpdatesHint": "Cada vez que se inicia la aplicación, preguntar a GitHub si hay una versión más reciente. No se envía nada sobre ti.",
     "editor": "Editor",
@@ -498,5 +498,34 @@
     "fixedHeading": "Título siguiente / anterior",
     "fixedSearch": "Buscar en el documento",
     "fixedEscape": "Cerrar la ventana, el panel o el modo Zen"
+  },
+  "palette": {
+    "title": "Paleta de comandos",
+    "placeholder": "Escribe un comando…"
+  },
+  "quickOpen": {
+    "title": "Ir al archivo",
+    "placeholder": "Escribe un nombre de archivo…",
+    "empty": "No hay documentos Markdown en esta carpeta.",
+    "more": "Se muestran los primeros {shown} de {count}. Sigue escribiendo para acotar."
+  },
+  "quickPick": {
+    "none": "No hay coincidencias."
+  },
+  "callout": {
+    "note": "Nota",
+    "abstract": "Resumen",
+    "info": "Información",
+    "todo": "Por hacer",
+    "tip": "Consejo",
+    "important": "Importante",
+    "success": "Correcto",
+    "question": "Pregunta",
+    "warning": "Advertencia",
+    "failure": "Fallo",
+    "danger": "Peligro",
+    "bug": "Error",
+    "example": "Ejemplo",
+    "quote": "Cita"
   }
 }

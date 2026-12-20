@@ -9,12 +9,13 @@
  * what will be matched later.
  */
 import { derived, writable } from "svelte/store";
+import { isMac } from "./utils/platform";
 
 export type CommandId =
   | "new_document" | "open" | "paste_md" | "save" | "save_as" | "export_html" | "print" | "close_tab" | "quit"
   | "toggle_edit" | "toggle_raw" | "find" | "folder_search"
   | "files" | "outline" | "graph" | "toggle_theme" | "zen" | "zoom_in" | "zoom_out" | "zoom_reset"
-  | "next_tab" | "prev_tab" | "settings" | "shortcuts";
+  | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open";
 
 export type ShortcutGroup = "file" | "edit" | "view";
 
@@ -30,6 +31,7 @@ export interface ShortcutCommand {
 export const COMMANDS: ShortcutCommand[] = [
   { id: "new_document", group: "file", label: "empty.newDocument", keys: "Ctrl+T" },
   { id: "open", group: "file", label: "empty.openFile", keys: "Ctrl+O" },
+  { id: "quick_open", group: "file", label: "quickOpen.title", keys: "Ctrl+G" },
   { id: "paste_md", group: "file", label: "menu.pasteMarkdown", keys: "Ctrl+Shift+V" },
   { id: "save", group: "file", label: "common.save", keys: "Ctrl+S" },
   { id: "save_as", group: "file", label: "menu.saveAs", keys: "Ctrl+Shift+S" },
@@ -52,6 +54,7 @@ export const COMMANDS: ShortcutCommand[] = [
   { id: "next_tab", group: "view", label: "shortcuts.nextTab", keys: "Ctrl+Tab" },
   { id: "prev_tab", group: "view", label: "shortcuts.prevTab", keys: "Ctrl+Shift+Tab" },
   { id: "settings", group: "view", label: "settings.title", keys: "Ctrl+," },
+  { id: "palette", group: "view", label: "palette.title", keys: "Ctrl+Shift+P" },
   { id: "shortcuts", group: "view", label: "shortcuts.title", keys: "F1" },
 ];
 
@@ -212,3 +215,17 @@ export function keyCaps(keys: string, mac = false): string[] {
   if (!mac) return parts;
   return parts.map((part) => (part === "Ctrl" ? "⌘" : part === "Alt" ? "⌥" : part === "Shift" ? "⇧" : part));
 }
+
+/** `keys` as one piece of text, for a hint or a tooltip: "Ctrl+Shift+F", "⌘⇧F" on a Mac. */
+export function keysText(keys: string, mac = false): string {
+  return keyCaps(keys, mac).join(mac ? "" : "+");
+}
+
+/**
+ * Every command's keys as text, as the user has them now, for the hints and
+ * tooltips all over the app. "—" for a command without keys.
+ */
+export const shortcutText = derived(shortcuts, (all) => {
+  const mac = isMac();
+  return Object.fromEntries(Object.entries(all).map(([id, keys]) => [id, keys ? keysText(keys, mac) : "—"])) as Record<CommandId, string>;
+});

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { invoke } from "@tauri-apps/api/core";
-  import { MOD } from "$lib/utils/platform";
+  import { shortcutText } from "$lib/shortcuts";
   import { open } from "@tauri-apps/plugin-dialog";
   import { openFileDialog, openFile, newDocument } from "../tauri/files";
   import { recentFiles, clearRecentFiles } from "../stores/recents";
@@ -193,7 +193,7 @@
     <aside>
       <section class="section">
         <h2>{$t('empty.actions')}</h2>
-        <button class="action" onclick={onPaste}><ClipboardPaste size={17}/>{$t('toolbar.paste')}<kbd>{MOD}+Shift+V</kbd></button>
+        <button class="action" onclick={onPaste}><ClipboardPaste size={17}/>{$t('toolbar.paste')}<kbd>{$shortcutText.paste_md}</kbd></button>
         <button class="action" onclick={onOpenUrl}><Link2 size={17}/>{$t('empty.openUrl')}</button>
         <button class="action" onclick={addPinnedFolder}><FolderPlus size={17}/>{$t('empty.pinFolder')}</button>
         {#if plansHidden && plans.length}<button class="action" onclick={showPlans}><ListChecks size={17}/>{$t('empty.showPlans')}</button>{/if}
@@ -202,7 +202,7 @@
     </aside>
   </div>
   <div class="footer-row">
-    <span><kbd>{MOD}+O</kbd> {$t('empty.footerBrowse')}　 <kbd>{MOD}+T</kbd> {$t('empty.footerNewTab')}</span>
+    <span><kbd>{$shortcutText.open}</kbd> {$t('empty.footerBrowse')}　 <kbd>{$shortcutText.new_document}</kbd> {$t('empty.footerNewTab')}</span>
     <div class="zoom-controls">
       <button onclick={() => settings.update(s => ({...s,fontSize:stepFontSize(s.fontSize,-1)}))} title={$t('empty.zoomOut')}><Minus size={14}/></button>
       <button onclick={() => settings.update(s => ({...s,fontSize:DEFAULT_FONT_SIZE}))}>{Math.round(scale*100)}%</button>

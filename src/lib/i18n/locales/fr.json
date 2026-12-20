@@ -22,9 +22,9 @@
   },
   "toolbar": {
     "open": "Ouvrir",
-    "openTitle": "Ouvrir un fichier ({mod}+O)",
+    "openTitle": "Ouvrir un fichier ({keys})",
     "paste": "Coller",
-    "pasteTitle": "Coller du Markdown ({mod}+Shift+V)",
+    "pasteTitle": "Coller du Markdown ({keys})",
     "openUrlTitle": "Ouvrir une URL",
     "viewModeAria": "Mode d'affichage",
     "modeTitleNoFile": "Affichage · Fractionné · Édition (ouvrez d'abord un fichier)",
@@ -44,11 +44,11 @@
     "useWide": "Utiliser toute la largeur",
     "rawTitleNoFile": "Voir le Markdown brut (ouvrez d'abord un fichier)",
     "rawTitleEditing": "Voir le Markdown brut (quittez le mode édition pour l'utiliser)",
-    "rawTitle": "Voir le Markdown brut ({mod}+U)",
+    "rawTitle": "Voir le Markdown brut ({keys})",
     "exitPresentTitle": "Quitter la présentation (Échap)",
     "presentTitle": "Lancer le diaporama",
     "exitPresentAria": "Quitter la présentation",
-    "saveDirty": "Enregistrer les modifications ({mod}+S)",
+    "saveDirty": "Enregistrer les modifications ({keys})",
     "saveClean": "Enregistrer (aucune modification à enregistrer)",
     "copyTitleNoFile": "Copier le contenu (ouvrez d'abord un fichier)",
     "copyTitleEditing": "Copier le contenu (quittez le mode édition pour l'utiliser)",
@@ -60,7 +60,7 @@
     "pdfTitleNoFile": "Exporter en PDF (ouvrez d'abord un fichier)",
     "pdfTitleEditing": "Exporter en PDF (quittez le mode édition pour l'utiliser)",
     "pdfTitle": "Exporter en PDF",
-    "settings": "Paramètres ({mod}+,)",
+    "settings": "Paramètres ({keys})",
     "settingsAria": "Paramètres",
     "theme": "Changer de thème"
   },
@@ -266,7 +266,7 @@
     "hardLineBreaks": "Conserver les retours à la ligne simples",
     "hardLineBreaksHint": "Commence une nouvelle ligne partout où le texte en a une, comme dans les messageries et les commentaires GitHub. Désactivé, les lignes qui se suivent forment un seul paragraphe (Markdown standard).",
     "zenMode": "Mode zen",
-    "zenModeHint": "Afficher uniquement le document, sans barre d'outils, onglets ni barre d'état. Quitter avec {mod}+Maj+F ou Échap.",
+    "zenModeHint": "Afficher uniquement le document, sans barre d'outils, onglets ni barre d'état. Quitter avec {keys} ou Échap.",
     "autoCheckUpdates": "Rechercher les mises à jour automatiquement",
     "autoCheckUpdatesHint": "À chaque démarrage, demander à GitHub s'il existe une version plus récente. Rien vous concernant n'est envoyé.",
     "editor": "Éditeur",
@@ -498,5 +498,34 @@
     "fixedHeading": "Titre suivant / précédent",
     "fixedSearch": "Rechercher dans le document",
     "fixedEscape": "Fermer la fenêtre, le panneau ou le mode Zen"
+  },
+  "palette": {
+    "title": "Palette de commandes",
+    "placeholder": "Saisissez une commande…"
+  },
+  "quickOpen": {
+    "title": "Aller au fichier",
+    "placeholder": "Saisissez un nom de fichier…",
+    "empty": "Ce dossier ne contient aucun document Markdown.",
+    "more": "Les {shown} premiers résultats sur {count} sont affichés. Continuez à saisir pour affiner."
+  },
+  "quickPick": {
+    "none": "Aucun résultat."
+  },
+  "callout": {
+    "note": "Note",
+    "abstract": "Résumé",
+    "info": "Info",
+    "todo": "À faire",
+    "tip": "Astuce",
+    "important": "Important",
+    "success": "Succès",
+    "question": "Question",
+    "warning": "Avertissement",
+    "failure": "Échec",
+    "danger": "Danger",
+    "bug": "Bogue",
+    "example": "Exemple",
+    "quote": "Citation"
   }
 }

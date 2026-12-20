@@ -22,9 +22,9 @@
   },
   "toolbar": {
     "open": "Open",
-    "openTitle": "Open file ({mod}+O)",
+    "openTitle": "Open file ({keys})",
     "paste": "Paste",
-    "pasteTitle": "Paste markdown ({mod}+Shift+V)",
+    "pasteTitle": "Paste markdown ({keys})",
     "openUrlTitle": "Open URL",
     "viewModeAria": "View mode",
     "modeTitleNoFile": "View · Split · Edit (open a file first)",
@@ -44,11 +44,11 @@
     "useWide": "Use wide viewport",
     "rawTitleNoFile": "View raw markdown (open a file first)",
     "rawTitleEditing": "View raw markdown (exit edit mode to use)",
-    "rawTitle": "View raw markdown ({mod}+U)",
+    "rawTitle": "View raw markdown ({keys})",
     "exitPresentTitle": "Exit presentation (Esc)",
     "presentTitle": "Present slideshow",
     "exitPresentAria": "Exit presentation",
-    "saveDirty": "Save unsaved changes ({mod}+S)",
+    "saveDirty": "Save unsaved changes ({keys})",
     "saveClean": "Save (no changes to save)",
     "copyTitleNoFile": "Copy content (open a file first)",
     "copyTitleEditing": "Copy content (exit edit mode to use)",
@@ -60,7 +60,7 @@
     "pdfTitleNoFile": "Export PDF (open a file first)",
     "pdfTitleEditing": "Export PDF (exit edit mode to use)",
     "pdfTitle": "Export PDF",
-    "settings": "Settings ({mod}+,)",
+    "settings": "Settings ({keys})",
     "settingsAria": "Settings",
     "theme": "Toggle theme"
   },
@@ -266,7 +266,7 @@
     "hardLineBreaks": "Keep single line breaks",
     "hardLineBreaksHint": "Start a new line wherever the text does, as chat apps and GitHub comments do. When off, lines next to each other join into one paragraph (standard Markdown).",
     "zenMode": "Zen mode",
-    "zenModeHint": "Show only the document, without the toolbar, tabs or status bar. {mod}+Shift+F or Esc to leave.",
+    "zenModeHint": "Show only the document, without the toolbar, tabs or status bar. {keys} or Esc to leave.",
     "autoCheckUpdates": "Check for updates automatically",
     "autoCheckUpdatesHint": "Each time the app starts, ask GitHub whether there is a newer release. Nothing about you is sent.",
     "editor": "Editor",
@@ -498,5 +498,34 @@
     "fixedHeading": "Next / previous heading",
     "fixedSearch": "Find in the document",
     "fixedEscape": "Close the window, the panel or Zen mode"
+  },
+  "palette": {
+    "title": "Command Palette",
+    "placeholder": "Type a command…"
+  },
+  "quickOpen": {
+    "title": "Go to File",
+    "placeholder": "Type a file name…",
+    "empty": "There are no Markdown documents in this folder.",
+    "more": "Showing the first {shown} of {count}. Type more to narrow it down."
+  },
+  "quickPick": {
+    "none": "Nothing matches."
+  },
+  "callout": {
+    "note": "Note",
+    "abstract": "Summary",
+    "info": "Info",
+    "todo": "To do",
+    "tip": "Tip",
+    "important": "Important",
+    "success": "Success",
+    "question": "Question",
+    "warning": "Warning",
+    "failure": "Failure",
+    "danger": "Danger",
+    "bug": "Bug",
+    "example": "Example",
+    "quote": "Quote"
   }
 }

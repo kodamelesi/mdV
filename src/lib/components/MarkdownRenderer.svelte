@@ -155,6 +155,8 @@
         const { svg } = await mermaid.render(id, source);
         const container = document.createElement("div");
         container.className = "mermaid-diagram my-4 flex justify-center";
+        // What it was drawn for: print turns a dark one light (see the print styles).
+        container.dataset.drawn = lastMermaidTheme;
         // #security: never trust Mermaid's SVG straight into the DOM. Even in
         // strict mode this is the last gate before an <svg> from an untrusted
         // document is live. The allowlist lives in renderer/mermaid-sanitize.ts
@@ -873,6 +875,11 @@
 
   @media print {
     article :global(.diagram-tools) { display: none; }
+    /* A diagram drawn for the dark theme is light lines on dark boxes: on
+       paper it is turned into its light counterpart, hues kept. By what it
+       was drawn for, not by html.dark: with the theme following the system,
+       printing itself switches the page to light. */
+    article :global(.mermaid-diagram[data-drawn="dark"] svg) { filter: invert(1) hue-rotate(180deg); }
   }
 
   /* Code block dark mode override for highlight.js.

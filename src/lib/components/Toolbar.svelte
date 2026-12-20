@@ -4,7 +4,7 @@
   const windows = typeof navigator !== "undefined" && /^Win/i.test(navigator.platform);
   import { document } from "../stores/document";
   import { printPage } from "$lib/tauri/print";
-  import { MOD } from "$lib/utils/platform";
+  import { shortcutText } from "$lib/shortcuts";
   import { settings } from "../stores/settings";
   import { themeMode, cycleTheme } from "../stores/theme";
   import { tocVisible, tocEntries, activeHeadingId, outlineHasContent } from "../stores/toc";
@@ -133,13 +133,13 @@
       <button class="btn tree-toggle" class:active={$treeOpen} aria-expanded={$treeOpen} onclick={showTree} title={$t("workspace.files")}>
         <FolderTree size={17}/><span>{$t('workspace.files')}</span>
       </button>
-      <button class="btn open" onclick={onOpen} title={$t('toolbar.openTitle',{mod:MOD})}><FolderOpen size={17}/></button>
+      <button class="btn open" onclick={onOpen} title={$t('toolbar.openTitle',{keys:$shortcutText.open})}><FolderOpen size={17}/></button>
       {#if windows}<span class="filename" title={$document.fileName ?? ""}>{dirty ? "• " : ""}{$document.fileName}</span>{/if}
       {#if currentHeading}<span class="current-heading">{currentHeading}</span>{/if}
     {/if}
   </div>
   {#if !$document.filePath}
-    <button class="quick-open" onclick={onOpen}><FolderSearch size={16}/>{$t('empty.browseFiles')}<kbd>{MOD}+O</kbd></button>
+    <button class="quick-open" onclick={onOpen}><FolderSearch size={16}/>{$t('empty.browseFiles')}<kbd>{$shortcutText.open}</kbd></button>
   {:else}
     <div class="mode-segmented" role="group" aria-label={$t('toolbar.viewModeAria')}>
       {#each modes as mode}
@@ -156,7 +156,7 @@
         <button class="btn" onclick={onTogglePresent} title={presenting ? $t('toolbar.exitPresentTitle') : $t('toolbar.presentTitle')}><Presentation size={17}/></button>
       {/if}
       {#if isEditing || dirty}
-        <button class="btn save-btn" class:dirty onclick={onSave} disabled={!dirty} title={dirty ? $t('toolbar.saveDirty',{mod:MOD}) : $t('toolbar.saveClean')}><Save size={17}/></button>
+        <button class="btn save-btn" class:dirty onclick={onSave} disabled={!dirty} title={dirty ? $t('toolbar.saveDirty',{keys:$shortcutText.save}) : $t('toolbar.saveClean')}><Save size={17}/></button>
       {:else}
         <button class="btn" class:active={showReaderControls} onclick={toggleReaderControls} title={$t('toolbar.readerTitle')}><ALargeSmall size={19}/></button>
       {/if}
@@ -177,19 +177,19 @@
         onclick={()=>{const next=!showMore; closeAll(); showMore=next}}><Ellipsis size={20}/></button>
       {#if showMore}
         <div class="actions" data-tauri-drag-region="false">
-          <button onclick={()=>{closeAll();onOpen()}}><FolderOpen/>{$t("empty.openFile")}<kbd>{MOD}+O</kbd></button>
-          <button onclick={()=>{closeAll();onPaste()}}><ClipboardPaste/>{$t("toolbar.paste")}<kbd>{MOD}+Shift+V</kbd></button>
+          <button onclick={()=>{closeAll();onOpen()}}><FolderOpen/>{$t("empty.openFile")}<kbd>{$shortcutText.open}</kbd></button>
+          <button onclick={()=>{closeAll();onPaste()}}><ClipboardPaste/>{$t("toolbar.paste")}<kbd>{$shortcutText.paste_md}</kbd></button>
           <button onclick={()=>{closeAll();onUrl()}}><Link2/>{$t("empty.openUrl")}</button>
           <hr/>
           <button onclick={toggleReaderControls}><ALargeSmall/>{$t("toolbar.readerTitle")}</button>
           <button onclick={toggleWidthMode}><Maximize2/>{$t($settings.widthMode==="wide" ? "toolbar.useComfortable" : "toolbar.useWide")}</button>
-          <button disabled={isEditing} class:active={rawMode} onclick={()=>{closeAll();onRawToggle()}}><CodeXml/>{$t("toolbar.rawTitle",{mod:MOD})}</button>
+          <button disabled={isEditing} class:active={rawMode} onclick={()=>{closeAll();onRawToggle()}}><CodeXml/>{$t("toolbar.rawTitle",{keys:$shortcutText.toggle_raw})}</button>
           <hr/>
           <button disabled={isEditing || !$document.content} onclick={handleCopyRichText}><Copy/>{$t("toolbar.copyTitle")} · {$t("toolbar.copyRichText")}</button>
           <button disabled={isEditing || !$document.content} onclick={handleCopyMarkdown}><FileCode/>{$t("toolbar.copyTitle")} · Markdown</button>
-          <button title={$t("toolbar.pdfTitle")} disabled={isEditing || !$document.renderedHtml} onclick={()=>{closeAll();printPage()}}><FileDown/>{$t("toolbar.pdfTitle")}<kbd>{MOD}+P</kbd></button>
+          <button title={$t("toolbar.pdfTitle")} disabled={isEditing || !$document.renderedHtml} onclick={()=>{closeAll();printPage()}}><FileDown/>{$t("toolbar.pdfTitle")}<kbd>{$shortcutText.print}</kbd></button>
           <hr/>
-          <button aria-label={$t("toolbar.settingsAria")} onclick={()=>{closeAll();onOpenSettings()}}><Settings/>{$t("toolbar.settingsAria")}<kbd>{MOD}+,</kbd></button>
+          <button aria-label={$t("toolbar.settingsAria")} onclick={()=>{closeAll();onOpenSettings()}}><Settings/>{$t("toolbar.settingsAria")}<kbd>{$shortcutText.settings}</kbd></button>
         </div>
       {/if}
       {#if copyFeedback}<div class="feedback">{copyFeedback}</div>{/if}

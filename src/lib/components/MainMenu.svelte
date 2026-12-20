@@ -6,7 +6,7 @@
     FilePlus2, FolderOpen, Save, SaveAll, Printer, PanelTopClose, CopyX,
     ClipboardPaste, Undo2, Redo2, Scissors, Copy, Clipboard, Scan, Search,
     SunMoon, Focus, Maximize, Minimize, Minus, Square, FolderTree, ListTree,
-    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2
+    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2, FileSearch, SquareTerminal
   } from "@lucide/svelte";
   import { t, type MessageKey } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
@@ -43,7 +43,7 @@
 
   // Use the same guarded command handlers as the desktop accelerators.
   type Command = "save_as" | "print" | "close_tab" | "close_all_tabs" | "undo" | "redo" |
-    "find" | "folder_search" | "export_html" | "shortcuts" | "toggle_theme" | "zen" | "graph" | "whats_new" | "about" | "check_updates" | "quit";
+    "find" | "folder_search" | "export_html" | "shortcuts" | "toggle_theme" | "zen" | "graph" | "whats_new" | "about" | "check_updates" | "quit" | "palette" | "quick_open";
   function command(name: Command): Action {
     return () => (window as unknown as Record<string, Action>)["__mdhero_" + name]();
   }
@@ -71,6 +71,7 @@
     [
       {label:"empty.newDocument",icon:FilePlus2,keys:$shortcuts.new_document,run:()=>newDocument()},
       {label:"empty.openFile",icon:FolderOpen,keys:$shortcuts.open,run:onOpen},
+      {label:"quickOpen.title",icon:FileSearch,keys:$shortcuts.quick_open,run:command("quick_open")},
       {label:"empty.openUrl",icon:Link2,run:onUrl},
       {label:"menu.pasteMarkdown",icon:ClipboardPaste,keys:$shortcuts.paste_md,run:onPaste},
       {label:"common.save",icon:Save,keys:$shortcuts.save,run:onSave,disabled:!dirty,divider:true},
@@ -100,6 +101,7 @@
       {label:maximized?"workspace.restore":"menu.maximize",icon:Square,run:()=>app.toggleMaximize()},
       {label:"common.close",icon:X,run:()=>app.close(),divider:true}
     ],[
+      {label:"palette.title",icon:SquareTerminal,keys:$shortcuts.palette,run:command("palette")},
       {label:"shortcuts.title",icon:Keyboard,keys:$shortcuts.shortcuts,run:command("shortcuts")},
       {label:"whatsNew.title",icon:Sparkles,run:command("whats_new")},
       {label:"menu.about",icon:Info,run:command("about")},

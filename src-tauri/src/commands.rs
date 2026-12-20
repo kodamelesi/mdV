@@ -1185,6 +1185,17 @@ fn push_tag(tags: &mut Vec<String>, raw: &str) {
     }
 }
 
+/// Whether `tag` reads as a colour (`#fff`, `#1a2b3c`) and not as a tag: the
+/// length of one, only hex digits, and a digit in it or one letter repeated.
+/// `#bad` and `#facade` stay tags. The same rule as `isColor` in pipeline.ts.
+fn is_color(tag: &str) -> bool {
+    if !matches!(tag.len(), 3 | 4 | 6 | 8) || !tag.chars().all(|c| c.is_ascii_hexdigit()) {
+        return false;
+    }
+    let first = tag.chars().next().map(|c| c.to_ascii_lowercase());
+    tag.chars().any(|c| c.is_ascii_digit()) || tag.chars().all(|c| Some(c.to_ascii_lowercase()) == first)
+}
+
 /// The tags of a Markdown text, each once, as first written: `#tag` in the
 /// text (not in code, not `#123`, not the `#` of a heading or of a link's
 /// address) and the `tags:` of the front matter, as a list or on one line.
@@ -1247,7 +1258,9 @@ pub fn extract_tags(text: &str) -> Vec<String> {
                 '#' if !in_code && (i == 0 || chars[i - 1].is_whitespace() || matches!(chars[i - 1], '(' | ',' | ';')) => {
                     let end = chars[i + 1..].iter().position(|c| !is_tag_char(*c)).map_or(chars.len(), |n| i + 1 + n);
                     let tag: String = chars[i + 1..end].iter().collect();
-                    push_tag(&mut tags, &tag);
+                    if !is_color(tag.trim_end_matches(['/', '-'])) {
+                        push_tag(&mut tags, &tag);
+                    }
                     i = end.max(i + 1) - 1;
                 }
                 _ => {}
@@ -1330,6 +1343,14 @@ mod document_links_tests {
     use super::test_support::scratch;
     use super::{extract_links, extract_tags, scan_document_links, search_excerpt, search_folder};
     use super::{save_pasted_image, write_export_file};
+
+    #[test]
+    fn colours_are_not_tags() {
+        assert!(extract_tags("Use #fff, #FFFFFF, #333, #1a2b3c and #ff000080 here.").is_empty());
+        assert_eq!(extract_tags("A #bad #facade, #cafe1 and #abc tag."), ["bad", "facade", "cafe1", "abc"]);
+        // In the front matter a tag is a tag, whatever it looks like.
+        assert_eq!(extract_tags("---\ntags: [fff]\n---\ntext"), ["fff"]);
+    }
 
     #[test]
     fn tags_come_from_the_text_and_the_front_matter() {

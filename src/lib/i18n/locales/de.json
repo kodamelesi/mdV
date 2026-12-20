@@ -22,9 +22,9 @@
   },
   "toolbar": {
     "open": "Öffnen",
-    "openTitle": "Datei öffnen ({mod}+O)",
+    "openTitle": "Datei öffnen ({keys})",
     "paste": "Einfügen",
-    "pasteTitle": "Markdown einfügen ({mod}+Shift+V)",
+    "pasteTitle": "Markdown einfügen ({keys})",
     "openUrlTitle": "URL öffnen",
     "viewModeAria": "Ansichtsmodus",
     "modeTitleNoFile": "Ansicht · Teilen · Bearbeiten (zuerst eine Datei öffnen)",
@@ -44,11 +44,11 @@
     "useWide": "Breite Ansicht verwenden",
     "rawTitleNoFile": "Roh-Markdown anzeigen (zuerst eine Datei öffnen)",
     "rawTitleEditing": "Roh-Markdown anzeigen (Bearbeitungsmodus beenden, um es zu verwenden)",
-    "rawTitle": "Roh-Markdown anzeigen ({mod}+U)",
+    "rawTitle": "Roh-Markdown anzeigen ({keys})",
     "exitPresentTitle": "Präsentation beenden (Esc)",
     "presentTitle": "Slideshow starten",
     "exitPresentAria": "Präsentation beenden",
-    "saveDirty": "Ungespeicherte Änderungen speichern ({mod}+S)",
+    "saveDirty": "Ungespeicherte Änderungen speichern ({keys})",
     "saveClean": "Speichern (keine Änderungen zu speichern)",
     "copyTitleNoFile": "Inhalt kopieren (zuerst eine Datei öffnen)",
     "copyTitleEditing": "Inhalt kopieren (Bearbeitungsmodus beenden, um es zu verwenden)",
@@ -60,7 +60,7 @@
     "pdfTitleNoFile": "Als PDF exportieren (zuerst eine Datei öffnen)",
     "pdfTitleEditing": "Als PDF exportieren (Bearbeitungsmodus beenden, um es zu verwenden)",
     "pdfTitle": "Als PDF exportieren",
-    "settings": "Einstellungen ({mod}+,)",
+    "settings": "Einstellungen ({keys})",
     "settingsAria": "Einstellungen",
     "theme": "Design umschalten"
   },
@@ -266,7 +266,7 @@
     "hardLineBreaks": "Einzelne Zeilenumbrüche beibehalten",
     "hardLineBreaksHint": "Beginnt überall dort eine neue Zeile, wo der Text umbricht, wie in Chat-Apps und GitHub-Kommentaren. Wenn ausgeschaltet, werden aufeinanderfolgende Zeilen zu einem Absatz zusammengefügt (Standard-Markdown).",
     "zenMode": "Zen-Modus",
-    "zenModeHint": "Nur das Dokument zeigen, ohne Symbolleiste, Tabs und Statusleiste. Beenden mit {mod}+Umschalt+F oder Esc.",
+    "zenModeHint": "Nur das Dokument zeigen, ohne Symbolleiste, Tabs und Statusleiste. Beenden mit {keys} oder Esc.",
     "autoCheckUpdates": "Automatisch nach Updates suchen",
     "autoCheckUpdatesHint": "Bei jedem Start bei GitHub nachfragen, ob es eine neuere Version gibt. Dabei wird nichts über Sie gesendet.",
     "editor": "Editor",
@@ -498,5 +498,34 @@
     "fixedHeading": "Nächste / vorherige Überschrift",
     "fixedSearch": "Im Dokument suchen",
     "fixedEscape": "Fenster, Seitenleiste oder Zen-Modus schließen"
+  },
+  "palette": {
+    "title": "Befehlspalette",
+    "placeholder": "Befehl eingeben…"
+  },
+  "quickOpen": {
+    "title": "Gehe zu Datei",
+    "placeholder": "Dateinamen eingeben…",
+    "empty": "In diesem Ordner gibt es keine Markdown-Dokumente.",
+    "more": "Die ersten {shown} von {count} werden angezeigt. Weitertippen, um einzugrenzen."
+  },
+  "quickPick": {
+    "none": "Keine Treffer."
+  },
+  "callout": {
+    "note": "Hinweis",
+    "abstract": "Zusammenfassung",
+    "info": "Info",
+    "todo": "Zu erledigen",
+    "tip": "Tipp",
+    "important": "Wichtig",
+    "success": "Erfolg",
+    "question": "Frage",
+    "warning": "Warnung",
+    "failure": "Fehlschlag",
+    "danger": "Gefahr",
+    "bug": "Fehler",
+    "example": "Beispiel",
+    "quote": "Zitat"
   }
 }

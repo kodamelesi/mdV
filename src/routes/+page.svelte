@@ -53,6 +53,7 @@
   import { getVersion } from "@tauri-apps/api/app";
   import { graphRoot, scanDocumentLinks, refreshBacklinks } from "$lib/tauri/links";
   import FolderSearch from "$lib/components/FolderSearch.svelte";
+  import QuickPick from "$lib/components/QuickPick.svelte";
   import ShortcutsDialog from "$lib/components/ShortcutsDialog.svelte";
   import { COMMANDS, commandFor, shortcuts, type CommandId } from "$lib/shortcuts";
   import { toggleTaskAt } from "$lib/utils/task-toggle";
@@ -93,6 +94,7 @@
   let whatsNewVisible = $state(false);
   let folderSearchVisible = $state(false);
   let shortcutsVisible = $state(false);
+  let pickMode = $state<"commands" | "files" | null>(null);
   let diagramVisible = $state(false);
   let diagramImage = $state<SvgImage | null>(null);
   let appVersion = $state("");
@@ -132,7 +134,7 @@
   // ESC handler. Each modal's own ESC handler also calls stopPropagation(); the
   // two together cover both focus-inside and focus-outside-modal cases.
   let anyModalVisible = $derived(
-    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || graphVisible || folderSearchVisible || shortcutsVisible || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
+    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || graphVisible || folderSearchVisible || shortcutsVisible || pickMode !== null || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
   );
 
   // Reading progress: debounced scroll save + restore guard
@@ -1021,13 +1023,9 @@
       folderSearchVisible = true;
     };
     // An item of the native menu (the menu bar on macOS) was chosen.
-    (window as any).__mdhero_menu = (id: string) => {
-      const w = window as unknown as Record<string, (() => void) | undefined>;
-      if (COMMANDS.some((c) => c.id === id)) runCommandOnce(id as CommandId, "menu");
-      else if (id === "open_url") { pasteDefaultMode = "url"; pasteVisible = true; }
-      else if (id === "close_all") w.__mdhero_close_all_tabs?.();
-      else w["__mdhero_" + id]?.();
-    };
+    (window as any).__mdhero_menu = menuCommand;
+    (window as any).__mdhero_palette = () => runCommand("palette");
+    (window as any).__mdhero_quick_open = () => runCommand("quick_open");
     (window as any).__mdhero_shortcuts = () => {
       shortcutsVisible = true;
     };
@@ -1301,7 +1299,19 @@
       case "prev_tab": cycleTab(-1); break;
       case "settings": settingsVisible = !settingsVisible; break;
       case "shortcuts": if (!anyModalVisible) shortcutsVisible = true; break;
+      // The same keys again close it; the other list takes its place.
+      case "palette": if (pickMode || !anyModalVisible) pickMode = pickMode === "commands" ? null : "commands"; break;
+      case "quick_open": if (pickMode || !anyModalVisible) pickMode = pickMode === "files" ? null : "files"; break;
     }
+  }
+
+  /** A command by its id, as the native menu and the command palette name it. */
+  function menuCommand(id: string) {
+    const w = window as unknown as Record<string, (() => void) | undefined>;
+    if (COMMANDS.some((c) => c.id === id)) runCommandOnce(id as CommandId, "menu");
+    else if (id === "open_url") { pasteDefaultMode = "url"; pasteVisible = true; }
+    else if (id === "close_all") w.__mdhero_close_all_tabs?.();
+    else w["__mdhero_" + id]?.();
   }
 
   /**
@@ -1581,6 +1591,7 @@
   <AboutDialog bind:visible={aboutVisible} />
   <WhatsNewDialog bind:visible={whatsNewVisible} currentVersion={appVersion} />
   <ShortcutsDialog bind:visible={shortcutsVisible} />
+  <QuickPick bind:mode={pickMode} currentPath={activeTab?.filePath ?? ""} onCommand={menuCommand} onOpen={(path) => openFile(path)} />
   <FolderSearch bind:visible={folderSearchVisible} currentPath={activeTab?.filePath ?? ""} initialQuery={folderSearchQuery} onOpen={openAtLine} />
   <DiagramViewer bind:visible={diagramVisible} image={diagramImage} name={activeTab?.fileName ?? ""} />
   <GraphView bind:visible={graphVisible} currentPath={activeTab?.filePath ?? ""} onOpen={(path) => openFile(path)} />

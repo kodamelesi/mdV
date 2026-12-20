@@ -22,9 +22,9 @@
   },
   "toolbar": {
     "open": "Aç",
-    "openTitle": "Dosya aç ({mod}+O)",
+    "openTitle": "Dosya aç ({keys})",
     "paste": "Yapıştır",
-    "pasteTitle": "Markdown yapıştır ({mod}+Shift+V)",
+    "pasteTitle": "Markdown yapıştır ({keys})",
     "openUrlTitle": "URL aç",
     "viewModeAria": "Görünüm modu",
     "modeTitleNoFile": "Oku · Böl · Düzenle (önce dosya açın)",
@@ -44,11 +44,11 @@
     "useWide": "Geniş görünümü kullan",
     "rawTitleNoFile": "Kaynağı göster (önce dosya açın)",
     "rawTitleEditing": "Kaynağı göster (düzenleme modundan çıkın)",
-    "rawTitle": "Markdown kaynağını göster ({mod}+U)",
+    "rawTitle": "Markdown kaynağını göster ({keys})",
     "exitPresentTitle": "Sunumdan çık (Esc)",
     "presentTitle": "Sunumu başlat",
     "exitPresentAria": "Sunumdan çık",
-    "saveDirty": "Değişiklikleri kaydet ({mod}+S)",
+    "saveDirty": "Değişiklikleri kaydet ({keys})",
     "saveClean": "Kaydet (değişiklik yok)",
     "copyTitleNoFile": "İçeriği kopyala (önce dosya açın)",
     "copyTitleEditing": "İçeriği kopyala (düzenleme modundan çıkın)",
@@ -60,7 +60,7 @@
     "pdfTitleNoFile": "PDF olarak aktar (önce dosya açın)",
     "pdfTitleEditing": "PDF olarak aktar (düzenleme modundan çıkın)",
     "pdfTitle": "PDF olarak aktar",
-    "settings": "Ayarlar ({mod}+,)",
+    "settings": "Ayarlar ({keys})",
     "settingsAria": "Ayarlar",
     "theme": "Temayı değiştir"
   },
@@ -266,7 +266,7 @@
     "hardLineBreaks": "Tek satır sonlarını koru",
     "hardLineBreaksHint": "Metindeki her satır sonunu gösterir. Kapalıyken standart Markdown kurallarına göre ardışık satırlar aynı paragrafta birleşir.",
     "zenMode": "Zen modu",
-    "zenModeHint": "Yalnızca belgeyi gösterir. Çıkmak için {mod}+Shift+F veya Esc tuşuna basın.",
+    "zenModeHint": "Yalnızca belgeyi gösterir. Çıkmak için {keys} veya Esc tuşuna basın.",
     "autoCheckUpdates": "Güncellemeleri otomatik denetle",
     "autoCheckUpdatesHint": "Yeni sürümler için her açılışta GitHub’a bağlanır.",
     "editor": "Düzenleyici",
@@ -498,5 +498,34 @@
     "fixedHeading": "Sonraki / önceki başlık",
     "fixedSearch": "Belgede bul",
     "fixedEscape": "Pencereyi, paneli ya da Zen modunu kapat"
+  },
+  "palette": {
+    "title": "Komut Paleti",
+    "placeholder": "Bir komut yazın…"
+  },
+  "quickOpen": {
+    "title": "Dosyaya Git",
+    "placeholder": "Dosya adı yazın…",
+    "empty": "Bu klasörde Markdown belgesi yok.",
+    "more": "{count} sonucun ilk {shown} tanesi gösteriliyor. Daraltmak için yazmaya devam edin."
+  },
+  "quickPick": {
+    "none": "Eşleşen bir şey yok."
+  },
+  "callout": {
+    "note": "Not",
+    "abstract": "Özet",
+    "info": "Bilgi",
+    "todo": "Yapılacak",
+    "tip": "İpucu",
+    "important": "Önemli",
+    "success": "Başarılı",
+    "question": "Soru",
+    "warning": "Uyarı",
+    "failure": "Başarısız",
+    "danger": "Tehlike",
+    "bug": "Hata",
+    "example": "Örnek",
+    "quote": "Alıntı"
   }
 }

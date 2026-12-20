@@ -4,7 +4,8 @@
   import { X, SlidersHorizontal, PanelsTopLeft, BookOpen, PenLine, Sparkles, Monitor, Sun, Moon, Check } from "@lucide/svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { settings, type PrintMargin } from "$lib/stores/settings";
-  import { isMac, MOD } from "$lib/utils/platform";
+  import { isMac } from "$lib/utils/platform";
+  import { shortcutText } from "$lib/shortcuts";
   import { t, locale, setLocale, SUPPORTED_LOCALES, type Locale } from "$lib/i18n";
   import AILookupSettings from "./AILookupSettings.svelte";
   import Select from "./Select.svelte";
@@ -199,7 +200,7 @@
                 <label class="setting-row">
                   <div class="setting-text">
                     <span class="setting-label">{$t('settings.zenMode')}</span>
-                    <span class="setting-hint">{$t('settings.zenModeHint', { mod: MOD })}</span>
+                    <span class="setting-hint">{$t('settings.zenModeHint', { keys: $shortcutText.zen })}</span>
                   </div>
                   <input
                     type="checkbox"

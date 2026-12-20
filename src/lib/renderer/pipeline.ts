@@ -7,6 +7,7 @@ import footnote from "markdown-it-footnote";
 import katex from "katex";
 import hljs from "highlight.js/lib/core";
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { translate, type MessageKey } from "../i18n";
 
 // Register common languages
 import javascript from "highlight.js/lib/languages/javascript";
@@ -376,6 +377,76 @@ function addInProgressTasks(mdInstance: MarkdownIt) {
   });
 }
 
+/** The kinds of callout there are, by every name a kind can be written with. */
+const CALLOUT_KINDS: Record<string, string> = {
+  note: "note", abstract: "abstract", summary: "abstract", tldr: "abstract", info: "info", todo: "todo",
+  tip: "tip", hint: "tip", important: "important", success: "success", check: "success", done: "success",
+  question: "question", help: "question", faq: "question", warning: "warning", caution: "warning", attention: "warning",
+  failure: "failure", fail: "failure", missing: "failure", danger: "danger", error: "danger", bug: "bug",
+  example: "example", quote: "quote", cite: "quote",
+};
+
+/**
+ * Callouts, as Obsidian and GitHub write them: a quote whose first line is
+ * `[!note]`, optionally with a title after it.
+ *
+ *     > [!warning] Mind the gap
+ *     > Text of the callout.
+ *
+ * The quote gets `class="callout callout-warning"` and a title line; without
+ * a title of its own it is the kind's name in the interface language. A `-`
+ * or `+` after the bracket (`[!tip]-`) makes it a section that folds, closed
+ * or open. An unknown kind is drawn as a note under the name it was given.
+ *
+ * Runs before the inline rule, so only the text has to change: what is left
+ * of the paragraph is parsed like any other.
+ */
+function addCallouts(mdInstance: MarkdownIt) {
+  mdInstance.core.ruler.before("inline", "callouts", (state) => {
+    const tokens = state.tokens;
+    for (let i = 0; i + 2 < tokens.length; i++) {
+      const open = tokens[i];
+      const inline = tokens[i + 2];
+      if (open.type !== "blockquote_open" || tokens[i + 1].type !== "paragraph_open" || inline.type !== "inline") continue;
+      const head = /^\[!([A-Za-z]+)\]([+-]?)[ \t]*([^\n]*)(?:\n|$)/.exec(inline.content);
+      if (!head) continue;
+      let end = i + 1;
+      while (end < tokens.length && !(tokens[end].type === "blockquote_close" && tokens[end].level === open.level)) end++;
+      if (end >= tokens.length) continue;
+
+      const typed = head[1].toLowerCase();
+      const kind = CALLOUT_KINDS[typed] ?? "note";
+      const fold = head[2];
+      const given = head[3].trim();
+      const name = CALLOUT_KINDS[typed] ? translate(`callout.${kind}` as MessageKey) : head[1][0].toUpperCase() + head[1].slice(1);
+      const title = given ? mdInstance.renderInline(given, state.env) : mdInstance.utils.escapeHtml(name);
+
+      open.attrJoin("class", `callout callout-${kind}`);
+      if (fold) {
+        open.tag = tokens[end].tag = "details";
+        if (fold === "+") open.attrSet("open", "");
+      }
+      const line = new state.Token("html_block", "", 0);
+      line.content = fold ? `<summary class="callout-title">${title}</summary>\n` : `<div class="callout-title">${title}</div>\n`;
+
+      inline.content = inline.content.slice(head[0].length);
+      // Nothing after the first line: the paragraph was only the title.
+      if (inline.content.trim()) tokens.splice(i + 1, 0, line);
+      else tokens.splice(i + 1, 3, line);
+    }
+  });
+}
+
+/**
+ * Whether `tag` reads as a colour (`#fff`, `#1a2b3c`) and not as a tag: the
+ * length of one, only hex digits, and a digit in it or one letter repeated.
+ * `#bad` and `#facade` stay tags. The same rule as `is_color` in Rust.
+ */
+function isColor(tag: string): boolean {
+  if (![3, 4, 6, 8].includes(tag.length) || !/^[0-9a-f]+$/i.test(tag)) return false;
+  return /[0-9]/.test(tag) || new Set(tag.toLowerCase()).size === 1;
+}
+
 /** `#tag`: a letter, digit or `_`, then those and `/` `-`; not all digits. */
 const TAG = /(^|[\s(,;])#([\p{L}\p{N}_][\p{L}\p{N}_/-]*)/gu;
 
@@ -401,7 +472,7 @@ function addTags(mdInstance: MarkdownIt) {
         let from = 0;
         for (const match of child.content.matchAll(TAG)) {
           const tag = match[2].replace(/[/-]+$/, "");
-          if (!tag || /^\p{N}+$/u.test(tag)) continue;
+          if (!tag || /^\p{N}+$/u.test(tag) || isColor(tag)) continue;
           const at = match.index! + match[1].length;
           const before = new state.Token("text", "", 0);
           before.content = child.content.slice(from, at);
@@ -490,6 +561,7 @@ function buildRenderer(): MarkdownIt {
   addSourceLinePlugin(instance);
   addDirPlugin(instance);
   addDetailsPlugin(instance);
+  addCallouts(instance);
   addInProgressTasks(instance);
   addTaskLines(instance);
   addTags(instance);
