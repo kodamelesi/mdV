@@ -50,6 +50,11 @@
     ],
     "macOS": {
       "signingIdentity": null
+    },
+    "linux": {
+      "deb": {
+        "desktopTemplate": "../packaging/mdviewer.desktop"
+      }
     }
   },
   "plugins": {

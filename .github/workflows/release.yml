@@ -83,7 +83,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file xdg-utils
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file xdg-utils zsync
 
       - uses: pnpm/action-setup@v6
         with:
@@ -136,6 +136,13 @@ jobs:
               pnpm tauri build --target universal-apple-darwin --bundles app,dmg \
                 --config '{"bundle":{"createUpdaterArtifacts":true,"macOS":{"signingIdentity":"-"}}}' ;;
             Linux)
+              # For AppImage managers (AppManager, AM, AppImageUpdate): where
+              # the next version is, written into the AppImage, a .zsync file
+              # beside it so that only the changed parts are downloaded, and
+              # the version in its desktop entry. The app's own updater does
+              # not use any of this.
+              export LDAI_UPDATE_INFORMATION="gh-releases-zsync|kodamelesi|mdV|latest|MDViewer_*_amd64.AppImage.zsync"
+              export LINUXDEPLOY_OUTPUT_VERSION="$VERSION"
               pnpm tauri build --bundles appimage,deb --config '{"bundle":{"createUpdaterArtifacts":true}}' ;;
           esac
 
@@ -167,6 +174,25 @@ jobs:
               cp "$OUT"/appimage/*.AppImage "upload/MDViewer_${VERSION}_amd64.AppImage"
               cp "$OUT"/appimage/*.AppImage.sig "upload/MDViewer_${VERSION}_amd64.AppImage.sig"
               cp "$OUT"/deb/*.deb "upload/MDViewer_${VERSION}_amd64.deb"
+              # The .zsync file is written where the packaging tool ran. It
+              # names the AppImage it describes, so the names must agree.
+              ZSYNC=$(find . -name '*.AppImage.zsync' -not -path './node_modules/*' -not -path './upload/*' | head -n 1)
+              if [ -n "$ZSYNC" ]; then
+                echo "zsync file: $ZSYNC"
+                head -c 400 "$ZSYNC" | grep -a -E '^(Filename|URL|Length|SHA-1):' || true
+                if grep -a -q "^Filename: MDViewer_${VERSION}_amd64.AppImage$" "$ZSYNC"; then
+                  cp "$ZSYNC" "upload/MDViewer_${VERSION}_amd64.AppImage.zsync"
+                else
+                  echo "::warning::The .zsync file names another AppImage; it is left out."
+                fi
+              else
+                echo "::warning::No .zsync file was made; AppImage managers will download the whole file."
+              fi
+              if grep -a -q 'gh-releases-zsync|kodamelesi|mdV' "upload/MDViewer_${VERSION}_amd64.AppImage"; then
+                echo "The update information is in the AppImage."
+              else
+                echo "::warning::The update information is not in the AppImage."
+              fi
               ;;
           esac
           ls -l upload
