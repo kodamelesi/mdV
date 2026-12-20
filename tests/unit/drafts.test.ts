@@ -1,11 +1,19 @@
-// @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from "vitest";
 import { clearDrafts, hashText, MAX_DRAFT, readDrafts, writeDrafts } from "../../src/lib/utils/drafts";
 
 const draft = (path: string, text: string) => ({ path, name: path.split("/").pop()!, text, base: hashText("") });
 
+// The tests run in Node: a small stand-in for the web view's localStorage.
+const store = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (key: string) => store.get(key) ?? null,
+  setItem: (key: string, value: string) => void store.set(key, value),
+  removeItem: (key: string) => void store.delete(key),
+  clear: () => store.clear(),
+};
+
 describe("drafts", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => store.clear());
 
   it("keeps what was written, and only that", () => {
     writeDrafts([draft("/a.md", "one"), draft("/b.md", "two")]);
