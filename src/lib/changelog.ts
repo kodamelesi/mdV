@@ -21,6 +21,36 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.11.4",
+    date: "2026-12-21",
+    notes: {
+      en: [
+        "Linux: the AppImage starts on recent systems (Ubuntu 26.04, Fedora 44 and others with a newer Mesa). It used to open an empty window there.",
+        "Linux: AppImage managers such as AppManager and AppImageUpdate find new versions and download only the changed parts. MDViewer now has a place in the application menus.",
+      ],
+      tr: [
+        "Linux: AppImage yeni sistemlerde (Ubuntu 26.04, Fedora 44 ve daha yeni Mesa kullanan diğerleri) açılıyor. Buralarda pencere boş geliyordu.",
+        "Linux: AppManager ve AppImageUpdate gibi AppImage yöneticileri yeni sürümleri buluyor ve yalnızca değişen parçaları indiriyor. MDViewer artık uygulama menülerinde bir kategoride görünüyor.",
+      ],
+      de: [
+        "Linux: Das AppImage startet auf aktuellen Systemen (Ubuntu 26.04, Fedora 44 und andere mit neuerem Mesa). Dort öffnete sich bisher ein leeres Fenster.",
+        "Linux: AppImage-Verwaltungen wie AppManager und AppImageUpdate finden neue Versionen und laden nur die geänderten Teile. MDViewer hat jetzt einen Platz in den Anwendungsmenüs.",
+      ],
+      es: [
+        "Linux: el AppImage se inicia en sistemas recientes (Ubuntu 26.04, Fedora 44 y otros con un Mesa más nuevo). Antes abría una ventana vacía.",
+        "Linux: los gestores de AppImage como AppManager y AppImageUpdate encuentran las versiones nuevas y descargan solo las partes que cambian. MDViewer ya tiene su sitio en los menús de aplicaciones.",
+      ],
+      fr: [
+        "Linux : l’AppImage démarre sur les systèmes récents (Ubuntu 26.04, Fedora 44 et d’autres avec un Mesa plus récent). Elle y ouvrait une fenêtre vide.",
+        "Linux : les gestionnaires d’AppImage comme AppManager et AppImageUpdate trouvent les nouvelles versions et ne téléchargent que les parties modifiées. MDViewer a désormais sa place dans les menus d’applications.",
+      ],
+      "zh-CN": [
+        "Linux：AppImage 可在较新的系统上启动（Ubuntu 26.04、Fedora 44 以及其他使用较新 Mesa 的系统）。此前在这些系统上只显示空白窗口。",
+        "Linux：AppManager、AppImageUpdate 等 AppImage 管理器可以发现新版本，并且只下载有变化的部分。MDViewer 现在会出现在应用程序菜单的分类中。",
+      ],
+    },
+  },
+  {
     version: "0.11.3",
     date: "2026-12-20",
     notes: {
