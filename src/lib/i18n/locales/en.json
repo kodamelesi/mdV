@@ -297,7 +297,9 @@
   },
   "toc": {
     "onThisPage": "On this page",
-    "resize": "Resize table of contents"
+    "resize": "Resize table of contents",
+    "filter": "Search headings…",
+    "noMatch": "No heading matches."
   },
   "dropzone": {
     "drop": "Drop to open"

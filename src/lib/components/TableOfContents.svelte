@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { X, ListTree, Link2 } from "@lucide/svelte";
+  import { X, ListTree, Link2, Search } from "@lucide/svelte";
   import { scrollToSourceLine, type ViewMode } from "$lib/utils/scroll-sync";
   import { toggleToc, type TocEntry } from "$lib/stores/toc";
   let { mode, overlay, leftSpace, onOpen }: { mode: ViewMode; overlay:boolean; leftSpace:number; onOpen?: (path: string) => void } = $props();
@@ -14,7 +14,8 @@
   } from "$lib/stores/settings";
   import { chromeTop } from "$lib/utils/layout";
   import PanelResizer from "./PanelResizer.svelte";
-  import { t } from "$lib/i18n";
+  import { t, locale } from "$lib/i18n";
+  import { document as docStore } from "$lib/stores/document";
 
   /** The width the ToC shares with the document: the window, less the side
    *  tabs panel when there is one. */
@@ -49,6 +50,23 @@
     }
   }
 
+  // Search in the headings: the list narrows as you type, Enter goes to the
+  // first match, Escape empties the box. Letters are compared the way the
+  // interface language does it, so "ı" and "I" meet in Turkish.
+  let query = $state("");
+  const fold = (text: string) => text.toLocaleLowerCase($locale);
+  const shown = $derived.by(() => {
+    const words = fold(query).split(/\s+/).filter(Boolean);
+    if (!words.length) return $tocEntries;
+    return $tocEntries.filter((entry) => { const text = fold(entry.text); return words.every((word) => text.includes(word)); });
+  });
+  // Another document has other headings: start it with an empty box.
+  $effect(() => { void $docStore.filePath; query = ""; });
+  function searchKey(event: KeyboardEvent) {
+    if (event.key === "Enter" && shown.length) { event.preventDefault(); scrollToHeading(shown[0]); }
+    else if (event.key === "Escape" && query) { event.stopPropagation(); query = ""; }
+  }
+
   function getIndent(level: number): string {
     return `${(level - 1) * 12}px`;
   }
@@ -60,13 +78,20 @@
       <ListTree size={16}/><span>{$t("workspace.outline")}</span>
       <button title={$t("common.close")} onclick={toggleToc}><X size={16}/></button>
     </div>
+    {#if $tocEntries.length > 1}
+      <label class="toc-search">
+        <Search size={14}/>
+        <input type="search" bind:value={query} onkeydown={searchKey} placeholder={$t("toc.filter")} aria-label={$t("toc.filter")} spellcheck="false"/>
+      </label>
+    {/if}
     <nav class="toc-nav">
-      {#each $tocEntries as entry (entry.id)}
+      {#if query.trim() && !shown.length}<p class="toc-none">{$t("toc.noMatch")}</p>{/if}
+      {#each shown as entry (entry.id)}
         <button
           onclick={() => scrollToHeading(entry)}
           class="toc-item" title={entry.text} aria-current={$activeHeadingId === entry.id ? "location" : undefined}
           class:active={$activeHeadingId === entry.id}
-          style="padding-left: calc(12px + {getIndent(entry.level)})"
+          style="padding-left: calc(12px + {query.trim() ? "0px" : getIndent(entry.level)})"
         >
           {entry.text}
         </button>
@@ -143,6 +168,10 @@
   .toc-nav {
     padding: 0 8px 16px;
   }
+  .toc-search {display:flex; align-items:center; gap:7px; margin:0 12px 8px; padding:5px 9px; border:1px solid var(--line); border-radius:7px; color:var(--muted); background:var(--paper)}
+  .toc-search:focus-within {border-color:var(--accent)}
+  .toc-search input {flex:1; min-width:0; border:0; outline:0; background:none; color:var(--ink); font-size:12.5px; padding:0}
+  .toc-none {margin:4px 12px; font-size:12.5px; color:var(--muted)}
 
   .toc-item {
     display: block;

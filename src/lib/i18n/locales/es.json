@@ -297,7 +297,9 @@
   },
   "toc": {
     "onThisPage": "En esta página",
-    "resize": "Cambiar el ancho del índice"
+    "resize": "Cambiar el ancho del índice",
+    "filter": "Buscar títulos…",
+    "noMatch": "Ningún título coincide."
   },
   "dropzone": {
     "drop": "Suelta para abrir"

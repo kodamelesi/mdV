@@ -297,7 +297,9 @@
   },
   "toc": {
     "onThisPage": "Sur cette page",
-    "resize": "Redimensionner le sommaire"
+    "resize": "Redimensionner le sommaire",
+    "filter": "Rechercher un titre…",
+    "noMatch": "Aucun titre ne correspond."
   },
   "dropzone": {
     "drop": "Déposez pour ouvrir"

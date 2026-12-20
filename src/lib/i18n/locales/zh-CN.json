@@ -296,7 +296,9 @@
   },
   "toc": {
     "onThisPage": "本页目录",
-    "resize": "调整目录宽度"
+    "resize": "调整目录宽度",
+    "filter": "搜索标题…",
+    "noMatch": "没有匹配的标题。"
   },
   "dropzone": {
     "drop": "拖放以打开"

@@ -297,7 +297,9 @@
   },
   "toc": {
     "onThisPage": "Auf dieser Seite",
-    "resize": "Breite des Inhaltsverzeichnisses ändern"
+    "resize": "Breite des Inhaltsverzeichnisses ändern",
+    "filter": "Überschriften durchsuchen…",
+    "noMatch": "Keine passende Überschrift."
   },
   "dropzone": {
     "drop": "Zum Öffnen ablegen"

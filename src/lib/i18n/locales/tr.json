@@ -297,7 +297,9 @@
   },
   "toc": {
     "onThisPage": "Bu sayfada",
-    "resize": "İçindekiler panelini boyutlandır"
+    "resize": "İçindekiler panelini boyutlandır",
+    "filter": "Başlık ara…",
+    "noMatch": "Eşleşen başlık yok."
   },
   "dropzone": {
     "drop": "Açmak için bırakın"
