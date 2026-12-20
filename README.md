@@ -70,6 +70,12 @@ Son sürüm [Releases](https://github.com/kodamelesi/mdV/releases/latest) sayfas
 - `MDViewer_<sürüm>_macos-universal.dmg` macOS içindir (Apple Silicon ve Intel). Açıp MDViewer'ı Uygulamalar klasörüne sürükleyin.
 - `MDViewer_<sürüm>_amd64.AppImage` ve `MDViewer_<sürüm>_amd64.deb` Linux içindir (x86-64). AppImage'ı çalıştırılabilir yapıp açın (`chmod +x`); `.deb` Debian ve Ubuntu'da `sudo apt install ./MDViewer_<sürüm>_amd64.deb` ile kurulur. Linux sürümü yenidir ve gerçek bir makinede henüz denenmedi; kendiliğinden güncelleme yalnızca AppImage'da çalışır.
 
+macOS'te Homebrew ile de kurulabilir; bu yol aşağıdaki "ilk açılış" adımını da kendisi halleder:
+
+```sh
+brew install --cask kodamelesi/tap/mdviewer
+```
+
 Windows'ta WebView2 Runtime gerekir. Kurulum dosyaları Windows kod imzası taşımadığı için SmartScreen ilk çalıştırmada uyarı gösterebilir.
 
 ### macOS'te ilk açılış

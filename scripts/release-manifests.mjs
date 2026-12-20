@@ -53,7 +53,7 @@ write("latest.json", JSON.stringify({ version, notes: `MDViewer ${version}`, pub
 // Three files, as microsoft/winget-pkgs wants them under
 // manifests/k/kodamelesi/MDViewer/<version>/.
 const ID = "kodamelesi.MDViewer";
-const SCHEMA = "1.6.0";
+const SCHEMA = "1.28.0";
 const head = (kind) =>
   `# yaml-language-server: $schema=https://aka.ms/winget-manifest.${kind}.${SCHEMA}.schema.json\n\nPackageIdentifier: ${ID}\nPackageVersion: ${version}\n`;
 write(`winget/${ID}.yaml`, head("version") + `DefaultLocale: en-US\nManifestType: version\nManifestVersion: ${SCHEMA}\n`);

@@ -70,6 +70,12 @@ The latest version is on the [Releases](https://github.com/kodamelesi/mdV/releas
 - `MDViewer_<version>_macos-universal.dmg` is for macOS (Apple Silicon and Intel). Open it and drag MDViewer to the Applications folder.
 - `MDViewer_<version>_amd64.AppImage` and `MDViewer_<version>_amd64.deb` are for Linux (x86-64). Make the AppImage executable and run it (`chmod +x`); the `.deb` installs on Debian and Ubuntu with `sudo apt install ./MDViewer_<version>_amd64.deb`. The Linux version is new and has not been tried on a real machine yet; only the AppImage updates itself.
 
+On macOS it can also be installed with Homebrew, which takes care of the "first launch" step below as well:
+
+```sh
+brew install --cask kodamelesi/tap/mdviewer
+```
+
 On Windows, WebView2 Runtime is required. The installers carry no Windows code signature, so SmartScreen may show a warning the first time you run them.
 
 ### First launch on macOS
