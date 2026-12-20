@@ -21,6 +21,30 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.11.3",
+    date: "2026-12-20",
+    notes: {
+      en: [
+        "Search in the headings: the outline panel has a search box. The list narrows as you type, Enter goes to the first match and Esc empties the box.",
+      ],
+      tr: [
+        "Başlıklarda arama: Başlıklar panelinde bir arama kutusu var. Yazdıkça liste daralır, Enter ilk eşleşen başlığa gider, Esc kutuyu boşaltır.",
+      ],
+      de: [
+        "Suche in den Überschriften: Die Gliederung hat ein Suchfeld. Die Liste wird beim Tippen kürzer, die Eingabetaste springt zum ersten Treffer und Esc leert das Feld.",
+      ],
+      es: [
+        "Búsqueda en los títulos: el panel de esquema tiene un cuadro de búsqueda. La lista se reduce al escribir, Intro va a la primera coincidencia y Esc vacía el cuadro.",
+      ],
+      fr: [
+        "Recherche dans les titres : le panneau du plan a un champ de recherche. La liste se réduit pendant la saisie, Entrée va au premier résultat et Échap vide le champ.",
+      ],
+      "zh-CN": [
+        "搜索标题：大纲面板新增搜索框。输入时列表随之缩小，按 Enter 跳到第一个匹配项，按 Esc 清空搜索框。",
+      ],
+    },
+  },
+  {
     version: "0.11.2",
     date: "2026-12-20",
     notes: {
