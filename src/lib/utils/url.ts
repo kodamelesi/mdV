@@ -28,11 +28,15 @@ export function toRawUrl(url: string): string {
       }
     }
 
-    // GitLab blob → raw
-    // e.g. https://gitlab.com/user/repo/-/blob/main/README.md
-    if (u.hostname === "gitlab.com" && u.pathname.includes("/-/blob/")) {
-      const rawPath = u.pathname.replace("/-/blob/", "/-/raw/");
-      return `https://gitlab.com${rawPath}`;
+    // GitLab blob or raw → the files API
+    // e.g. https://gitlab.com/group/repo/-/blob/main/docs/README.md
+    // GitLab's own /-/raw/ pages send no CORS header, so the webview cannot
+    // read them; the API serves the same text and does. The first segment
+    // after blob/ is taken as the branch, as for GitHub above.
+    const gl = u.hostname === "gitlab.com" && /^\/(.+?)\/-\/(?:blob|raw)\/([^/]+)\/(.+)$/.exec(u.pathname);
+    if (gl) {
+      const part = (text: string) => encodeURIComponent(decodeURIComponent(text));
+      return `https://gitlab.com/api/v4/projects/${part(gl[1])}/repository/files/${part(gl[3])}/raw?ref=${part(gl[2])}`;
     }
 
     // Bitbucket src → raw

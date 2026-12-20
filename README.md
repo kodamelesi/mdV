@@ -164,7 +164,7 @@ Uygulama yerel dosyaları çevrimdışı işler. İnternete yalnızca şu duruml
 | Ne zaman | Nereye | Ne gider |
 | --- | --- | --- |
 | Açılışta güncelleme denetimi ve güncellemenin indirilmesi | GitHub | Yalnızca istek. Ayarlardan kapatılabilir. |
-| URL'den belge açma | Yazdığınız GitHub ya da Gist adresi | Yalnızca istek |
+| URL'den belge açma | Yazdığınız GitHub, Gist, GitLab ya da Bitbucket adresi | Yalnızca istek |
 | Uzak resim içeren bir belge | Resmin bulunduğu sunucu | Yalnızca istek |
 | Web'de arama ya da bir yapay zekâ sağlayıcısına sorma | Seçtiğiniz site; tarayıcınızda açılır | Seçtiğiniz metin |
 

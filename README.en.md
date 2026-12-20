@@ -164,7 +164,7 @@ The app works on local files offline. It uses the network only in these cases:
 | When | Where | What is sent |
 | --- | --- | --- |
 | The update check at launch, and downloading an update | GitHub | The request only. Can be turned off in Settings. |
-| Opening a document from a URL | The GitHub or Gist address you typed | The request only |
+| Opening a document from a URL | The GitHub, Gist, GitLab or Bitbucket address you typed | The request only |
 | A document with remote images | The server that holds the image | The request only |
 | Searching the web or asking an AI provider | The site you chose; it opens in your browser | The text you selected |
 
