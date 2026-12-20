@@ -4,13 +4,14 @@
 
 # MDViewer
 
-Windows ve macOS için Markdown okuyucu ve düzenleyici.
+Windows, macOS ve Linux için Markdown okuyucu ve düzenleyici.
 
 [![Release](https://img.shields.io/github/v/release/kodamelesi/mdV?style=flat-square)](https://github.com/kodamelesi/mdV/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/kodamelesi/mdV/total?style=flat-square)](https://github.com/kodamelesi/mdV/releases)
 [![License](https://img.shields.io/github/license/kodamelesi/mdV?style=flat-square)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-x64-blue?style=flat-square)
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-lightgrey?style=flat-square&logo=apple)
+![Linux](https://img.shields.io/badge/Linux-x64-E95420?style=flat-square&logo=linux&logoColor=white)
 [![Tauri](https://img.shields.io/badge/Tauri-2-FFC131?style=flat-square&logo=tauri)](https://tauri.app)
 
 [English](README.en.md) · **Türkçe**
