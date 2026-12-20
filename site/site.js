@@ -44,3 +44,42 @@
     place.textContent = place.dataset.version.replace("{v}", version);
   }
 })();
+
+// The screenshots open over the page and not in place of it: Escape, a click
+// outside the picture or the cross closes, the arrow keys and the side
+// buttons go to the next one. Without this script the links still work.
+(() => {
+  const links = [...document.querySelectorAll(".gallery a.shot")];
+  if (!links.length || typeof HTMLDialogElement === "undefined") return;
+
+  const box = document.createElement("dialog");
+  box.className = "viewer";
+  box.innerHTML = '<button class="close" aria-label="×">×</button><button class="prev" aria-label="‹">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="next" aria-label="›">›</button>';
+  document.body.append(box);
+  const picture = box.querySelector("img");
+  const caption = box.querySelector("figcaption");
+  let current = 0;
+
+  function show(index) {
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    picture.src = link.href;
+    picture.alt = link.querySelector("img").alt;
+    caption.textContent = link.parentElement.querySelector("figcaption").textContent;
+  }
+  links.forEach((link, index) => link.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    show(index);
+    box.showModal();
+  }));
+  box.querySelector(".close").addEventListener("click", () => box.close());
+  box.querySelector(".prev").addEventListener("click", () => show(current - 1));
+  box.querySelector(".next").addEventListener("click", () => show(current + 1));
+  // A click on the dark surround lands on the dialog itself.
+  box.addEventListener("click", (event) => { if (event.target === box) box.close(); });
+  box.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") show(current - 1);
+    if (event.key === "ArrowRight") show(current + 1);
+  });
+})();
