@@ -14,6 +14,8 @@ export interface ScannedFile {
   links: string[];
   /** `[[target]]` targets. */
   wikilinks: string[];
+  /** `#tag`s and front-matter tags, without the `#`. */
+  tags?: string[];
 }
 
 export interface DocumentLinks {
@@ -29,6 +31,24 @@ export interface GraphNode {
   folder: string;
   /** Indexes of the documents this one links to or is linked from. */
   neighbours: number[];
+  /** The document's tags, lower-cased. */
+  tags: string[];
+}
+
+/** The tags of a graph with how many documents carry each, most used first. */
+export function tagCounts(nodes: GraphNode[]): { tag: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const node of nodes) for (const tag of node.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
+/**
+ * Whether a document with `tags` is found by the search `#wanted`: it has
+ * that tag or one below it (`#work` finds `work/plan`).
+ */
+export function hasTag(tags: string[], wanted: string): boolean {
+  const tag = wanted.toLocaleLowerCase().replace(/^#/, "").replace(/\/+$/, "");
+  return !!tag && tags.some((t) => t === tag || t.startsWith(tag + "/"));
 }
 
 export interface DocumentGraph {
@@ -107,6 +127,7 @@ export function buildGraph(files: ScannedFile[]): DocumentGraph {
     label: file.name.replace(MARKDOWN_EXT, ""),
     folder: dirOf(file.rel_path.replaceAll("\\", "/")),
     neighbours: [],
+    tags: [...new Set((file.tags ?? []).map((tag) => tag.toLocaleLowerCase()))],
   }));
   const seen = new Set<string>();
   const edges: [number, number][] = [];
@@ -122,18 +143,54 @@ export function buildGraph(files: ScannedFile[]): DocumentGraph {
     nodes[b].neighbours.push(a);
   };
   files.forEach((file, i) => {
-    const dir = dirOf(norm(file.path));
-    for (const link of file.links) {
-      const target = norm(decode(link));
-      const full = collapse(isAbsolute(target) ? target : dir + "/" + target);
-      connect(i, index.get(full) ?? index.get(full + ".md"));
-    }
-    for (const link of file.wikilinks) {
-      const path = resolveWikilink(link, file.path, files);
-      connect(i, path === null ? undefined : index.get(norm(path)));
-    }
+    for (const to of linkTargets(file, files, index)) connect(i, to);
   });
   return { nodes, edges };
+}
+
+/** Indexes of the documents `file` links to, as often as it links to them. */
+function linkTargets(file: ScannedFile, files: ScannedFile[], index: Map<string, number>): number[] {
+  const out: number[] = [];
+  const dir = dirOf(norm(file.path));
+  for (const link of file.links) {
+    const target = norm(decode(link));
+    const full = collapse(isAbsolute(target) ? target : dir + "/" + target);
+    const to = index.get(full) ?? index.get(full + ".md");
+    if (to !== undefined) out.push(to);
+  }
+  for (const link of file.wikilinks) {
+    const path = resolveWikilink(link, file.path, files);
+    const to = path === null ? undefined : index.get(norm(path));
+    if (to !== undefined) out.push(to);
+  }
+  return out;
+}
+
+export interface Backlink {
+  path: string;
+  /** File name without its extension. */
+  label: string;
+  /** Folder below the scanned root, `/`-separated; "" at the root. */
+  folder: string;
+}
+
+/**
+ * The documents that link to the one at `path`, by name. A document's links
+ * to itself do not count.
+ */
+export function backlinksOf(files: ScannedFile[], path: string): Backlink[] {
+  const index = new Map<string, number>();
+  files.forEach((file, i) => index.set(norm(file.path), i));
+  const target = index.get(norm(path));
+  if (target === undefined) return [];
+  return files
+    .filter((file, i) => i !== target && linkTargets(file, files, index).includes(target))
+    .map((file) => ({
+      path: file.path,
+      label: file.name.replace(MARKDOWN_EXT, ""),
+      folder: dirOf(file.rel_path.replaceAll("\\", "/")),
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 }
 
 // --- Layout -----------------------------------------------------------------

@@ -376,6 +376,77 @@ function addInProgressTasks(mdInstance: MarkdownIt) {
   });
 }
 
+/** `#tag`: a letter, digit or `_`, then those and `/` `-`; not all digits. */
+const TAG = /(^|[\s(,;])#([\p{L}\p{N}_][\p{L}\p{N}_/-]*)/gu;
+
+/**
+ * `#tag` in running text becomes a chip (`<span class="md-tag" data-tag>`),
+ * which the page can make clickable. Not in code, and not inside a link,
+ * whose text must stay one piece. The same rule as `extract_tags` in Rust,
+ * which collects them for the document graph.
+ */
+function addTags(mdInstance: MarkdownIt) {
+  mdInstance.core.ruler.push("tags", (state) => {
+    for (const block of state.tokens) {
+      if (block.type !== "inline" || !block.children) continue;
+      const out: typeof block.children = [];
+      let inLink = 0;
+      for (const child of block.children) {
+        if (child.type === "link_open") inLink++;
+        else if (child.type === "link_close") inLink--;
+        if (child.type !== "text" || inLink > 0 || !child.content.includes("#")) {
+          out.push(child);
+          continue;
+        }
+        let from = 0;
+        for (const match of child.content.matchAll(TAG)) {
+          const tag = match[2].replace(/[/-]+$/, "");
+          if (!tag || /^\p{N}+$/u.test(tag)) continue;
+          const at = match.index! + match[1].length;
+          const before = new state.Token("text", "", 0);
+          before.content = child.content.slice(from, at);
+          if (before.content) out.push(before);
+          const chip = new state.Token("html_inline", "", 0);
+          const safe = mdInstance.utils.escapeHtml(tag);
+          chip.content = `<span class="md-tag" data-tag="${safe}">#${safe}</span>`;
+          out.push(chip);
+          from = at + 1 + tag.length;
+        }
+        if (from === 0) {
+          out.push(child);
+          continue;
+        }
+        const rest = new state.Token("text", "", 0);
+        rest.content = child.content.slice(from);
+        if (rest.content) out.push(rest);
+      }
+      block.children = out;
+    }
+  });
+}
+
+/**
+ * Give every task checkbox the source line its task starts on
+ * (`data-task-line`), so a click on it can be carried out in the Markdown
+ * (`toggleTaskAt`). The boxes also stop being `disabled`: a disabled input
+ * takes no clicks at all. A click only ever changes the box through the
+ * source, so one nobody listens for changes nothing (MarkdownRenderer).
+ */
+function addTaskLines(mdInstance: MarkdownIt) {
+  mdInstance.core.ruler.push("task_lines", (state) => {
+    const tokens = state.tokens;
+    for (let i = 2; i < tokens.length; i++) {
+      const item = tokens[i - 2];
+      if (tokens[i].type !== "inline" || item.type !== "list_item_open" || !item.map) continue;
+      if (!(item.attrGet("class") ?? "").split(" ").includes("task-list-item")) continue;
+      const line = item.map[0] + (state.env?.lineOffset ?? 0);
+      const box = tokens[i].children?.find((child) => child.type === "html_inline" && child.content.startsWith("<input "));
+      if (!box) continue;
+      box.content = box.content.replace(' disabled=""', "").replace("<input ", `<input data-task-line="${line}" `);
+    }
+  });
+}
+
 function addFootnotes(mdInstance: MarkdownIt) {
   mdInstance.use(footnote);
   // A bare superscript number, as GitHub shows it, rather than the plugin's `[1]`
@@ -420,6 +491,8 @@ function buildRenderer(): MarkdownIt {
   addDirPlugin(instance);
   addDetailsPlugin(instance);
   addInProgressTasks(instance);
+  addTaskLines(instance);
+  addTags(instance);
   addWikilinks(instance);
   return instance;
 }

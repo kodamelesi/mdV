@@ -128,6 +128,7 @@
     "folder": "Ordner öffnen",
     "refresh": "Aktualisieren",
     "outline": "Gliederung",
+    "backlinks": "Rückverweise",
     "more": "Weitere Aktionen",
     "failed": "Ordner nicht lesbar",
     "parent": "Übergeordneter Ordner"
@@ -280,7 +281,13 @@
     "aiLookup": "KI-Nachschlage",
     "aiLookupHint": "Klicken Sie im Viewer mit der rechten Maustaste auf markierten Text, um ihn an ein KI-Tool zu senden. Verwalten Sie Anbieter und gespeicherte Prompts unten.",
     "language": "Sprache",
-    "languageHint": "Anzeigesprache der Oberfläche."
+    "languageHint": "Anzeigesprache der Oberfläche.",
+    "printMargin": "Druckränder",
+    "printMarginHint": "Der Rand an jeder Seite des Blatts beim Drucken und beim Speichern als PDF.",
+    "printMarginDefault": "Standard des Druckers",
+    "printMarginNarrow": "Schmal",
+    "printMarginNormal": "Normal",
+    "printMarginWide": "Breit"
   },
   "toc": {
     "onThisPage": "Auf dieser Seite",
@@ -346,6 +353,7 @@
     "openingFile": "Datei wird geöffnet…",
     "saveFailed": "Speichern fehlgeschlagen: {err}",
     "cantFind": "„{name}“ nicht gefunden",
+    "taskNeedsSave": "Es gibt ungespeicherte Änderungen. Speichern Sie, bevor Sie eine Aufgabe abhaken.",
     "wontOpenExecutable": "Die ausführbare Datei „{name}“ wird nicht geöffnet. Öffnen Sie sie aus Ihrem Dateimanager, wenn Sie ihr vertrauen.",
     "couldntOpen": "„{name}“ konnte nicht geöffnet werden",
     "unsavedChangesTitle": "Ungespeicherte Änderungen",
@@ -355,7 +363,12 @@
     "overwrite": "Überschreiben",
     "unsavedChangesOne": "Sie haben ungespeicherte Änderungen an {name}.",
     "unsavedChangesMany": "Sie haben ungespeicherte Änderungen in {count} Tabs.",
-    "upToDate": "MDViewer ist auf dem neuesten Stand."
+    "upToDate": "MDViewer ist auf dem neuesten Stand.",
+    "imageNeedsFile": "Speichern Sie das Dokument, bevor Sie ein Bild einfügen.",
+    "imageTypeUnknown": "Diese Art von Bild kann nicht eingefügt werden.",
+    "imageSaveFailed": "Bild konnte nicht gespeichert werden — {err}",
+    "exportNeedsPreview": "Wechseln Sie zum Exportieren in die Leseansicht.",
+    "exported": "{name} gespeichert"
   },
   "markdown": {
     "copy": "Kopieren",
@@ -399,7 +412,8 @@
     "selectAll": "Alles auswählen",
     "fullscreen": "Vollbild",
     "minimize": "Minimieren",
-    "maximize": "Maximieren"
+    "maximize": "Maximieren",
+    "exportHtml": "Als HTML exportieren…"
   },
   "files": {
     "openFailed": "Datei konnte nicht geöffnet werden: {err}",
@@ -419,11 +433,70 @@
     "failed": "Der Ordner konnte nicht gelesen werden.",
     "truncated": "Nur die ersten {max} Dokumente werden angezeigt.",
     "hint": "Zum Öffnen auf ein Dokument klicken · ziehen zum Verschieben · scrollen zum Zoomen",
-    "canvas": "Dokumente und die Verknüpfungen zwischen ihnen"
+    "canvas": "Dokumente und die Verknüpfungen zwischen ihnen",
+    "tags": "Tags"
   },
   "whatsNew": {
     "title": "Neuigkeiten",
     "current": "Diese Version",
     "allReleases": "Alle Versionen auf GitHub"
+  },
+  "folderSearch": {
+    "title": "Im Ordner suchen",
+    "placeholder": "Alle Dokumente durchsuchen…",
+    "hint": "Geben Sie mindestens zwei Buchstaben ein, um alle Markdown-Dokumente im Ordner zu durchsuchen.",
+    "searching": "Suche läuft…",
+    "none": "Nichts gefunden für „{query}“.",
+    "noFolder": "Öffnen Sie zuerst ein Dokument oder einen Ordner. Die Suche durchsucht alle Dokumente eines Ordners.",
+    "failed": "Der Ordner konnte nicht gelesen werden.",
+    "count": "{matches} Zeilen in {files} Dokumenten",
+    "truncated": "Es werden nur die ersten Treffer angezeigt; grenzen Sie die Suche ein."
+  },
+  "diagram": {
+    "title": "Diagramm",
+    "open": "Vergrößern",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "hint": "Mit dem Mausrad zoomen, ziehen zum Verschieben, Doppelklick zum Einpassen.",
+    "saved": "{name} gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen — {err}"
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "hint": "Klicken Sie auf ein Kürzel und drücken Sie die neuen Tasten, um es zu ändern.",
+    "filter": "Kürzel suchen…",
+    "press": "Tasten drücken…",
+    "none": "Keines",
+    "clickToChange": "Zum Ändern klicken",
+    "change": "Kürzel für {name} ändern",
+    "reset": "Auf Standard zurücksetzen",
+    "resetOne": "Kürzel für {name} auf Standard zurücksetzen",
+    "resetAll": "Alle zurücksetzen",
+    "allReset": "Alle Kürzel sind wieder auf dem Standard.",
+    "recordingHint": "Esc bricht ab, die Rücktaste entfernt das Kürzel.",
+    "taken": "{keys} gehört jetzt zu diesem Befehl; es wurde „{from}“ entzogen.",
+    "reserved": "{keys} kann nicht verwendet werden: Diese Tasten sind für etwas anderes reserviert.",
+    "needsModifier": "{keys} geht nicht: Ein Kürzel braucht Strg oder Alt (außer Funktionstasten).",
+    "noMatch": "Kein passendes Kürzel.",
+    "fixed": "Feste Kürzel",
+    "toggleEdit": "Bearbeiten ein/aus",
+    "toggleRaw": "Rohtext ein/aus",
+    "zoomIn": "Text vergrößern",
+    "zoomOut": "Text verkleinern",
+    "zoomReset": "Textgröße zurücksetzen",
+    "nextTab": "Nächster Tab",
+    "prevTab": "Vorheriger Tab",
+    "fixedTabNumber": "Zu einem Tab nach Nummer",
+    "fixedTabPage": "Nächster / vorheriger Tab",
+    "fixedUndo": "Rückgängig / Wiederholen",
+    "fixedClipboard": "Ausschneiden, Kopieren, Einfügen, Alles auswählen",
+    "fixedFormat": "Fett, kursiv, durchgestrichen im Editor",
+    "fixedLink": "Link im Editor einfügen",
+    "fixedScroll": "Nach unten / oben scrollen",
+    "fixedHalfPage": "Halbe Seite nach unten / oben",
+    "fixedTopBottom": "Anfang / Ende des Dokuments",
+    "fixedHeading": "Nächste / vorherige Überschrift",
+    "fixedSearch": "Im Dokument suchen",
+    "fixedEscape": "Fenster, Seitenleiste oder Zen-Modus schließen"
   }
 }

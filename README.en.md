@@ -49,6 +49,17 @@ The latest version is on the [Releases](https://github.com/kodamelesi/mdV/releas
 
 - `MDViewer_<version>_x64-setup.exe` installs the app and associates `.md`, `.markdown`, `.mdown` and `.mkd` files with MDViewer.
 - `MDViewer-portable.zip` needs no installation; run the `MDViewer.exe` inside it.
+- `MDViewer_<version>_macos-universal.dmg` is for macOS (Apple Silicon and Intel). Open it and drag MDViewer to the Applications folder.
+
+### First launch on macOS
+
+The macOS version is built on GitHub and is not signed with an Apple Developer ID, so macOS refuses to open a downloaded copy the first time (it says the app is "damaged" or from an unidentified developer). After moving the app to Applications, run this once in Terminal:
+
+```sh
+xattr -cr /Applications/MDViewer.app
+```
+
+Or try to open it and choose **Open Anyway** under System Settings → Privacy & Security. On macOS the menu is in the menu bar at the top of the screen.
 
 WebView2 Runtime is required. The installers carry no Windows code signature, so SmartScreen may show a warning the first time you run them.
 

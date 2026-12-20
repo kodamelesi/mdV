@@ -37,7 +37,13 @@ export interface ReaderSettings {
   tabsPosition: "top" | "side";
   /** Width of the side tabs panel in px. */
   tabsWidth: number;
+  /** Margins of a printed page (#259): the printer's own, or a fixed width. */
+  printMargin: PrintMargin;
 }
+
+export type PrintMargin = "default" | "narrow" | "normal" | "wide";
+/** The margin each choice puts on every side of the page; null leaves it to the print dialog. */
+export const PRINT_MARGINS: Record<PrintMargin, string | null> = { default: null, narrow: "10mm", normal: "20mm", wide: "30mm" };
 
 const STORAGE_KEY = "mdhero-settings";
 
@@ -123,6 +129,7 @@ function loadSettings(): ReaderSettings {
     splitPreviewSide: "right",
     autoCheckUpdates: true,
     tabsPosition: "top",
+    printMargin: "default",
     tabsWidth: DEFAULT_TABS_WIDTH,
   };
 
@@ -153,6 +160,7 @@ function loadSettings(): ReaderSettings {
         autoCheckUpdates: storedBoolean(parsed.autoCheckUpdates, defaults.autoCheckUpdates),
         tabsPosition: parsed.tabsPosition === "side" ? "side" : "top",
         tabsWidth: clampTabsWidth(parsed.tabsWidth),
+        printMargin: parsed.printMargin in PRINT_MARGINS ? parsed.printMargin : defaults.printMargin,
       };
     }
   } catch {}

@@ -49,6 +49,17 @@ Son sürüm [Releases](https://github.com/kodamelesi/mdV/releases/latest) sayfas
 
 - `MDViewer_<sürüm>_x64-setup.exe` uygulamayı kurar ve `.md`, `.markdown`, `.mdown`, `.mkd` dosyalarını MDViewer ile ilişkilendirir.
 - `MDViewer-portable.zip` kurulum gerektirmez; içindeki `MDViewer.exe` doğrudan çalışır.
+- `MDViewer_<sürüm>_macos-universal.dmg` macOS içindir (Apple Silicon ve Intel). Açıp MDViewer'ı Uygulamalar klasörüne sürükleyin.
+
+### macOS'te ilk açılış
+
+macOS sürümü GitHub'da derlenir ve bir Apple geliştirici kimliğiyle imzalı değildir. Bu yüzden indirilen kopyayı macOS ilk seferde açmaz ("hasarlı" ya da "geliştiricisi doğrulanamıyor" der). Uygulamayı Uygulamalar klasörüne taşıdıktan sonra Terminal'de bir kez şunu çalıştırın:
+
+```sh
+xattr -cr /Applications/MDViewer.app
+```
+
+Ya da açmayı deneyip Sistem Ayarları → Gizlilik ve Güvenlik bölümünde **Yine de Aç**'ı seçin. macOS'te menü, ekranın üstündeki menü çubuğundadır.
 
 WebView2 Runtime gerekir. Kurulum dosyaları Windows kod imzası taşımadığı için SmartScreen ilk çalıştırmada uyarı gösterebilir.
 

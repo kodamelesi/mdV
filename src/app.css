@@ -208,3 +208,11 @@ dialog.md-modal::backdrop {background:#071e1b66;backdrop-filter:blur(4px)}
 .context-panel kbd,.context-panel .end-icon {margin-left:auto;padding-left:12px;color:var(--muted);font:11px Consolas,monospace}
 .context-panel .dropdown-separator {height:1px;background:var(--line);margin:5px 8px}
 @media print {.context-panel, dialog.md-modal {display:none!important}}
+
+/* The block a folder-search result landed on, marked for a moment. */
+article.md-content .search-landing {
+  background: color-mix(in srgb, var(--rust) 16%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--rust) 16%, transparent);
+  border-radius: 4px;
+  transition: background 0.4s, box-shadow 0.4s;
+}

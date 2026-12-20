@@ -2,7 +2,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { get } from "svelte/store";
 import { pinnedFolders } from "$lib/stores/pinned";
 import { treeRoot, key, parentFolder } from "$lib/stores/workspace";
-import type { DocumentLinks } from "$lib/utils/doc-graph";
+import { backlinksOf, type DocumentLinks } from "$lib/utils/doc-graph";
+import type { FolderSearch } from "$lib/utils/folder-search";
+import { backlinks } from "$lib/stores/toc";
 
 /** Every Markdown document below `folder`, with the link targets in it. */
 export function scanDocumentLinks(folder: string): Promise<DocumentLinks> {
@@ -23,4 +25,32 @@ export function graphRoot(docPath: string): string {
   const doc = key(docPath);
   const holders = pinned.filter((folder) => doc.startsWith(key(folder) + "/"));
   return holders.sort((a, b) => b.length - a.length)[0] ?? parentFolder(docPath);
+}
+
+/** The lines of the folder's Markdown documents that contain `query`. */
+export function searchFolder(folder: string, query: string): Promise<FolderSearch> {
+  return invoke<FolderSearch>("search_folder", { folder, query });
+}
+
+let backlinksRun = 0;
+
+/**
+ * Fill the `backlinks` store for the document at `docPath`: the documents of
+ * its folder (`graphRoot`) that link to it. A document that is not a file has
+ * none. A later call wins over one still reading the folder.
+ */
+export async function refreshBacklinks(docPath: string): Promise<void> {
+  const run = ++backlinksRun;
+  const isFile = !!docPath && !/^(paste|url|new):\/\//.test(docPath);
+  const root = isFile ? graphRoot(docPath) : "";
+  if (!root) {
+    backlinks.set([]);
+    return;
+  }
+  try {
+    const scan = await scanDocumentLinks(root);
+    if (run === backlinksRun) backlinks.set(backlinksOf(scan.files, docPath));
+  } catch {
+    if (run === backlinksRun) backlinks.set([]);
+  }
 }

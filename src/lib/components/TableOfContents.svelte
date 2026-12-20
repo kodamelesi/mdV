@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { X, ListTree } from "@lucide/svelte";
+  import { X, ListTree, Link2 } from "@lucide/svelte";
   import { scrollToSourceLine, type ViewMode } from "$lib/utils/scroll-sync";
   import { toggleToc, type TocEntry } from "$lib/stores/toc";
-  let { mode, overlay, leftSpace }: { mode: ViewMode; overlay:boolean; leftSpace:number } = $props();
+  let { mode, overlay, leftSpace, onOpen }: { mode: ViewMode; overlay:boolean; leftSpace:number; onOpen?: (path: string) => void } = $props();
 
-  import { tocEntries, activeHeadingId, tocVisible, setActiveHeading } from "$lib/stores/toc";
+  import { tocEntries, activeHeadingId, tocVisible, setActiveHeading, backlinks, outlineHasContent } from "$lib/stores/toc";
   import {
     settings,
     clampTocWidth,
@@ -54,7 +54,7 @@
   }
 </script>
 
-{#if $tocVisible && $tocEntries.length > 0}
+{#if $tocVisible && $outlineHasContent}
   <aside class="toc-sidebar">
     <div class="toc-header">
       <ListTree size={16}/><span>{$t("workspace.outline")}</span>
@@ -72,6 +72,19 @@
         </button>
       {/each}
     </nav>
+    {#if $backlinks.length > 0}
+      <div class="toc-header backlinks-header">
+        <Link2 size={16}/><span>{$t("workspace.backlinks")}</span><span class="count">{$backlinks.length}</span>
+      </div>
+      <nav class="toc-nav" aria-label={$t("workspace.backlinks")}>
+        {#each $backlinks as link (link.path)}
+          <button class="toc-item backlink" title={link.path}
+            onclick={() => { if (overlay) toggleToc(); onOpen?.(link.path); }}>
+            {link.label}{#if link.folder}<small>{link.folder}</small>{/if}
+          </button>
+        {/each}
+      </nav>
+    {/if}
   </aside>
 
   <PanelResizer
@@ -176,6 +189,11 @@
     border-left-color: var(--accent);
     background: rgba(69, 148, 117, 0.08);
   }
+
+  .backlinks-header {border-top:1px solid var(--line); margin-top:-6px; padding-top:14px}
+  .backlinks-header .count {margin-left:auto; font-weight:500; letter-spacing:0}
+  .toc-nav:first-of-type:empty {padding:0}
+  .backlink small {margin-left:8px; font-size:11px; opacity:.65}
 
   @media print {
     .toc-sidebar { display: none !important; }

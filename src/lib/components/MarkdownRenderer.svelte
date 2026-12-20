@@ -11,6 +11,10 @@
     html = "",
     onImageClick = (_src: string, _all: string[], _idx: number) => {},
     onLocalLink,
+    onTaskToggle,
+    onDiagram,
+    onTag,
+    onLinkPreview,
   }: {
     html: string;
     onImageClick?: (src: string, allImages: string[], index: number) => void;
@@ -22,7 +26,56 @@
      */
     /** `wikilink` is the name of a `[[name]]` link, as written. */
     onLocalLink?: (href: string, wikilink?: string) => void;
+    /**
+     * A task's checkbox was clicked; `line` is the source line the task
+     * starts on. The parent changes the Markdown and the box follows from
+     * the new render. Without it the boxes only show their state.
+     */
+    onTaskToggle?: (line: number) => void;
+    /** A drawn diagram was asked to be shown large. */
+    onDiagram?: (svg: SVGSVGElement) => void;
+    /** A `#tag` was clicked. */
+    onTag?: (tag: string) => void;
+    /**
+     * The start of the document a local link leads to, as HTML, for a card
+     * shown while the pointer rests on the link. Null when there is nothing
+     * to show (not a document, not found).
+     */
+    onLinkPreview?: (href: string, wikilink?: string) => Promise<{ title: string; html: string } | null>;
   } = $props();
+
+  /**
+   * A click on a task. The box never changes by itself: what it shows is
+   * what the source says. Only a click on the box counts, not one on the
+   * task's text, where people select and follow links.
+   */
+  function taskClick(e: MouseEvent) {
+    const target = e.target as HTMLElement | null;
+    const tag = target?.closest?.<HTMLElement>(".md-tag");
+    if (tag && onTag && articleEl?.contains(tag)) {
+      e.preventDefault();
+      onTag(tag.dataset.tag ?? "");
+      return;
+    }
+    const tool = target?.closest?.<HTMLElement>(".diagram-tools button");
+    const diagram = target?.closest?.<HTMLElement>(".mermaid-diagram");
+    if (diagram && onDiagram && articleEl?.contains(diagram) && (tool || !window.getSelection()?.toString())) {
+      const svg = diagram.querySelector("svg");
+      if (svg) onDiagram(svg);
+      return;
+    }
+    const item = target?.closest?.(".task-list-item");
+    if (!item || !articleEl?.contains(item)) return;
+    if (!(target instanceof HTMLInputElement) || target.type !== "checkbox") {
+      // The plugin wraps the task in a <label>: without this, a click on the
+      // text would be passed on to the box.
+      if (target?.closest("label") && !target.closest("a")) e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    const line = Number(target.dataset.taskLine);
+    if (onTaskToggle && Number.isInteger(line)) onTaskToggle(line);
+  }
 
   /** True for hrefs that are real URLs (browser/mail/etc.), not filesystem paths. */
   function isUrlHref(href: string): boolean {
@@ -36,7 +89,11 @@
   let lastMermaidTheme = "";
   let tooltipEl: HTMLDivElement | undefined;
 
+  /** Counts hovers, so a preview that arrives late for a link already left is dropped. */
+  let previewHover = 0;
+
   function hideTooltip() {
+    previewHover++;
     if (tooltipEl) tooltipEl.style.display = "none";
   }
 
@@ -104,6 +161,18 @@
         // because the Quick Look extension renders diagrams too and the two
         // paths must not drift apart; see the notes there before changing it.
         container.innerHTML = DOMPurify.sanitize(svg, MERMAID_SANITIZE_CONFIG);
+        if (onDiagram) {
+          // A large diagram is unreadable at the page's width: a button (and
+          // a click on the diagram) opens it where it can be zoomed and saved.
+          container.classList.add("zoomable");
+          const tools = document.createElement("div");
+          tools.className = "diagram-tools";
+          const open = document.createElement("button");
+          open.type = "button";
+          open.textContent = translate("diagram.open");
+          tools.appendChild(open);
+          container.appendChild(tools);
+        }
         pre.replaceWith(container);
       } catch {
         // Leave the code block as-is if Mermaid fails
@@ -236,11 +305,36 @@
       link.addEventListener("mouseenter", (e) => {
         const href = link.getAttribute("href") ?? "";
         if (!href || href.startsWith("#")) return;
+        tooltipEl!.classList.remove("link-preview");
         tooltipEl!.textContent = readableHref(href);
         tooltipEl!.style.display = "block";
         const rect = (e.target as HTMLElement).getBoundingClientRect();
         tooltipEl!.style.left = `${rect.left}px`;
         tooltipEl!.style.top = `${rect.bottom + 4}px`;
+        // A link to another document: after a moment, show how it begins.
+        const wikilink = (link as HTMLElement).dataset.wikilink;
+        if (!onLinkPreview || (wikilink === undefined && isUrlHref(href))) return;
+        const hover = ++previewHover;
+        setTimeout(async () => {
+          if (hover !== previewHover) return;
+          const preview = await onLinkPreview(href, wikilink).catch(() => null);
+          if (hover !== previewHover || !preview || !tooltipEl || !link.isConnected) return;
+          const title = document.createElement("div");
+          title.className = "link-preview-title";
+          title.textContent = preview.title;
+          const body = document.createElement("div");
+          body.className = "link-preview-body md-content prose prose-slate dark:prose-invert";
+          // Rendered by the same pipeline as the document, so sanitised.
+          body.innerHTML = preview.html;
+          tooltipEl.replaceChildren(title, body);
+          tooltipEl.classList.add("link-preview");
+          // Keep the card inside the window: above the link when there is no room below.
+          const box = tooltipEl.getBoundingClientRect();
+          const left = Math.max(8, Math.min(rect.left, window.innerWidth - box.width - 8));
+          const below = rect.bottom + 6 + box.height <= window.innerHeight - 8;
+          tooltipEl.style.left = `${left}px`;
+          tooltipEl.style.top = `${below ? rect.bottom + 6 : Math.max(8, rect.top - box.height - 6)}px`;
+        }, 450);
       });
 
       link.addEventListener("mouseleave", hideTooltip);
@@ -305,8 +399,12 @@
   }
 </script>
 
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article
   bind:this={articleEl}
+  onclick={taskClick}
+  class:tasks-live={!!onTaskToggle}
+  class:tags-live={!!onTag}
   class="md-content prose prose-slate dark:prose-invert max-w-none mx-auto px-8 py-8 transition-all"
   class:wrap-code={$settings.wrapCodeBlocks}
   style="
@@ -533,6 +631,19 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230f1f1b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
+  article.tasks-live :global(.task-list-item input[type="checkbox"]) {
+    cursor: pointer;
+  }
+
+  article.tasks-live :global(.task-list-item input[type="checkbox"]:hover) {
+    border-color: var(--accent);
+  }
+
+  article.tasks-live :global(.task-list-item input[type="checkbox"]:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   /* A task under way, `- [>]`: the box half filled. */
   article :global(.task-list-item input.task-in-progress) {
     border-color: var(--accent);
@@ -672,6 +783,96 @@
     border-color: #3a3a3c;
     color: #aeaeb2;
     box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  /* The same element as a card: how the linked document begins. */
+  :global(.link-tooltip.link-preview) {
+    width: 380px;
+    max-width: calc(100vw - 16px);
+    max-height: 260px;
+    padding: 0;
+    white-space: normal;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border-color: var(--line);
+    border-radius: 12px;
+    box-shadow: 0 16px 48px #08282026, 0 3px 9px #08282010;
+  }
+
+  :global(html.dark .link-tooltip.link-preview) {
+    box-shadow: 0 18px 48px #0007;
+  }
+
+  :global(.link-preview-title) {
+    padding: 9px 14px 8px;
+    border-bottom: 1px solid var(--line);
+    font: 600 12.5px "Segoe UI", sans-serif;
+    color: var(--accent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.link-preview-body) {
+    max-height: 215px;
+    overflow: hidden;
+    padding: 10px 14px 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    -webkit-mask-image: linear-gradient(#000 78%, transparent);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+
+  :global(.link-preview-body > :first-child) { margin-top: 0 !important; }
+  :global(.link-preview-body h1) { font-size: 17px; margin: 0 0 6px; }
+  :global(.link-preview-body h2) { font-size: 15px; margin: 8px 0 4px; }
+  :global(.link-preview-body h3), :global(.link-preview-body h4) { font-size: 13.5px; margin: 8px 0 4px; }
+  :global(.link-preview-body p), :global(.link-preview-body ul), :global(.link-preview-body ol) { margin: 0 0 7px; }
+  :global(.link-preview-body pre) { margin: 0 0 7px; font-size: 11.5px; }
+  :global(.link-preview-body img) { max-height: 90px; margin: 0 0 7px; }
+
+  /* `#tag` in the text. */
+  article :global(.md-tag) {
+    padding: 1px 7px;
+    border-radius: 20px;
+    background: var(--wash);
+    color: var(--accent);
+    font-size: 0.86em;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  article.tags-live :global(.md-tag) { cursor: pointer; }
+  article.tags-live :global(.md-tag:hover) { text-decoration: underline; }
+
+  article :global(.mermaid-diagram.zoomable) { position: relative; cursor: zoom-in; }
+
+  article :global(.diagram-tools) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  article :global(.mermaid-diagram:hover .diagram-tools),
+  article :global(.diagram-tools:focus-within) { opacity: 1; }
+
+  article :global(.diagram-tools button) {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 600 12px "Segoe UI", sans-serif;
+    cursor: pointer;
+  }
+
+  article :global(.diagram-tools button:hover) { border-color: var(--accent); color: var(--accent); }
+
+  @media print {
+    article :global(.diagram-tools) { display: none; }
   }
 
   /* Code block dark mode override for highlight.js.

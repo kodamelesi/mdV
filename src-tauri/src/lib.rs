@@ -143,6 +143,9 @@ pub fn run() {
             commands::list_tree_entries,
             commands::list_folder_md_files,
             commands::scan_document_links,
+            commands::search_folder,
+            commands::write_export_file,
+            commands::save_pasted_image,
             commands::quit_app,
             watcher::watch_file,
             watcher::unwatch_file,
@@ -185,53 +188,13 @@ pub fn run() {
                 });
             }
 
+            // Every item of the menu is a command the page carries out: it is
+            // told the item's id (the ids are our own, plain words).
             app.on_menu_event(move |app_handle, event| {
                 if let Some(window) = app_handle.get_webview_window("main") {
                     let id = event.id().as_ref();
-                    match id {
-                        "open" => {
-                            let _ = window.eval("window.__mdhero_open_file?.()");
-                        }
-                        "paste_md" => {
-                            let _ = window.eval("window.__mdhero_paste?.()");
-                        }
-                        "theme" => {
-                            let _ = window.eval("window.__mdhero_toggle_theme?.()");
-                        }
-                        "zen" => {
-                            let _ = window.eval("window.__mdhero_zen?.()");
-                        }
-                        "find" => {
-                            let _ = window.eval("window.__mdhero_find?.()");
-                        }
-                        "undo" => {
-                            let _ = window.eval("window.__mdhero_undo?.()");
-                        }
-                        "redo" => {
-                            let _ = window.eval("window.__mdhero_redo?.()");
-                        }
-                        "close" => {
-                            let _ = window.eval("window.__mdhero_close_tab?.()");
-                        }
-                        "close_all" => {
-                            let _ = window.eval("window.__mdhero_close_all_tabs?.()");
-                        }
-                        "print" => {
-                            let _ = window.eval("window.__mdhero_print?.()");
-                        }
-                        "save_as" => {
-                            let _ = window.eval("window.__mdhero_save_as?.()");
-                        }
-                        "check_updates" => {
-                            let _ = window.eval("window.__mdhero_check_updates?.()");
-                        }
-                        "about" => {
-                            let _ = window.eval("window.__mdhero_about?.()");
-                        }
-                        "quit" => {
-                            let _ = window.eval("window.__mdhero_quit?.()");
-                        }
-                        _ => {}
+                    if id.chars().all(|c| c.is_ascii_lowercase() || c == '_') {
+                        let _ = window.eval(format!("window.__mdhero_menu?.('{}')", id));
                     }
                 }
             });

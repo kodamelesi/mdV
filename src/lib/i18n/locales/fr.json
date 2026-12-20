@@ -128,6 +128,7 @@
     "folder": "Ouvrir un dossier",
     "refresh": "Actualiser",
     "outline": "Plan",
+    "backlinks": "Liens entrants",
     "more": "Autres actions",
     "failed": "Dossier illisible",
     "parent": "Dossier parent"
@@ -280,7 +281,13 @@
     "aiLookup": "Recherche IA",
     "aiLookupHint": "Cliquez avec le bouton droit sur un texte sélectionné dans la visionneuse pour l'envoyer à un outil d'IA. Gérez les fournisseurs et les prompts enregistrés ci-dessous.",
     "language": "Langue",
-    "languageHint": "Langue d'affichage de l'interface."
+    "languageHint": "Langue d'affichage de l'interface.",
+    "printMargin": "Marges d’impression",
+    "printMarginHint": "L’espace laissé de chaque côté de la page à l’impression et à l’enregistrement en PDF.",
+    "printMarginDefault": "Celles de l’imprimante",
+    "printMarginNarrow": "Étroites",
+    "printMarginNormal": "Normales",
+    "printMarginWide": "Larges"
   },
   "toc": {
     "onThisPage": "Sur cette page",
@@ -346,6 +353,7 @@
     "openingFile": "Ouverture du fichier…",
     "saveFailed": "Échec de l'enregistrement : {err}",
     "cantFind": "Impossible de trouver « {name} »",
+    "taskNeedsSave": "Des modifications ne sont pas enregistrées. Enregistrez avant de cocher une tâche.",
     "wontOpenExecutable": "Impossible d'ouvrir le fichier exécutable « {name} ». Ouvrez-le depuis votre gestionnaire de fichiers si vous lui faites confiance.",
     "couldntOpen": "Impossible d'ouvrir « {name} »",
     "unsavedChangesTitle": "Modifications non enregistrées",
@@ -355,7 +363,12 @@
     "overwrite": "Écraser",
     "unsavedChangesOne": "Vous avez des modifications non enregistrées sur {name}.",
     "unsavedChangesMany": "Vous avez des modifications non enregistrées dans {count} onglets.",
-    "upToDate": "MDViewer est à jour."
+    "upToDate": "MDViewer est à jour.",
+    "imageNeedsFile": "Enregistrez le document avant de coller une image.",
+    "imageTypeUnknown": "Ce type d’image ne peut pas être collé.",
+    "imageSaveFailed": "Impossible d’enregistrer l’image — {err}",
+    "exportNeedsPreview": "Passez en mode Lecture pour exporter.",
+    "exported": "{name} enregistré"
   },
   "markdown": {
     "copy": "Copier",
@@ -399,7 +412,8 @@
     "selectAll": "Tout sélectionner",
     "fullscreen": "Passer en plein écran",
     "minimize": "Réduire",
-    "maximize": "Agrandir"
+    "maximize": "Agrandir",
+    "exportHtml": "Exporter en HTML…"
   },
   "files": {
     "openFailed": "Impossible d'ouvrir le fichier : {err}",
@@ -419,11 +433,70 @@
     "failed": "Impossible de lire le dossier.",
     "truncated": "Seuls les {max} premiers documents sont affichés.",
     "hint": "Cliquez sur un document pour l’ouvrir · faites glisser pour déplacer · faites défiler pour zoomer",
-    "canvas": "Les documents et les liens entre eux"
+    "canvas": "Les documents et les liens entre eux",
+    "tags": "Étiquettes"
   },
   "whatsNew": {
     "title": "Nouveautés",
     "current": "Cette version",
     "allReleases": "Toutes les versions sur GitHub"
+  },
+  "folderSearch": {
+    "title": "Rechercher dans le dossier",
+    "placeholder": "Rechercher dans tous les documents…",
+    "hint": "Saisissez au moins deux lettres pour chercher dans tous les documents Markdown du dossier.",
+    "searching": "Recherche…",
+    "none": "Aucun résultat pour « {query} ».",
+    "noFolder": "Ouvrez d’abord un document ou un dossier. La recherche parcourt tous les documents d’un dossier.",
+    "failed": "Impossible de lire le dossier.",
+    "count": "{matches} lignes dans {files} documents",
+    "truncated": "Seuls les premiers résultats sont affichés ; précisez la recherche."
+  },
+  "diagram": {
+    "title": "Diagramme",
+    "open": "Agrandir",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "hint": "Molette pour zoomer, glisser pour déplacer, double-clic pour ajuster.",
+    "saved": "{name} enregistré",
+    "saveFailed": "Enregistrement impossible — {err}"
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "hint": "Cliquez sur un raccourci puis appuyez sur les nouvelles touches pour le modifier.",
+    "filter": "Rechercher un raccourci…",
+    "press": "Appuyez sur les touches…",
+    "none": "Aucun",
+    "clickToChange": "Cliquez pour modifier",
+    "change": "Modifier le raccourci de {name}",
+    "reset": "Revenir au raccourci par défaut",
+    "resetOne": "Rétablir le raccourci par défaut de {name}",
+    "resetAll": "Tout réinitialiser",
+    "allReset": "Tous les raccourcis sont revenus à leurs valeurs par défaut.",
+    "recordingHint": "Échap annule, Retour arrière supprime le raccourci.",
+    "taken": "{keys} appartient maintenant à cette commande ; il a été retiré à « {from} ».",
+    "reserved": "{keys} ne peut pas être utilisé : ces touches sont réservées à autre chose.",
+    "needsModifier": "{keys} ne convient pas : un raccourci doit contenir Ctrl ou Alt (sauf les touches de fonction).",
+    "noMatch": "Aucun raccourci ne correspond.",
+    "fixed": "Raccourcis fixes",
+    "toggleEdit": "Activer ou quitter l’édition",
+    "toggleRaw": "Afficher ou masquer le texte brut",
+    "zoomIn": "Agrandir le texte",
+    "zoomOut": "Réduire le texte",
+    "zoomReset": "Réinitialiser la taille du texte",
+    "nextTab": "Onglet suivant",
+    "prevTab": "Onglet précédent",
+    "fixedTabNumber": "Aller à un onglet par son numéro",
+    "fixedTabPage": "Onglet suivant / précédent",
+    "fixedUndo": "Annuler / rétablir",
+    "fixedClipboard": "Couper, copier, coller, tout sélectionner",
+    "fixedFormat": "Gras, italique, barré dans l’éditeur",
+    "fixedLink": "Insérer un lien dans l’éditeur",
+    "fixedScroll": "Défiler vers le bas / le haut",
+    "fixedHalfPage": "Une demi-page vers le bas / le haut",
+    "fixedTopBottom": "Début / fin du document",
+    "fixedHeading": "Titre suivant / précédent",
+    "fixedSearch": "Rechercher dans le document",
+    "fixedEscape": "Fermer la fenêtre, le panneau ou le mode Zen"
   }
 }

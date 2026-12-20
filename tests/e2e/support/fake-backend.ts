@@ -145,8 +145,38 @@ export function installFakeBackend(seed: FakeSeed): void {
             rel_path: p.slice(root.length),
             links: targets(files.get(p) ?? "", /\]\(([^)#\s]+)[^)]*\)/g).filter((t) => !/^[a-z][a-z0-9+.-]+:/i.test(t)),
             wikilinks: targets(files.get(p) ?? "", /\[\[([^\]|#]+)[^\]]*\]\]/g),
+            tags: [...new Set(targets(files.get(p) ?? "", /(?:^|\s)#([\p{L}_][\p{L}\p{N}_/-]*)/gu))],
           })),
       };
+    },
+    // Like the real search: lines that contain the query, case ignored.
+    search_folder: ({ folder, query }) => {
+      const root = String(folder).replace(/\/+$/, "") + "/";
+      const needle = String(query).trim().toLowerCase();
+      const matches: unknown[] = [];
+      if (needle.length < 2) return { matches, truncated: false };
+      for (const p of [...files.keys()].sort()) {
+        if (!p.startsWith(root) || !/\.(md|markdown|mdown|mkd|mdx)$/i.test(p)) continue;
+        (files.get(p) ?? "").split("\n").forEach((text, line) => {
+          if (text.toLowerCase().includes(needle)) {
+            matches.push({ name: p.split("/").pop(), path: p, rel_path: p.slice(root.length), line, text: text.trim() });
+          }
+        });
+      }
+      return { matches, truncated: false };
+    },
+    write_export_file: ({ path, contents }) => {
+      if (!/\.(html?|svg|png)$/i.test(String(path))) throw `Refusing to export to this kind of file: ${path}`;
+      const bytes = new Uint8Array(contents as number[]);
+      files.set(String(path), /\.png$/i.test(String(path)) ? `<png ${bytes.length} bytes>` : new TextDecoder().decode(bytes));
+      return null;
+    },
+    save_pasted_image: ({ document: doc, stamp, extension, contents }) => {
+      const dir = String(doc).slice(0, String(doc).lastIndexOf("/"));
+      const stem = String(doc).split("/").pop()!.replace(/\.[^.]+$/, "").replace(/[^\p{L}\p{N}_-]/gu, "-");
+      const rel = `images/${stem}-${stamp}.${extension}`;
+      files.set(`${dir}/${rel}`, `<image ${(contents as number[]).length} bytes>`);
+      return rel;
     },
     quit_app: () => null,
     watch_file: ({ path }) => {

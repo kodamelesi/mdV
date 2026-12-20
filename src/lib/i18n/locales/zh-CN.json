@@ -127,6 +127,7 @@
     "folder": "打开文件夹",
     "refresh": "刷新",
     "outline": "大纲",
+    "backlinks": "反向链接",
     "more": "更多操作",
     "failed": "无法读取文件夹",
     "parent": "上级目录"
@@ -279,7 +280,13 @@
     "aiLookup": "AI 查询",
     "aiLookupHint": "在阅读器中右键选中文本，即可发送到 AI 工具。可在下方管理服务商和已保存的提示词。",
     "language": "语言",
-    "languageHint": "界面显示语言。"
+    "languageHint": "界面显示语言。",
+    "printMargin": "打印页边距",
+    "printMarginHint": "打印和另存为 PDF 时页面四周留出的空白。",
+    "printMarginDefault": "打印机默认",
+    "printMarginNarrow": "窄",
+    "printMarginNormal": "普通",
+    "printMarginWide": "宽"
   },
   "toc": {
     "onThisPage": "本页目录",
@@ -344,6 +351,7 @@
     "openingFile": "正在打开文件…",
     "saveFailed": "保存失败：{err}",
     "cantFind": "找不到“{name}”",
+    "taskNeedsSave": "有未保存的更改。请先保存，再勾选任务。",
     "wontOpenExecutable": "不会打开可执行文件“{name}”。如果您信任它，请从文件管理器中打开。",
     "couldntOpen": "无法打开“{name}”",
     "unsavedChangesTitle": "未保存的更改",
@@ -353,7 +361,12 @@
     "overwrite": "覆盖",
     "unsavedChangesOne": "您对 {name} 有未保存的更改。",
     "unsavedChangesMany": "您有 {count} 个标签页存在未保存的更改。",
-    "upToDate": "MDViewer 已是最新版本。"
+    "upToDate": "MDViewer 已是最新版本。",
+    "imageNeedsFile": "请先保存文档，再粘贴图片。",
+    "imageTypeUnknown": "无法粘贴这种类型的图片。",
+    "imageSaveFailed": "无法保存图片 — {err}",
+    "exportNeedsPreview": "请切换到阅读视图后再导出。",
+    "exported": "已保存 {name}"
   },
   "markdown": {
     "copy": "复制",
@@ -397,7 +410,8 @@
     "selectAll": "全选",
     "fullscreen": "进入全屏",
     "minimize": "最小化",
-    "maximize": "最大化"
+    "maximize": "最大化",
+    "exportHtml": "导出为 HTML…"
   },
   "files": {
     "openFailed": "无法打开文件：{err}",
@@ -417,11 +431,70 @@
     "failed": "无法读取该文件夹。",
     "truncated": "仅显示前 {max} 个文档。",
     "hint": "点击文档即可打开 · 拖动可移动 · 滚动可缩放",
-    "canvas": "文档及其之间的链接"
+    "canvas": "文档及其之间的链接",
+    "tags": "标签"
   },
   "whatsNew": {
     "title": "新增功能",
     "current": "当前版本",
     "allReleases": "在 GitHub 上查看所有版本"
+  },
+  "folderSearch": {
+    "title": "在文件夹中搜索",
+    "placeholder": "搜索所有文档…",
+    "hint": "至少输入两个字符，即可搜索文件夹中的所有 Markdown 文档。",
+    "searching": "正在搜索…",
+    "none": "未找到“{query}”的结果。",
+    "noFolder": "请先打开文档或文件夹。搜索会查找文件夹中的所有文档。",
+    "failed": "无法读取文件夹。",
+    "count": "{files} 个文档中的 {matches} 行",
+    "truncated": "仅显示前面的结果，请缩小搜索范围。"
+  },
+  "diagram": {
+    "title": "图表",
+    "open": "放大查看",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "hint": "滚轮缩放，拖动平移，双击适应窗口。",
+    "saved": "已保存 {name}",
+    "saveFailed": "无法保存 — {err}"
+  },
+  "shortcuts": {
+    "title": "键盘快捷键",
+    "hint": "点击某个快捷键，然后按下新的按键即可更改。",
+    "filter": "搜索快捷键…",
+    "press": "请按下按键…",
+    "none": "无",
+    "clickToChange": "点击以更改",
+    "change": "更改“{name}”的快捷键",
+    "reset": "恢复默认",
+    "resetOne": "将“{name}”的快捷键恢复为默认",
+    "resetAll": "全部重置",
+    "allReset": "所有快捷键已恢复为默认值。",
+    "recordingHint": "Esc 取消，Backspace 移除快捷键。",
+    "taken": "{keys} 现在属于此命令；已从“{from}”移除。",
+    "reserved": "无法使用 {keys}：这些按键另有用途。",
+    "needsModifier": "{keys} 不可用：快捷键需包含 Ctrl 或 Alt（功能键除外）。",
+    "noMatch": "没有匹配的快捷键。",
+    "fixed": "固定快捷键",
+    "toggleEdit": "切换编辑",
+    "toggleRaw": "切换原始文本",
+    "zoomIn": "放大文字",
+    "zoomOut": "缩小文字",
+    "zoomReset": "重置文字大小",
+    "nextTab": "下一个标签页",
+    "prevTab": "上一个标签页",
+    "fixedTabNumber": "按编号切换标签页",
+    "fixedTabPage": "下一个 / 上一个标签页",
+    "fixedUndo": "撤销 / 重做",
+    "fixedClipboard": "剪切、复制、粘贴、全选",
+    "fixedFormat": "在编辑器中加粗、斜体、删除线",
+    "fixedLink": "在编辑器中插入链接",
+    "fixedScroll": "向下 / 向上滚动",
+    "fixedHalfPage": "向下 / 向上半页",
+    "fixedTopBottom": "文档开头 / 结尾",
+    "fixedHeading": "下一个 / 上一个标题",
+    "fixedSearch": "在文档中查找",
+    "fixedEscape": "关闭窗口、面板或专注模式"
   }
 }

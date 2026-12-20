@@ -873,6 +873,8 @@ pub struct LinkedFile {
     pub links: Vec<String>,
     /// `[[target]]` and `[[target|label]]`.
     pub wikilinks: Vec<String>,
+    /// `#tag` in the text and `tags:` in the front matter, without the `#`.
+    pub tags: Vec<String>,
 }
 
 #[derive(serde::Serialize, Debug)]
@@ -888,19 +890,28 @@ const MAX_GRAPH_FILES: usize = 1500;
 const MAX_LINK_SCAN_BYTES: u64 = 2 * 1024 * 1024;
 const SKIPPED_FOLDERS: [&str; 6] = ["node_modules", "target", "dist", "build", "__pycache__", "vendor"];
 
-// `async` keeps the window responsive while a big folder is read.
-#[tauri::command(async)]
-pub fn scan_document_links(folder: String) -> Result<DocumentLinks, String> {
-    let root = Path::new(&folder);
-    if !root.is_dir() {
-        return Ok(DocumentLinks { files: Vec::new(), truncated: false });
-    }
+/// A Markdown document found by `markdown_files`, with its text unless the
+/// file is bigger than `MAX_LINK_SCAN_BYTES` or cannot be read.
+struct FolderDocument {
+    name: String,
+    path: String,
+    rel_path: String,
+    text: Option<String>,
+}
+
+/// The Markdown documents of `folder` and the folders below it, at most
+/// `MAX_GRAPH_FILES` of them: the second value is true when there are more.
+/// Hidden entries, symlinks and `SKIPPED_FOLDERS` are left out. Sorted, so the
+/// same folder always gives the same list.
+fn markdown_files(folder: &str) -> (Vec<FolderDocument>, bool) {
+    let root = Path::new(folder);
     let mut files = Vec::new();
-    let mut truncated = false;
+    if !root.is_dir() {
+        return (files, false);
+    }
     let mut pending = vec![root.to_path_buf()];
-    'walk: while let Some(dir) = pending.pop() {
+    while let Some(dir) = pending.pop() {
         let Ok(entries) = fs::read_dir(&dir) else { continue };
-        // Sorted, so the same folder always gives the same graph.
         let mut entries: Vec<_> = entries.flatten().collect();
         entries.sort_by_key(|e| e.file_name());
         for entry in entries {
@@ -917,24 +928,134 @@ pub fn scan_document_links(folder: String) -> Result<DocumentLinks, String> {
                 continue;
             }
             if files.len() >= MAX_GRAPH_FILES {
-                truncated = true;
-                break 'walk;
+                return (files, true);
             }
             let small = entry.metadata().map(|m| m.len() <= MAX_LINK_SCAN_BYTES).unwrap_or(false);
             let text = if small { fs::read(&path).ok() } else { None };
-            let (links, wikilinks) = text
-                .map(|bytes| extract_links(&String::from_utf8_lossy(&bytes)))
-                .unwrap_or_default();
-            files.push(LinkedFile {
+            files.push(FolderDocument {
                 name: entry.file_name().to_string_lossy().into_owned(),
                 rel_path: path.strip_prefix(root).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default(),
                 path: path.to_string_lossy().into_owned(),
-                links,
-                wikilinks,
+                text: text.map(|bytes| String::from_utf8_lossy(&bytes).into_owned()),
             });
         }
     }
+    (files, false)
+}
+
+// `async` keeps the window responsive while a big folder is read.
+#[tauri::command(async)]
+pub fn scan_document_links(folder: String) -> Result<DocumentLinks, String> {
+    let (documents, truncated) = markdown_files(&folder);
+    let files = documents
+        .into_iter()
+        .map(|doc| {
+            let (links, wikilinks) = doc.text.as_deref().map(extract_links).unwrap_or_default();
+            let tags = doc.text.as_deref().map(extract_tags).unwrap_or_default();
+            LinkedFile { name: doc.name, path: doc.path, rel_path: doc.rel_path, links, wikilinks, tags }
+        })
+        .collect();
     Ok(DocumentLinks { files, truncated })
+}
+
+#[derive(serde::Serialize, Debug)]
+pub struct SearchMatch {
+    pub name: String,
+    pub path: String,
+    pub rel_path: String,
+    /// Line of the match, from 0.
+    pub line: usize,
+    /// The line's text, trimmed and cut to `MAX_SEARCH_LINE_CHARS`.
+    pub text: String,
+}
+
+#[derive(serde::Serialize, Debug)]
+pub struct FolderSearch {
+    pub matches: Vec<SearchMatch>,
+    /// True when there are more matches or more documents than are returned.
+    pub truncated: bool,
+}
+
+const MAX_SEARCH_MATCHES: usize = 500;
+/// One document full of the word must not use up the whole list.
+const MAX_SEARCH_MATCHES_PER_FILE: usize = 30;
+const MAX_SEARCH_LINE_CHARS: usize = 240;
+
+/// One character folded for a search that ignores case. Every character
+/// gives exactly one, so a position in the folded text is the same position
+/// in the original. The Turkish `I`, `ı` and `İ` fold to `i` with the plain
+/// one: the usual lower-casing turns `İ` into two characters and keeps `ı`
+/// apart from `i`, so "istanbul" would not find "İstanbul".
+fn fold_char(c: char) -> char {
+    match c {
+        'I' | 'ı' | 'İ' => 'i',
+        _ => {
+            let mut lower = c.to_lowercase();
+            match (lower.next(), lower.next()) {
+                (Some(l), None) => l,
+                _ => c,
+            }
+        }
+    }
+}
+
+fn fold(text: &str) -> String {
+    text.chars().map(fold_char).collect()
+}
+
+/// The lines of the folder's Markdown documents that contain `query`, case
+/// ignored. A query shorter than two characters finds nothing.
+#[tauri::command(async)]
+pub fn search_folder(folder: String, query: String) -> Result<FolderSearch, String> {
+    let needle = fold(query.trim());
+    let mut matches = Vec::new();
+    if needle.chars().count() < 2 {
+        return Ok(FolderSearch { matches, truncated: false });
+    }
+    let (documents, mut truncated) = markdown_files(&folder);
+    'files: for doc in documents {
+        let Some(text) = doc.text else { continue };
+        let mut in_file = 0;
+        for (line, raw) in text.lines().enumerate() {
+            let Some(at) = fold(raw).find(&needle) else { continue };
+            if matches.len() >= MAX_SEARCH_MATCHES {
+                truncated = true;
+                break 'files;
+            }
+            if in_file >= MAX_SEARCH_MATCHES_PER_FILE {
+                truncated = true;
+                break;
+            }
+            in_file += 1;
+            // `at` is a byte offset in the folded line; the excerpt wants
+            // characters, which are the same in both.
+            let before = fold(raw)[..at].chars().count();
+            matches.push(SearchMatch {
+                name: doc.name.clone(),
+                path: doc.path.clone(),
+                rel_path: doc.rel_path.clone(),
+                line,
+                text: search_excerpt(raw, before),
+            });
+        }
+    }
+    Ok(FolderSearch { matches, truncated })
+}
+
+/// The part of `line` shown for a match `before` characters in: the whole
+/// line when it is short, else a window that starts a little before the match.
+fn search_excerpt(line: &str, before: usize) -> String {
+    let trimmed = line.trim();
+    if trimmed.chars().count() <= MAX_SEARCH_LINE_CHARS {
+        return trimmed.to_string();
+    }
+    let skip = before.saturating_sub(40);
+    let mut cut: String = line.chars().skip(skip).take(MAX_SEARCH_LINE_CHARS).collect();
+    if skip > 0 {
+        cut.insert(0, '…');
+    }
+    cut.push('…');
+    cut
 }
 
 /// True for `https:`, `mailto:` and the like, which never name a document of
@@ -1052,6 +1173,151 @@ pub fn extract_links(text: &str) -> (Vec<String>, Vec<String>) {
     (links, wikilinks)
 }
 
+fn is_tag_char(c: char) -> bool {
+    c.is_alphanumeric() || matches!(c, '_' | '-' | '/')
+}
+
+fn push_tag(tags: &mut Vec<String>, raw: &str) {
+    let tag = raw.trim().trim_matches(['"', '\'']).trim_start_matches('#').trim_end_matches(['/', '-']);
+    let valid = !tag.is_empty() && tag.chars().all(is_tag_char) && tag.chars().any(|c| !c.is_numeric());
+    if valid && !tags.iter().any(|t| t.to_lowercase() == tag.to_lowercase()) {
+        tags.push(tag.to_string());
+    }
+}
+
+/// The tags of a Markdown text, each once, as first written: `#tag` in the
+/// text (not in code, not `#123`, not the `#` of a heading or of a link's
+/// address) and the `tags:` of the front matter, as a list or on one line.
+pub fn extract_tags(text: &str) -> Vec<String> {
+    let mut tags = Vec::new();
+    let mut lines = text.lines().peekable();
+    if lines.peek().map(|l| l.trim_end()) == Some("---") {
+        lines.next();
+        let mut in_tags = false;
+        for line in lines.by_ref() {
+            let trimmed = line.trim();
+            if trimmed == "---" || trimmed == "..." {
+                break;
+            }
+            if let Some(item) = trimmed.strip_prefix('-').filter(|_| in_tags) {
+                push_tag(&mut tags, item);
+                continue;
+            }
+            in_tags = false;
+            let Some((key, value)) = trimmed.split_once(':') else { continue };
+            if !line.starts_with(char::is_whitespace) && matches!(key.trim().to_lowercase().as_str(), "tags" | "tag") {
+                let value = value.trim().trim_start_matches('[').trim_end_matches(']');
+                if value.is_empty() {
+                    in_tags = true;
+                }
+                for part in value.split([',', ' ']) {
+                    push_tag(&mut tags, part);
+                }
+            }
+        }
+    }
+    let mut fence: Option<(char, usize)> = None;
+    for line in lines {
+        let trimmed = line.trim_start();
+        let marker = trimmed.chars().next().filter(|c| *c == '`' || *c == '~');
+        let run = marker.map_or(0, |m| trimmed.chars().take_while(|c| *c == m).count());
+        if let Some((open, len)) = fence {
+            if marker == Some(open) && run >= len && trimmed[run..].trim().is_empty() {
+                fence = None;
+            }
+            continue;
+        }
+        if run >= 3 {
+            fence = marker.map(|m| (m, run));
+            continue;
+        }
+        let chars: Vec<char> = line.chars().collect();
+        let mut in_code = false;
+        let mut i = 0;
+        while i < chars.len() {
+            match chars[i] {
+                '\\' => i += 1,
+                '`' => in_code = !in_code,
+                // A link's address: `](#heading)` is not a tag.
+                ']' if !in_code && chars.get(i + 1) == Some(&'(') => {
+                    while i < chars.len() && chars[i] != ')' {
+                        i += 1;
+                    }
+                }
+                '#' if !in_code && (i == 0 || chars[i - 1].is_whitespace() || matches!(chars[i - 1], '(' | ',' | ';')) => {
+                    let end = chars[i + 1..].iter().position(|c| !is_tag_char(*c)).map_or(chars.len(), |n| i + 1 + n);
+                    let tag: String = chars[i + 1..end].iter().collect();
+                    push_tag(&mut tags, &tag);
+                    i = end.max(i + 1) - 1;
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+    }
+    tags
+}
+
+const EXPORT_EXTENSIONS: &[&str] = &["html", "htm", "svg", "png"];
+const IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "gif", "webp"];
+const MAX_PASTED_IMAGE_BYTES: usize = 25 * 1024 * 1024;
+
+fn extension_in(path: &Path, allowed: &[&str]) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| allowed.iter().any(|a| e.eq_ignore_ascii_case(a)))
+}
+
+/// Write something the app exported (a document as HTML, a diagram as SVG or
+/// PNG) to the file the user picked in the save dialog. Only those kinds of
+/// file: the page must not be able to write, say, a program.
+#[tauri::command(async)]
+pub fn write_export_file(path: String, contents: Vec<u8>) -> Result<(), String> {
+    let p = Path::new(&path);
+    if !extension_in(p, EXPORT_EXTENSIONS) {
+        return Err(format!("Refusing to export to this kind of file: {}", path));
+    }
+    if p.exists() && !p.is_file() {
+        return Err(format!("Not a file: {}", path));
+    }
+    fs::write(p, contents).map_err(|e| format!("Failed to write file: {}", e))
+}
+
+/// Save an image pasted into the editor in an `images` folder beside the
+/// document, under a name made of the document's and `stamp` (the time, from
+/// the page). Returns the path to write in the Markdown, relative to the
+/// document and with `/`: `images/notes-20261220-101500.png`.
+#[tauri::command(async)]
+pub fn save_pasted_image(document: String, stamp: String, extension: String, contents: Vec<u8>) -> Result<String, String> {
+    let doc = Path::new(&document);
+    if !doc.is_file() || !has_allowed_extension(doc) {
+        return Err(format!("Not a saved document: {}", document));
+    }
+    let extension = extension.to_ascii_lowercase();
+    if !IMAGE_EXTENSIONS.contains(&extension.as_str()) {
+        return Err(format!("Not an image type: {}", extension));
+    }
+    if contents.is_empty() || contents.len() > MAX_PASTED_IMAGE_BYTES {
+        return Err("The image is empty or too large".into());
+    }
+    let dir = doc.parent().ok_or("The document has no folder")?.join("images");
+    fs::create_dir_all(&dir).map_err(|e| format!("Failed to create the images folder: {}", e))?;
+    // Only what is safe in a file name and in a Markdown link without escapes.
+    let clean = |text: &str| -> String {
+        text.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect()
+    };
+    let stem = clean(doc.file_stem().and_then(|s| s.to_str()).unwrap_or("image"));
+    let stamp = clean(&stamp);
+    let mut name = format!("{}-{}.{}", stem, stamp, extension);
+    let mut n = 2;
+    while dir.join(&name).exists() {
+        name = format!("{}-{}-{}.{}", stem, stamp, n, extension);
+        n += 1;
+    }
+    fs::write(dir.join(&name), contents).map_err(|e| format!("Failed to write the image: {}", e))?;
+    Ok(format!("images/{}", name))
+}
+
 fn push_link(links: &mut Vec<String>, raw: &str) {
     let target = raw.split(['#', '?']).next().unwrap_or("").trim();
     if !target.is_empty() && !is_url_target(target) {
@@ -1062,8 +1328,93 @@ fn push_link(links: &mut Vec<String>, raw: &str) {
 #[cfg(test)]
 mod document_links_tests {
     use super::test_support::scratch;
-    use super::{extract_links, scan_document_links};
+    use super::{extract_links, extract_tags, scan_document_links, search_excerpt, search_folder};
+    use super::{save_pasted_image, write_export_file};
+
+    #[test]
+    fn tags_come_from_the_text_and_the_front_matter() {
+        let text = "---\ntitle: x\ntags: [work, Plan]\nother:\n  - nope\n---\n# Heading\n\n#idea and (#work/sub), not #123 or a#b or `#code`.\nSee [x](#anchor) and https://a.b/#frag. #PLAN #2026-goals\n```\n#fenced\n```\n";
+        assert_eq!(extract_tags(text), vec!["work", "Plan", "idea", "work/sub", "2026-goals"]);
+        assert_eq!(extract_tags("---\ntags:\n  - a\n  - '#b'\ntitle: t\n---\n"), vec!["a", "b"]);
+        assert_eq!(extract_tags("---\ntags: one two\n---\n#İş"), vec!["one", "two", "İş"]);
+        assert!(extract_tags("# Title\n\nC# and F# are #1.").is_empty());
+    }
+
+    #[test]
+    fn exports_only_to_the_kinds_of_file_the_app_makes() {
+        let dir = scratch("export");
+        let ok = dir.join("out.HTML").to_string_lossy().into_owned();
+        write_export_file(ok.clone(), b"<p>x</p>".to_vec()).unwrap();
+        assert_eq!(fs::read(&ok).unwrap(), b"<p>x</p>");
+        assert!(write_export_file(dir.join("run.exe").to_string_lossy().into_owned(), vec![1]).is_err());
+        assert!(write_export_file(dir.join("noext").to_string_lossy().into_owned(), vec![1]).is_err());
+    }
+
+    #[test]
+    fn a_pasted_image_goes_into_images_beside_the_document() {
+        let dir = scratch("paste");
+        let doc = dir.join("My notes.md");
+        fs::write(&doc, "x").unwrap();
+        let document = doc.to_string_lossy().into_owned();
+        let first = save_pasted_image(document.clone(), "20261220-101500".into(), "PNG".into(), vec![1, 2, 3]).unwrap();
+        assert_eq!(first, "images/My-notes-20261220-101500.png");
+        assert_eq!(fs::read(dir.join("images").join("My-notes-20261220-101500.png")).unwrap(), vec![1, 2, 3]);
+        let second = save_pasted_image(document.clone(), "20261220-101500".into(), "png".into(), vec![4]).unwrap();
+        assert_eq!(second, "images/My-notes-20261220-101500-2.png");
+        assert!(save_pasted_image(document.clone(), "../../x".into(), "png".into(), vec![1]).unwrap().starts_with("images/My-notes-------x"));
+        assert!(save_pasted_image(document.clone(), "s".into(), "exe".into(), vec![1]).is_err());
+        assert!(save_pasted_image(document, "s".into(), "png".into(), vec![]).is_err());
+        assert!(save_pasted_image(dir.join("none.md").to_string_lossy().into_owned(), "s".into(), "png".into(), vec![1]).is_err());
+    }
+    use super::{MAX_SEARCH_LINE_CHARS, MAX_SEARCH_MATCHES_PER_FILE};
     use std::fs;
+
+    #[test]
+    fn search_finds_lines_in_every_document_ignoring_case() {
+        let dir = scratch("search");
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        fs::create_dir_all(dir.join("node_modules")).unwrap();
+        fs::write(dir.join("a.md"), "# Plan\n\nThe Roadmap is here.\nNothing.\n").unwrap();
+        fs::write(dir.join("sub").join("b.md"), "x\nroadmap again, and ROADMAP\n").unwrap();
+        fs::write(dir.join("node_modules").join("c.md"), "roadmap\n").unwrap();
+        fs::write(dir.join("notes.txt"), "roadmap\n").unwrap();
+
+        let found = search_folder(dir.to_string_lossy().into_owned(), " roadMAP ".into()).unwrap();
+        let lines: Vec<_> = found.matches.iter().map(|m| (m.name.as_str(), m.line, m.text.as_str())).collect();
+        assert_eq!(lines, vec![("a.md", 2, "The Roadmap is here."), ("b.md", 1, "roadmap again, and ROADMAP")]);
+        assert!(!found.truncated);
+        assert!(found.matches[1].rel_path.starts_with("sub") && found.matches[1].rel_path.ends_with("b.md"));
+    }
+
+    #[test]
+    fn search_treats_the_turkish_i_letters_as_one() {
+        let dir = scratch("search-tr");
+        fs::write(dir.join("a.md"), "İstanbul\nIŞIK\nışık\nother\n").unwrap();
+        let folder = dir.to_string_lossy().into_owned();
+        assert_eq!(search_folder(folder.clone(), "istanbul".into()).unwrap().matches.len(), 1);
+        assert_eq!(search_folder(folder.clone(), "ışık".into()).unwrap().matches.len(), 2);
+        assert_eq!(search_folder(folder, "İŞİK".into()).unwrap().matches.len(), 2);
+    }
+
+    #[test]
+    fn search_needs_two_characters_and_caps_what_it_returns() {
+        let dir = scratch("search-cap");
+        fs::write(dir.join("a.md"), "word\n".repeat(100)).unwrap();
+        let folder = dir.to_string_lossy().into_owned();
+        assert!(search_folder(folder.clone(), "w".into()).unwrap().matches.is_empty());
+        let found = search_folder(folder, "word".into()).unwrap();
+        assert_eq!(found.matches.len(), MAX_SEARCH_MATCHES_PER_FILE);
+        assert!(found.truncated);
+    }
+
+    #[test]
+    fn search_cuts_a_long_line_around_the_match() {
+        let line = format!("{} needle {}", "ş".repeat(400), "b".repeat(400));
+        let cut = search_excerpt(&line, 401);
+        assert!(cut.contains("needle"));
+        assert!(cut.starts_with('…') && cut.ends_with('…'));
+        assert!(cut.chars().count() <= MAX_SEARCH_LINE_CHARS + 2);
+    }
 
     #[test]
     fn finds_markdown_links_and_wikilinks() {

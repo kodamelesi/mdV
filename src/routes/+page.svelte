@@ -3,8 +3,8 @@
   import { printPage } from "$lib/tauri/print";
   import { document as docStore } from "$lib/stores/document";
   import { tabStore, HOME_TAB_ID, type Tab } from "$lib/stores/tabs";
-  import { sourceOutline, initRenderer, renderFull, resolveLocalPath, isMarpDoc, setHardLineBreaks } from "$lib/renderer/pipeline";
-  import {
+  import { sourceOutline, initRenderer, renderFull, resolveLocalPath, isMarpDoc, setHardLineBreaks, stripFrontmatter } from "$lib/renderer/pipeline";
+  import { readMarkdownFile,
     allowAssets,
     getBaseDir,
     isWatchablePath,
@@ -25,7 +25,7 @@
   import { showToast } from "$lib/stores/toast";
   import { basename } from "$lib/utils/path";
   import { promptOverwrite, promptUnsaved } from "$lib/utils/unsaved-prompt";
-  import { settings, getContentMaxWidth, stepFontSize, DEFAULT_FONT_SIZE } from "$lib/stores/settings";
+  import { PRINT_MARGINS, settings, getContentMaxWidth, stepFontSize, DEFAULT_FONT_SIZE } from "$lib/stores/settings";
   import { initFileWatcher, stopFileWatcher } from "$lib/tauri/watcher";
   import { restoreSession } from "$lib/tauri/session";
   import { attachSplitSync, type SplitSync } from "$lib/utils/split-sync";
@@ -33,8 +33,8 @@
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { invoke } from "@tauri-apps/api/core";
   import FileTree from "$lib/components/FileTree.svelte";
-  import { treeOpen, toggleTree } from "$lib/stores/workspace";
-  import { sourceHeadings, renderedHeadings, toggleToc, tocVisible, tocEntries } from "$lib/stores/toc";
+  import { treeOpen, toggleTree, treeRoot } from "$lib/stores/workspace";
+  import { sourceHeadings, renderedHeadings, toggleToc, tocVisible, outlineHasContent } from "$lib/stores/toc";
   import Toolbar from "$lib/components/Toolbar.svelte";
   import MarkdownRenderer from "$lib/components/MarkdownRenderer.svelte";
   import DropZone from "$lib/components/DropZone.svelte";
@@ -51,7 +51,13 @@
   import WhatsNewDialog from "$lib/components/WhatsNewDialog.svelte";
   import { whatsNewDue } from "$lib/changelog";
   import { getVersion } from "@tauri-apps/api/app";
-  import { graphRoot, scanDocumentLinks } from "$lib/tauri/links";
+  import { graphRoot, scanDocumentLinks, refreshBacklinks } from "$lib/tauri/links";
+  import FolderSearch from "$lib/components/FolderSearch.svelte";
+  import ShortcutsDialog from "$lib/components/ShortcutsDialog.svelte";
+  import { COMMANDS, commandFor, shortcuts, type CommandId } from "$lib/shortcuts";
+  import { toggleTaskAt } from "$lib/utils/task-toggle";
+  import DiagramViewer from "$lib/components/DiagramViewer.svelte";
+  import { exportName, htmlExport, saveExport, standaloneSvg, type SvgImage } from "$lib/utils/export";
   import { resolveWikilink } from "$lib/utils/doc-graph";
   import CustomPromptModal from "$lib/components/CustomPromptModal.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
@@ -85,6 +91,10 @@
   let languageVisible = $state(false);
   let aboutVisible = $state(false);
   let whatsNewVisible = $state(false);
+  let folderSearchVisible = $state(false);
+  let shortcutsVisible = $state(false);
+  let diagramVisible = $state(false);
+  let diagramImage = $state<SvgImage | null>(null);
   let appVersion = $state("");
   let graphVisible = $state(false);
   let customPromptVisible = $state(false);
@@ -122,7 +132,7 @@
   // ESC handler. Each modal's own ESC handler also calls stopPropagation(); the
   // two together cover both focus-inside and focus-outside-modal cases.
   let anyModalVisible = $derived(
-    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || graphVisible || customPromptVisible || lightboxVisible || languageVisible
+    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || graphVisible || folderSearchVisible || shortcutsVisible || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
   );
 
   // Reading progress: debounced scroll save + restore guard
@@ -228,7 +238,7 @@
   let viewport = $state(1024);
   const navigation = $derived(!!activeTab && !zenMode && !presenting);
   const treeShown = $derived(navigation && $treeOpen);
-  const tocShown = $derived(navigation && $tocVisible && $tocEntries.length > 0);
+  const tocShown = $derived(navigation && $tocVisible && $outlineHasContent);
   const sideWidth = $derived(zenMode ? 0 : sideTabsWidth($settings));
   const treeWidth = $derived(Math.max(198, Math.min(264, Math.round(viewport * .19))));
   const minPage = $derived(activeEditMode === "split" ? 600 : 380);
@@ -236,6 +246,18 @@
   const leftSpace = $derived(sideWidth + (treeShown && !treeOverlay ? treeWidth : 0));
   const tocOverlay = $derived(viewport - leftSpace - $settings.tocWidth < minPage);
   const narrow = $derived(viewport - sideWidth < treeWidth + $settings.tocWidth + 80);
+
+  // The documents that link to the open one, for the outline sidebar. Read
+  // again after a save and when the folder in Files changes; a moment late,
+  // so that flipping through tabs does not read the folder for each.
+  $effect(() => {
+    const path = activeTab?.filePath ?? "";
+    void activeTab?.lastSavedAt;
+    void $treeRoot;
+    if (!navigation || !$tocVisible) return;
+    const timer = setTimeout(() => void refreshBacklinks(path), 200);
+    return () => clearTimeout(timer);
+  });
 
   function showTree() {
     if (!$treeOpen && narrow && tocShown) toggleToc();
@@ -564,6 +586,164 @@
     }
   }
 
+  /**
+   * Open a document at a line: a result of the folder search. The block the
+   * line is in is scrolled to and marked for a moment.
+   */
+  async function openAtLine(path: string, line: number) {
+    await openFile(path);
+    await tick();
+    // Two frames: the new tab's document has to be rendered and laid out.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      scrollToSourceLine(currentMode, line);
+      if (currentMode !== "viewer") return;
+      let block: HTMLElement | null = null;
+      for (const el of document.querySelectorAll<HTMLElement>("article.md-content [data-source-line]")) {
+        if (Number(el.dataset.sourceLine) > line) break;
+        block = el;
+      }
+      if (!block) return;
+      block.classList.add("search-landing");
+      setTimeout(() => block?.classList.remove("search-landing"), 1800);
+    }));
+  }
+
+  /** Where a local link leads: the document's path, or null when it is not one or is not there. */
+  async function linkedDocument(href: string, wikilink?: string): Promise<string | null> {
+    const tab = activeTab;
+    if (!tab?.filePath || /^(paste|url|new):\/\//.test(tab.filePath)) return null;
+    const target = href.replace(/[?#].*$/, "").replace(/^file:\/\//i, "");
+    if (!target) return null;
+    let resolved = resolveLocalPath(target, getBaseDir(tab.filePath));
+    if (!(await pathExists(resolved))) {
+      const found = wikilink ? await findWikilinkTarget(wikilink, tab.filePath) : null;
+      if (!found) return null;
+      resolved = found;
+    }
+    return /\.(md|markdown|mdown|mkd|mdx)$/i.test(resolved) ? resolved : null;
+  }
+
+  /** How the document behind a link begins, for the card shown on hover. */
+  async function previewLink(href: string, wikilink?: string): Promise<{ title: string; html: string } | null> {
+    const path = await linkedDocument(href, wikilink);
+    if (!path) return null;
+    const text = stripFrontmatter(await readMarkdownFile(path));
+    // Enough to fill the card, cut at a line so no Markdown is left half open.
+    // A code fence left open by the cut is closed.
+    let start = text.split("\n").slice(0, 24).join("\n").slice(0, 1400);
+    if (start.length === 1400) start = start.slice(0, start.lastIndexOf("\n") + 1 || 1400);
+    if (((start.match(/^(```|~~~)/gm) ?? []).length) % 2) start += "\n```";
+    if (!start.trim()) return null;
+    return { title: basename(path).replace(/\.[^.]+$/, ""), html: renderFull(start, getBaseDir(path)).html };
+  }
+
+  function showDiagram(svg: SVGSVGElement) {
+    diagramImage = standaloneSvg(svg);
+    diagramVisible = true;
+  }
+
+  let folderSearchQuery = $state("");
+  /** A `#tag` was clicked: find it in every document of the folder. */
+  function searchTag(tag: string) {
+    if (!tag || anyModalVisible) return;
+    folderSearchQuery = "#" + tag;
+    folderSearchVisible = true;
+  }
+
+  /**
+   * An image pasted into the editor is saved in `images` beside the document,
+   * and a link to it goes where the cursor is.
+   */
+  async function pasteImage(image: File): Promise<string | null> {
+    const tab = activeTab;
+    if (!tab?.filePath || /^(paste|url|new):\/\//.test(tab.filePath)) {
+      showToast(translate("page.imageNeedsFile"));
+      return null;
+    }
+    const extension = ({ "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp" } as Record<string, string>)[image.type];
+    if (!extension) {
+      showToast(translate("page.imageTypeUnknown"));
+      return null;
+    }
+    const now = new Date();
+    const two = (n: number) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
+    try {
+      const contents = Array.from(new Uint8Array(await image.arrayBuffer()));
+      const path = await invoke<string>("save_pasted_image", { document: tab.filePath, stamp, extension, contents });
+      return `![](${path})`;
+    } catch (err) {
+      showToast(translate("page.imageSaveFailed", { err: String(err) }));
+      return null;
+    }
+  }
+
+  let exportInFlight = false;
+  /** Save the document as shown, as one HTML file with its styles and images inside. */
+  async function exportHtml() {
+    const tab = activeTab;
+    const article = document.querySelector<HTMLElement>("article.md-content");
+    if (!tab || exportInFlight) return;
+    if (!article || currentMode !== "viewer") {
+      showToast(translate("page.exportNeedsPreview"));
+      return;
+    }
+    exportInFlight = true;
+    try {
+      const name = exportName(tab.fileName);
+      const html = await htmlExport(article, name);
+      const path = await saveExport(`${name}.html`, "HTML", "html", new TextEncoder().encode(html));
+      if (path) showToast(translate("page.exported", { name: basename(path) }));
+    } catch (err) {
+      showToast(translate("page.saveFailed", { err: String(err) }));
+    } finally {
+      exportInFlight = false;
+    }
+  }
+
+  // The margins of a printed page, from Settings (#259).
+  $effect(() => {
+    const margin = PRINT_MARGINS[$settings.printMargin];
+    let style = document.getElementById("print-margin");
+    if (!margin) { style?.remove(); return; }
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "print-margin";
+      document.head.appendChild(style);
+    }
+    style.textContent = `@page { margin: ${margin}; }`;
+  });
+
+  /** One task toggle at a time: the second click waits for the first write. */
+  let taskToggleBusy = false;
+
+  /**
+   * A task's checkbox was clicked in the rendered document: tick it in the
+   * Markdown and save, as if it had been typed and saved. Only for a file
+   * with nothing unsaved; with unsaved edits the click would save those too.
+   */
+  async function handleTaskToggle(line: number) {
+    const tab = activeTab;
+    if (!tab || taskToggleBusy || tab.isEditing || !canEditActive || tab.filePath.startsWith("new://")) return;
+    if (tab.dirty || tab.diskChanged) {
+      showToast(translate("page.taskNeedsSave"));
+      return;
+    }
+    const next = toggleTaskAt(tab.content, line);
+    if (next === null) return;
+    taskToggleBusy = true;
+    try {
+      await saveFile(tab.filePath, next);
+      tabStore.updateEditContent(tab.id, next);
+      await finishSave({ ...tab, editContent: next }, tab.filePath, tab.fileName);
+    } catch (err) {
+      console.error("Task toggle failed:", err);
+      showToast(translate("page.saveFailed", { err: String(err) }));
+    } finally {
+      taskToggleBusy = false;
+    }
+  }
+
   async function handleLocalLink(href: string, wikilink?: string) {
     const tab = activeTab;
     // paste:// and url:// tabs have no real base dir to resolve against — keep
@@ -836,6 +1016,24 @@
     (window as any).__mdhero_graph = () => {
       graphVisible = true;
     };
+    (window as any).__mdhero_folder_search = () => {
+      folderSearchQuery = "";
+      folderSearchVisible = true;
+    };
+    // An item of the native menu (the menu bar on macOS) was chosen.
+    (window as any).__mdhero_menu = (id: string) => {
+      const w = window as unknown as Record<string, (() => void) | undefined>;
+      if (COMMANDS.some((c) => c.id === id)) runCommandOnce(id as CommandId, "menu");
+      else if (id === "open_url") { pasteDefaultMode = "url"; pasteVisible = true; }
+      else if (id === "close_all") w.__mdhero_close_all_tabs?.();
+      else w["__mdhero_" + id]?.();
+    };
+    (window as any).__mdhero_shortcuts = () => {
+      shortcutsVisible = true;
+    };
+    (window as any).__mdhero_export_html = () => {
+      void exportHtml();
+    };
     (window as any).__mdhero_whats_new = () => {
       whatsNewVisible = true;
     };
@@ -1074,6 +1272,54 @@
     }
   }
 
+  /** What each command of the Shortcuts window does. */
+  function runCommand(id: CommandId) {
+    const w = window as unknown as Record<string, () => void>;
+    switch (id) {
+      case "new_document": newDocument(); break;
+      case "open": if (!anyModalVisible) openVisible = true; break;
+      case "paste_md": if (!anyModalVisible) w.__mdhero_paste(); break;
+      case "save": if (activeTab?.dirty) void handleSave(activeTab); break;
+      case "save_as": if (activeTab) void handleSaveAs(activeTab); break;
+      case "export_html": void exportHtml(); break;
+      case "print": printDocument(); break;
+      case "close_tab": void closeActiveTab(); break;
+      case "quit": w.__mdhero_quit(); break;
+      case "toggle_edit": handleEditToggle(); break;
+      case "toggle_raw": handleRawToggle(); break;
+      case "find": if (activeTab) searchVisible = !searchVisible; break;
+      case "folder_search": if (!anyModalVisible) { folderSearchQuery = ""; folderSearchVisible = true; } break;
+      case "files": if (activeTab) showTree(); break;
+      case "outline": if (activeTab && $outlineHasContent) showOutline(); break;
+      case "graph": if (!anyModalVisible) graphVisible = true; break;
+      case "toggle_theme": themeMode.update((m) => cycleTheme(m)); break;
+      case "zen": setZen(!zenMode); break;
+      case "zoom_in": settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, 1) })); break;
+      case "zoom_out": settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, -1) })); break;
+      case "zoom_reset": settings.update((s) => ({ ...s, fontSize: DEFAULT_FONT_SIZE })); break;
+      case "next_tab": cycleTab(1); break;
+      case "prev_tab": cycleTab(-1); break;
+      case "settings": settingsVisible = !settingsVisible; break;
+      case "shortcuts": if (!anyModalVisible) shortcutsVisible = true; break;
+    }
+  }
+
+  /**
+   * Run a command once when the same press asks for it twice. On macOS a
+   * shortcut can arrive both as the menu's accelerator and as a key press in
+   * the page; a toggle run twice would look like nothing happened. Only a
+   * command that just came from the other of the two is dropped: quick
+   * presses of one key all count.
+   */
+  let lastCommand: { id: CommandId; from: "key" | "menu"; at: number } | null = null;
+  function runCommandOnce(id: CommandId, from: "key" | "menu") {
+    const now = performance.now();
+    const twice = lastCommand && lastCommand.id === id && lastCommand.from !== from && now - lastCommand.at < 250;
+    // Forget it either way: the pair is used up, and the next press is new.
+    lastCommand = twice ? null : { id, from, at: now };
+    if (!twice) runCommand(id);
+  }
+
   function handleKeydown(e: KeyboardEvent) {
     // Cmd+1-9 tab switching
     if ((e.metaKey || e.ctrlKey) && e.key >= "1" && e.key <= "9") {
@@ -1097,114 +1343,20 @@
       return;
     }
 
-    // Windows/Linux: Ctrl+Tab / Ctrl+Shift+Tab (browser convention),
-    // and Ctrl+PageDown / Ctrl+PageUp (VS Code convention, also in Chrome).
-    if (e.ctrlKey && (e.key === "Tab" || e.code === "PageUp" || e.code === "PageDown")) {
+    // Ctrl+PageDown / Ctrl+PageUp (VS Code convention, also in Chrome).
+    if (e.ctrlKey && (e.code === "PageUp" || e.code === "PageDown")) {
       e.preventDefault();
-      const forward = e.key === "Tab" ? !e.shiftKey : e.code === "PageDown";
-      cycleTab(forward ? 1 : -1);
+      cycleTab(e.code === "PageDown" ? 1 : -1);
       return;
     }
 
-    // Cmd+Plus / Cmd+= zoom in (works on both macOS and Windows)
-    if ((e.metaKey || e.ctrlKey) && (e.key === "=" || e.key === "+")) {
+    // Everything the Shortcuts window lists and lets the user change.
+    const command = commandFor(e, $shortcuts);
+    if (command) {
       e.preventDefault();
-      settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, 1) }));
-      return;
-    }
-
-    // Cmd+Minus zoom out
-    if ((e.metaKey || e.ctrlKey) && e.key === "-") {
-      e.preventDefault();
-      settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, -1) }));
-      return;
-    }
-
-    // Cmd+0 reset zoom
-    if ((e.metaKey || e.ctrlKey) && e.key === "0") {
-      e.preventDefault();
-      settings.update((s) => ({ ...s, fontSize: DEFAULT_FONT_SIZE }));
-      return;
-    }
-
-    // Cmd+E toggle edit mode
-    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === "e") {
-      e.preventDefault();
-      handleEditToggle();
-      return;
-    }
-
-    // Cmd+Shift+S Save As (#164). The File menu carries the same accelerator
-    // and normally consumes the key first; this covers the webview having
-    // focus without the menu seeing it. handleSaveAs ignores a second trigger.
-    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      if (activeTab) void handleSaveAs(activeTab);
-      return;
-    }
-
-    // Cmd+S save (works whenever the active tab has unsaved changes,
-    // even from reader mode after toggling out of edit)
-    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === "s") {
-      e.preventDefault();
-      if (activeTab?.dirty) {
-        handleSave(activeTab);
-      }
-      return;
-    }
-
-    // Cmd+U raw toggle (disabled in edit mode)
-    if ((e.metaKey || e.ctrlKey) && e.key === "u") {
-      e.preventDefault();
-      handleRawToggle();
-      return;
-    }
-
-    // Cmd+T new document (blank tab, opens in the editor — #63). Not with
-    // Shift: Cmd+Shift+T is View → Toggle Theme, and with Cmd held macOS
-    // reports it as "t", so without the check it opened a tab and swallowed
-    // the key before the menu saw it.
-    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === "t") {
-      e.preventDefault();
-      newDocument();
-      return;
-    }
-
-    // Cmd+, open settings (macOS Preferences convention)
-    if ((e.metaKey || e.ctrlKey) && e.key === ",") {
-      e.preventDefault();
-      settingsVisible = !settingsVisible;
-      return;
-    }
-
-    // Cmd+W close tab (with dirty confirm). Usually dead code: the File menu
-    // binds the same accelerator and native menus consume the key before the
-    // webview sees it. Kept as the fallback for any platform where it doesn't.
-    if ((e.metaKey || e.ctrlKey) && e.key === "w") {
-      e.preventDefault();
-      void closeActiveTab();
-      return;
-    }
-    // Cmd/Ctrl+P print (#89). Same story as Cmd+W: the File menu owns the
-    // accelerator where native menus consume keys; this is the fallback.
-    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === "p") {
-      e.preventDefault();
-      printDocument();
-      return;
-    }
-    // Lower-cased: with Shift held, Chromium-based web views (WebView2 on
-    // Windows) report "F"; macOS WebKit reports "f" while Cmd is down. Only
-    // matching "f" left the zen shortcut dead outside macOS (#216).
-    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "f") {
-      e.preventDefault();
-      setZen(!zenMode);
-      return;
-    }
-
-    // Ctrl+Shift+G: the document graph.
-    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "g") {
-      e.preventDefault();
-      if (!anyModalVisible) graphVisible = true;
+      // A held key repeats: only the ones that are steps may run again.
+      if (e.repeat && !["zoom_in", "zoom_out", "next_tab", "prev_tab"].includes(command)) return;
+      runCommandOnce(command, "key");
       return;
     }
 
@@ -1417,7 +1569,7 @@
     <FileTree path={activeTab.filePath} overlay={treeOverlay}/>
   {/if}
   {#if tocShown}
-    <TableOfContents mode={currentMode} overlay={tocOverlay} {leftSpace}/>
+    <TableOfContents mode={currentMode} overlay={tocOverlay} {leftSpace} onOpen={(path) => openFile(path)}/>
   {/if}
   <SearchOverlay bind:visible={searchVisible} />
   <PasteModal bind:visible={pasteVisible} defaultMode={pasteDefaultMode} />
@@ -1428,6 +1580,9 @@
   <ContextMenu onCustom={(text) => { customPromptSelection = text; customPromptVisible = true; }} />
   <AboutDialog bind:visible={aboutVisible} />
   <WhatsNewDialog bind:visible={whatsNewVisible} currentVersion={appVersion} />
+  <ShortcutsDialog bind:visible={shortcutsVisible} />
+  <FolderSearch bind:visible={folderSearchVisible} currentPath={activeTab?.filePath ?? ""} initialQuery={folderSearchQuery} onOpen={openAtLine} />
+  <DiagramViewer bind:visible={diagramVisible} image={diagramImage} name={activeTab?.fileName ?? ""} />
   <GraphView bind:visible={graphVisible} currentPath={activeTab?.filePath ?? ""} onOpen={(path) => openFile(path)} />
   <CustomPromptModal bind:visible={customPromptVisible} selection={customPromptSelection} />
 
@@ -1479,6 +1634,7 @@
           syntaxHighlighting={$settings.syntaxHighlighting}
           split
           previewLeft={$settings.splitPreviewSide === "left"}
+          onPasteImage={pasteImage}
         />
       {/key}
       <main class="split-preview" class:left={$settings.splitPreviewSide === "left"}>
@@ -1486,6 +1642,8 @@
           html={splitPreviewHtml}
           onImageClick={(src, all, idx) => { lightboxImages = all; lightboxIndex = idx; lightboxVisible = true; }}
           onLocalLink={handleLocalLink}
+          onDiagram={showDiagram}
+          onLinkPreview={previewLink}
         />
       </main>
     {:else if activeTab?.isEditing}
@@ -1501,6 +1659,7 @@
           maxWidth={contentMaxWidth}
           showLineNumbers={$settings.showLineNumbers}
           syntaxHighlighting={$settings.syntaxHighlighting}
+          onPasteImage={pasteImage}
         />
       {/key}
     {:else if rawMode}
@@ -1535,6 +1694,10 @@
           html={$docStore.renderedHtml}
           onImageClick={(src, all, idx) => { lightboxImages = all; lightboxIndex = idx; lightboxVisible = true; }}
           onLocalLink={handleLocalLink}
+          onTaskToggle={handleTaskToggle}
+          onDiagram={showDiagram}
+          onTag={searchTag}
+          onLinkPreview={previewLink}
         />
       </main>
     {/if}

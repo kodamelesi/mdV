@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { RELEASES, notesFor, whatsNewDue } from "../../src/lib/changelog";
+import { NOTE_LANGUAGES, RELEASES, notesFor, whatsNewDue } from "../../src/lib/changelog";
 
 const current: string = JSON.parse(readFileSync(resolve(__dirname, "../../package.json"), "utf8")).version;
 const parts = (v: string) => v.split(".").map(Number);
@@ -16,19 +16,29 @@ describe("the What's new list", () => {
     expect(RELEASES[0].version).toBe(current);
   });
 
-  it("runs from the newest release to the oldest, each with a date and notes in both languages", () => {
+  it("runs from the newest release to the oldest, each with a date and the same notes in every language", () => {
     RELEASES.forEach((release, i) => {
       expect(release.version).toMatch(/^\d+\.\d+\.\d+$/);
       expect(release.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(release.notes.en.length).toBeGreaterThan(0);
-      expect(release.notes.tr).toHaveLength(release.notes.en.length);
+      for (const language of NOTE_LANGUAGES) {
+        expect(release.notes[language], `${release.version} ${language}`).toHaveLength(release.notes.en.length);
+        for (const note of release.notes[language]) expect(note.trim().length).toBeGreaterThan(10);
+      }
       if (i) expect(newer(RELEASES[i - 1].version, release.version)).toBe(true);
     });
   });
 
-  it("reads Turkish notes in Turkish and English ones in every other language", () => {
-    expect(notesFor(RELEASES[0], "tr")).toBe(RELEASES[0].notes.tr);
-    expect(notesFor(RELEASES[0], "de")).toBe(RELEASES[0].notes.en);
+  it("has notes for every language the interface has", () => {
+    const locales = readdirSync(resolve(__dirname, "../../src/lib/i18n/locales")).map((f) => f.replace(/\.json$/, ""));
+    expect([...NOTE_LANGUAGES].sort()).toEqual(locales.sort());
+  });
+
+  it("reads the notes in the interface language, and English in one it does not know", () => {
+    for (const language of NOTE_LANGUAGES) expect(notesFor(RELEASES[0], language)).toBe(RELEASES[0].notes[language]);
+    expect(notesFor(RELEASES[0], "zh-cn")).toBe(RELEASES[0].notes["zh-CN"]);
+    expect(notesFor(RELEASES[0], "de-AT")).toBe(RELEASES[0].notes.de);
+    expect(notesFor(RELEASES[0], "ja")).toBe(RELEASES[0].notes.en);
   });
 });
 

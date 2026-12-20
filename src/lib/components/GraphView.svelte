@@ -5,7 +5,7 @@
   import { graphRoot, scanDocumentLinks } from "$lib/tauri/links";
   import { key } from "$lib/stores/workspace";
   import { stripVerbatimPrefix } from "$lib/utils/path";
-  import {
+  import { hasTag, tagCounts,
     buildGraph, seedBodies, stepLayout, nodeRadius,
     type Body, type DocumentGraph,
   } from "$lib/utils/doc-graph";
@@ -45,9 +45,13 @@
     const q = query.trim().toLocaleLowerCase();
     if (!q) return null;
     const found = new Set<number>();
-    graph.nodes.forEach((n, i) => { if (n.label.toLocaleLowerCase().includes(q)) found.add(i); });
+    // `#tag` finds the documents with that tag; anything else, by name.
+    graph.nodes.forEach((n, i) => {
+      if (q.startsWith("#") ? hasTag(n.tags, q) : n.label.toLocaleLowerCase().includes(q)) found.add(i);
+    });
     return found;
   });
+  const tags = $derived(tagCounts(graph.nodes).slice(0, 14));
 
   $effect(() => {
     if (visible) {
@@ -341,6 +345,16 @@
         <p class="message" role="status">{$t(`graph.${status}`)}</p>
       {/if}
     </div>
+    {#if status === "ready" && tags.length}
+      <div class="tags" role="group" aria-label={$t("graph.tags")}>
+        {#each tags as item (item.tag)}
+          {@const on = query.trim().toLocaleLowerCase() === "#" + item.tag}
+          <button class="tag" aria-pressed={on} onclick={() => { query = on ? "" : "#" + item.tag; }}>
+            #{item.tag}<span>{item.count}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
     {#if status === "ready"}
       <footer>
         <span>{$t("graph.hint")}</span>
@@ -374,6 +388,12 @@
   canvas.pointing {cursor:pointer}
   .message {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;padding:0 15%;
     text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
+  .tags {display:flex;gap:6px;padding:8px 20px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .tag {flex:none;display:flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line);border-radius:20px;
+    font-size:12px;color:var(--ink);cursor:pointer}
+  .tag span {color:var(--muted);font-size:11px}
+  .tag:hover {border-color:var(--accent);color:var(--accent)}
+  .tag[aria-pressed="true"] {background:var(--wash);border-color:var(--accent);color:var(--accent);font-weight:600}
   footer {display:flex;justify-content:space-between;gap:16px;padding:9px 20px;border-top:1px solid var(--line);
     font-size:12px;color:var(--muted)}
   .warn {color:var(--rust)}

@@ -119,5 +119,33 @@ fn run() {
         .expect("the localized menu should still have File > Save As");
     assert_eq!(save_as.as_menuitem().unwrap().text().unwrap(), "Enregistrer sous...");
 
+    // The menu bar is all there is on macOS (the ☰ menu is Windows only), so
+    // every command has to be in it.
+    let find = |menu: &tauri::menu::Menu<_>, id: &str| {
+        menu.items().unwrap().into_iter().find_map(|item| item.as_submenu()?.get(id))
+    };
+    for id in [
+        "about", "check_updates", "settings", "quit", "new_document", "open", "open_url", "paste_md", "save",
+        "save_as", "export_html", "print", "close_tab", "close_all", "undo", "redo", "find", "folder_search",
+        "files", "outline", "graph", "toggle_theme", "zen", "shortcuts", "whats_new",
+    ] {
+        assert!(find(&menu, id).is_some(), "the menu should have an item for {id}");
+    }
+
+    // The user's own shortcuts go into the menu; keys it cannot read, or a
+    // command without keys, must not stop the menu from being built.
+    let keys = mdhero_lib::menu::MenuKeys::from([
+        ("graph".to_string(), "Alt+G".to_string()),
+        ("zen".to_string(), "".to_string()),
+        ("print".to_string(), "Ctrl+NoSuchKey".to_string()),
+        ("settings".to_string(), "Ctrl+,".to_string()),
+        ("shortcuts".to_string(), "F1".to_string()),
+    ]);
+    let custom = mdhero_lib::menu::create_menu_with(app.handle(), &mdhero_lib::menu::MenuLabels::new(), &keys)
+        .expect("a menu with the user's shortcuts should build");
+    for id in ["graph", "zen", "print", "settings", "shortcuts", "open"] {
+        assert!(find(&custom, id).is_some(), "the menu with custom keys should have {id}");
+    }
+
     println!("ok: Window submenu present with tiling id; Edit > Find preserved; File > Print and Save As present; labels localize");
 }

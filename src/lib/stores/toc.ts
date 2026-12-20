@@ -1,5 +1,6 @@
 import { get, writable, derived } from "svelte/store";
 import { settings } from "./settings";
+import type { Backlink } from "$lib/utils/doc-graph";
 
 export interface TocEntry {
   id: string;
@@ -11,6 +12,10 @@ export interface TocEntry {
 export const renderedHeadings = writable<TocEntry[]>([]);
 export const sourceHeadings = writable<TocEntry[] | null>(null);
 export const tocEntries = derived([renderedHeadings, sourceHeadings], ([view, source]) => source ?? view);
+/** The documents that link to the open one, shown below its headings. */
+export const backlinks = writable<Backlink[]>([]);
+/** Whether the sidebar has anything to show: headings, or links to this document. */
+export const outlineHasContent = derived([tocEntries, backlinks], ([entries, links]) => entries.length > 0 || links.length > 0);
 export const activeHeadingId = writable<string | null>(null);
 /** Whether the sidebar is wanted. It starts from the saved choice and only
  *  `toggleToc` changes it: a document with no headings, the home tab or edit

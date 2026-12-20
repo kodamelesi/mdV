@@ -22,52 +22,122 @@ fn predefined_label<'a>(labels: &'a MenuLabels, key: &str) -> Option<&'a str> {
     labels.get(key).map(String::as_str)
 }
 
+/// The keys each command has, by its id: `"graph" -> "Ctrl+Shift+G"`, as the
+/// Shortcuts window writes them. "" is a command without keys.
+pub type MenuKeys = HashMap<String, String>;
+
+/// The keys the commands have before the user changes any: the same list as
+/// `COMMANDS` in `src/lib/shortcuts.ts`, for the menu built before the page
+/// has loaded.
+pub fn default_keys() -> MenuKeys {
+    [
+        ("new_document", "Ctrl+T"),
+        ("open", "Ctrl+O"),
+        ("paste_md", "Ctrl+Shift+V"),
+        ("save", "Ctrl+S"),
+        ("save_as", "Ctrl+Shift+S"),
+        ("export_html", "Ctrl+Shift+E"),
+        ("print", "Ctrl+P"),
+        ("close_tab", "Ctrl+W"),
+        ("quit", "Ctrl+Q"),
+        ("find", "Ctrl+F"),
+        ("folder_search", "Ctrl+Shift+H"),
+        ("files", "Ctrl+Shift+B"),
+        ("outline", "Ctrl+Shift+O"),
+        ("graph", "Ctrl+Shift+G"),
+        ("toggle_theme", "Ctrl+Shift+T"),
+        ("zen", "Ctrl+Shift+F"),
+        ("settings", "Ctrl+,"),
+        ("shortcuts", "F1"),
+    ]
+    .into_iter()
+    .map(|(id, keys)| (id.to_string(), keys.to_string()))
+    .collect()
+}
+
+/// A command's keys as a menu accelerator: `Ctrl+Shift+G` becomes
+/// `CmdOrCtrl+Shift+G`, which is Cmd on macOS.
+///
+/// None on Windows: there the menu bar is hidden and the page handles every
+/// shortcut itself. A menu accelerator would take the key before the page
+/// sees it.
+fn accelerator(keys: &MenuKeys, id: &str) -> Option<String> {
+    if cfg!(windows) {
+        return None;
+    }
+    let keys = keys.get(id).filter(|k| !k.is_empty())?;
+    Some(
+        keys.split('+')
+            .map(|part| if part == "Ctrl" { "CmdOrCtrl" } else { part })
+            .collect::<Vec<_>>()
+            .join("+"),
+    )
+}
+
+/// A menu item for the command `id`. The page is told its id when it is
+/// chosen (`on_menu_event` in lib.rs). Keys the menu cannot read as an
+/// accelerator are left out instead of failing the whole menu: the page
+/// still handles them.
+fn command<R: Runtime>(
+    app: &AppHandle<R>,
+    labels: &MenuLabels,
+    keys: &MenuKeys,
+    id: &str,
+    label: &str,
+    fallback: &str,
+) -> tauri::Result<MenuItem<R>> {
+    let text = tr(labels, label, fallback);
+    if let Some(keys) = accelerator(keys, id) {
+        if let Ok(item) = MenuItem::with_id(app, id, &text, true, Some(keys.as_str())) {
+            return Ok(item);
+        }
+    }
+    MenuItem::with_id(app, id, &text, true, None::<&str>)
+}
+
 pub fn create_menu<R: Runtime>(app: &AppHandle<R>) -> Result<Menu<R>, tauri::Error> {
     create_menu_with_labels(app, &MenuLabels::new())
 }
 
-/// Builds the full app menu. When `labels` (from the frontend's active locale)
-/// is non-empty the menu is rebuilt with those labels, which is how the native
-/// menubar switches language.
 pub fn create_menu_with_labels<R: Runtime>(
     app: &AppHandle<R>,
     labels: &MenuLabels,
 ) -> Result<Menu<R>, tauri::Error> {
-    // macOS app menu (app name menu with Quit, Hide, etc.)
+    create_menu_with(app, labels, &default_keys())
+}
+
+/// Builds the full app menu: on macOS this is the menu bar at the top of the
+/// screen, and it carries everything the ☰ menu has on Windows. When `labels`
+/// (from the frontend's active locale) is non-empty the menu is built with
+/// those labels, which is how the native menubar switches language; `keys`
+/// are the shortcuts as the user set them.
+pub fn create_menu_with<R: Runtime>(
+    app: &AppHandle<R>,
+    labels: &MenuLabels,
+    keys: &MenuKeys,
+) -> Result<Menu<R>, tauri::Error> {
+    let item = |id: &str, label: &str, fallback: &str| command(app, labels, keys, id, label, fallback);
+    let separator = || PredefinedMenuItem::separator(app);
+
+    // macOS app menu (app name menu with Settings, Hide, Quit, etc.)
     let app_menu = Submenu::with_items(
         app,
         "MDViewer",
         true,
         &[
-            &MenuItem::with_id(
-                app,
-                "about",
-                tr(labels, "menu.about", "About MDViewer"),
-                true,
-                None::<&str>,
-            )?,
-            &MenuItem::with_id(
-                app,
-                "check_updates",
-                tr(labels, "menu.checkUpdates", "Check for Updates…"),
-                true,
-                None::<&str>,
-            )?,
-            &PredefinedMenuItem::separator(app)?,
+            &item("about", "menu.about", "About MDViewer")?,
+            &item("check_updates", "menu.checkUpdates", "Check for Updates…")?,
+            &separator()?,
+            &item("settings", "settings.title", "Settings…")?,
+            &separator()?,
             &PredefinedMenuItem::hide(app, predefined_label(labels, "menu.hide"))?,
             &PredefinedMenuItem::hide_others(app, predefined_label(labels, "menu.hideOthers"))?,
             &PredefinedMenuItem::show_all(app, predefined_label(labels, "menu.showAll"))?,
-            &PredefinedMenuItem::separator(app)?,
+            &separator()?,
             // Custom Quit (not PredefinedMenuItem::quit) so Cmd+Q / menu Quit
-            // fire a "quit" menu event instead of terminating outright — the
-            // frontend guards it for unsaved changes (#54).
-            &MenuItem::with_id(
-                app,
-                "quit",
-                tr(labels, "menu.quit", "Quit MDViewer"),
-                true,
-                Some("CmdOrCtrl+Q"),
-            )?,
+            // ask the page instead of terminating outright — it guards
+            // unsaved changes (#54).
+            &item("quit", "menu.quit", "Quit MDViewer")?,
         ],
     )?;
 
@@ -76,57 +146,22 @@ pub fn create_menu_with_labels<R: Runtime>(
         tr(labels, "menu.file", "File"),
         true,
         &[
-            &MenuItem::with_id(
-                app,
-                "open",
-                tr(labels, "menu.open", "Open..."),
-                true,
-                Some("CmdOrCtrl+O"),
-            )?,
-            &MenuItem::with_id(
-                app,
-                "paste_md",
-                tr(labels, "menu.pasteMarkdown", "Paste Markdown..."),
-                true,
-                Some("CmdOrCtrl+Shift+V"),
-            )?,
-            &PredefinedMenuItem::separator(app)?,
+            &item("new_document", "empty.newDocument", "New Document")?,
+            &item("open", "menu.open", "Open...")?,
+            &item("open_url", "empty.openUrl", "Open URL...")?,
+            &item("paste_md", "menu.pasteMarkdown", "Paste Markdown...")?,
+            &separator()?,
+            &item("save", "common.save", "Save")?,
             // Save As (#164): writes the active tab to a file the user picks
-            // and moves the tab there. The frontend does all of it; the write
-            // still goes through write_markdown_file's extension guard.
-            &MenuItem::with_id(
-                app,
-                "save_as",
-                tr(labels, "menu.saveAs", "Save As..."),
-                true,
-                Some("CmdOrCtrl+Shift+S"),
-            )?,
-            &PredefinedMenuItem::separator(app)?,
-            // Native print dialog for the rendered document (#89). Windows had
-            // no way in but WebView2's own Ctrl+P, which nothing advertised.
-            &MenuItem::with_id(
-                app,
-                "print",
-                tr(labels, "menu.print", "Print..."),
-                true,
-                Some("CmdOrCtrl+P"),
-            )?,
-            &PredefinedMenuItem::separator(app)?,
-            &MenuItem::with_id(
-                app,
-                "close",
-                tr(labels, "menu.closeTab", "Close Tab"),
-                true,
-                Some("CmdOrCtrl+W"),
-            )?,
-            // No accelerator: Cmd/Ctrl+Shift+W closes the window in most apps.
-            &MenuItem::with_id(
-                app,
-                "close_all",
-                tr(labels, "menu.closeAllTabs", "Close All Tabs"),
-                true,
-                None::<&str>,
-            )?,
+            // and moves the tab there.
+            &item("save_as", "menu.saveAs", "Save As...")?,
+            &item("export_html", "menu.exportHtml", "Export as HTML…")?,
+            &separator()?,
+            // Native print dialog for the rendered document (#89).
+            &item("print", "menu.print", "Print...")?,
+            &separator()?,
+            &item("close_tab", "menu.closeTab", "Close Tab")?,
+            &item("close_all", "menu.closeAllTabs", "Close All Tabs")?,
         ],
     )?;
 
@@ -147,7 +182,7 @@ pub fn create_menu_with_labels<R: Runtime>(
         &[
             &undo,
             &redo,
-            &PredefinedMenuItem::separator(app)?,
+            &separator()?,
             &PredefinedMenuItem::cut(app, predefined_label(labels, "menu.cut"))?,
             &PredefinedMenuItem::copy(app, predefined_label(labels, "menu.copy"))?,
             &PredefinedMenuItem::paste(app, predefined_label(labels, "menu.paste"))?,
@@ -155,14 +190,9 @@ pub fn create_menu_with_labels<R: Runtime>(
                 app,
                 predefined_label(labels, "menu.selectAll"),
             )?,
-            &PredefinedMenuItem::separator(app)?,
-            &MenuItem::with_id(
-                app,
-                "find",
-                tr(labels, "menu.find", "Find..."),
-                true,
-                Some("CmdOrCtrl+F"),
-            )?,
+            &separator()?,
+            &item("find", "menu.find", "Find...")?,
+            &item("folder_search", "folderSearch.title", "Search in Folder")?,
         ],
     )?;
 
@@ -171,23 +201,13 @@ pub fn create_menu_with_labels<R: Runtime>(
         tr(labels, "menu.view", "View"),
         true,
         &[
-            &MenuItem::with_id(
-                app,
-                "theme",
-                tr(labels, "menu.toggleTheme", "Toggle Theme"),
-                true,
-                Some("CmdOrCtrl+Shift+T"),
-            )?,
-            // Zen mode (#216). No accelerator: Cmd/Ctrl+Shift+F is the page's own
-            // shortcut, and a menu accelerator on the same keys could toggle twice.
-            &MenuItem::with_id(
-                app,
-                "zen",
-                tr(labels, "menu.zenMode", "Zen Mode"),
-                true,
-                None::<&str>,
-            )?,
-            &PredefinedMenuItem::separator(app)?,
+            &item("files", "workspace.files", "Files")?,
+            &item("outline", "workspace.outline", "Outline")?,
+            &item("graph", "graph.title", "Document Graph")?,
+            &separator()?,
+            &item("toggle_theme", "menu.toggleTheme", "Toggle Theme")?,
+            &item("zen", "menu.zenMode", "Zen Mode")?,
+            &separator()?,
             &PredefinedMenuItem::fullscreen(
                 app,
                 predefined_label(labels, "menu.fullscreen"),
@@ -228,27 +248,39 @@ pub fn create_menu_with_labels<R: Runtime>(
         ],
     )?;
 
+    let help_menu = Submenu::with_items(
+        app,
+        tr(labels, "workspace.help", "Help"),
+        true,
+        &[
+            &item("shortcuts", "shortcuts.title", "Keyboard Shortcuts")?,
+            &item("whats_new", "whatsNew.title", "What’s New")?,
+        ],
+    )?;
+
     #[cfg(not(target_os = "linux"))]
-    let items: [&dyn IsMenuItem<R>; 5] = [&app_menu, &file_menu, &edit_menu, &view_menu, &window_menu];
+    let items: [&dyn IsMenuItem<R>; 6] = [&app_menu, &file_menu, &edit_menu, &view_menu, &window_menu, &help_menu];
     #[cfg(target_os = "linux")]
-    let items: [&dyn IsMenuItem<R>; 4] = [&app_menu, &file_menu, &edit_menu, &view_menu];
+    let items: [&dyn IsMenuItem<R>; 5] = [&app_menu, &file_menu, &edit_menu, &view_menu, &help_menu];
 
     let menu = Menu::with_items(app, &items)?;
 
     Ok(menu)
 }
 
-/// Relabels the native menubar for the given locale. Called by the frontend
-/// whenever the user changes the interface language.
+/// Rebuilds the native menubar with the given labels and shortcuts. Called by
+/// the frontend whenever the user changes the interface language or a
+/// shortcut. Without `keys` (an older page) the built-in ones are used.
 #[tauri::command]
-pub fn set_menu_language(app: tauri::AppHandle, labels: MenuLabels) -> Result<(), String> {
-    let menu = create_menu_with_labels(&app, &labels).map_err(|e| e.to_string())?;
+pub fn set_menu_language(app: tauri::AppHandle, labels: MenuLabels, keys: Option<MenuKeys>) -> Result<(), String> {
+    let keys = keys.unwrap_or_else(default_keys);
+    let menu = create_menu_with(&app, &labels, &keys).map_err(|e| e.to_string())?;
     install_menu(&app, menu).map_err(|e| e.to_string())
 }
 
 pub fn install_menu(app: &AppHandle, menu: Menu<tauri::Wry>) -> tauri::Result<()> {
     app.set_menu(menu)?;
-    // Keep the menu registered for accelerators even when its bar is hidden.
+    // Windows draws its own ☰ menu in the page; the native one stays hidden.
     #[cfg(windows)]
     app.hide_menu()?;
     Ok(())

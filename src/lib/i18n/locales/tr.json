@@ -128,6 +128,7 @@
     "folder": "Klasör aç",
     "refresh": "Yenile",
     "outline": "Başlıklar",
+    "backlinks": "Geri bağlantılar",
     "more": "Diğer işlemler",
     "failed": "Klasör okunamadı",
     "parent": "Üst klasör"
@@ -280,7 +281,13 @@
     "aiLookup": "Yapay zekâya sor",
     "aiLookupHint": "Seçili metni bir yapay zekâ aracına göndermek için sağ tıklayın. Sağlayıcıları ve kayıtlı istemleri aşağıdan yönetebilirsiniz.",
     "language": "Dil",
-    "languageHint": "Arayüz dili."
+    "languageHint": "Arayüz dili.",
+    "printMargin": "Yazdırma kenar boşluğu",
+    "printMarginHint": "Yazdırırken ve PDF olarak kaydederken sayfanın her kenarında bırakılan boşluk.",
+    "printMarginDefault": "Yazıcının varsayılanı",
+    "printMarginNarrow": "Dar",
+    "printMarginNormal": "Normal",
+    "printMarginWide": "Geniş"
   },
   "toc": {
     "onThisPage": "Bu sayfada",
@@ -346,6 +353,7 @@
     "openingFile": "Dosya açılıyor…",
     "saveFailed": "Kaydedilemedi — {err}",
     "cantFind": "“{name}” bulunamadı",
+    "taskNeedsSave": "Kaydedilmemiş değişiklikler var. Görevi işaretlemek için önce kaydedin.",
     "wontOpenExecutable": "“{name}” çalıştırılabilir bir dosya. Güveniyorsanız dosya yöneticinizden açın.",
     "couldntOpen": "“{name}” açılamadı",
     "unsavedChangesTitle": "Kaydedilmemiş değişiklikler",
@@ -355,7 +363,12 @@
     "overwrite": "Üzerine yaz",
     "unsavedChangesOne": "{name} dosyasında kaydedilmemiş değişiklikler var.",
     "unsavedChangesMany": "{count} sekmede kaydedilmemiş değişiklikler var.",
-    "upToDate": "MDViewer güncel."
+    "upToDate": "MDViewer güncel.",
+    "imageNeedsFile": "Resim yapıştırmak için önce belgeyi kaydedin.",
+    "imageTypeUnknown": "Bu resim türü yapıştırılamıyor.",
+    "imageSaveFailed": "Resim kaydedilemedi — {err}",
+    "exportNeedsPreview": "Dışa aktarmak için Oku görünümüne geçin.",
+    "exported": "{name} kaydedildi"
   },
   "markdown": {
     "copy": "Kopyala",
@@ -399,7 +412,8 @@
     "selectAll": "Tümünü seç",
     "fullscreen": "Tam ekrana geç",
     "minimize": "Simge durumuna küçült",
-    "maximize": "Ekranı kapla"
+    "maximize": "Ekranı kapla",
+    "exportHtml": "HTML olarak dışa aktar…"
   },
   "files": {
     "openFailed": "Dosya açılamadı — {err}",
@@ -419,11 +433,70 @@
     "failed": "Klasör okunamadı.",
     "truncated": "Yalnızca ilk {max} belge gösteriliyor.",
     "hint": "Açmak için belgeye tıklayın · taşımak için sürükleyin · yakınlaştırmak için kaydırın",
-    "canvas": "Belgeler ve aralarındaki bağlantılar"
+    "canvas": "Belgeler ve aralarındaki bağlantılar",
+    "tags": "Etiketler"
   },
   "whatsNew": {
     "title": "Yenilikler",
     "current": "Bu sürüm",
     "allReleases": "Tüm sürümler GitHub’da"
+  },
+  "folderSearch": {
+    "title": "Klasörde ara",
+    "placeholder": "Tüm belgelerde ara…",
+    "hint": "Klasördeki tüm Markdown belgelerinde aramak için en az iki harf yazın.",
+    "searching": "Aranıyor…",
+    "none": "“{query}” için sonuç yok.",
+    "noFolder": "Önce bir belge ya da klasör açın. Arama, bir klasördeki tüm belgelere bakar.",
+    "failed": "Klasör okunamadı.",
+    "count": "{files} belgede {matches} satır",
+    "truncated": "Yalnızca ilk sonuçlar gösteriliyor; aramayı daraltın."
+  },
+  "diagram": {
+    "title": "Diyagram",
+    "open": "Büyüt",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "hint": "Tekerlekle yakınlaştırın, sürükleyerek kaydırın, çift tıklayarak sığdırın.",
+    "saved": "{name} kaydedildi",
+    "saveFailed": "Kaydedilemedi — {err}"
+  },
+  "shortcuts": {
+    "title": "Kısayollar",
+    "hint": "Değiştirmek için kısayola tıklayıp yeni tuşlara basın.",
+    "filter": "Kısayol ara…",
+    "press": "Tuşlara basın…",
+    "none": "Yok",
+    "clickToChange": "Değiştirmek için tıklayın",
+    "change": "{name} kısayolunu değiştir",
+    "reset": "Varsayılana döndür",
+    "resetOne": "{name} kısayolunu varsayılana döndür",
+    "resetAll": "Tümünü sıfırla",
+    "allReset": "Tüm kısayollar varsayılana döndürüldü.",
+    "recordingHint": "Esc vazgeçer, Backspace kısayolu kaldırır.",
+    "taken": "{keys} artık bu komutun; “{from}” komutundan alındı.",
+    "reserved": "{keys} kullanılamaz: bu tuşlar başka bir iş için ayrılmış.",
+    "needsModifier": "{keys} olmaz: kısayolda Ctrl ya da Alt bulunmalı (F tuşları hariç).",
+    "noMatch": "Eşleşen kısayol yok.",
+    "fixed": "Sabit kısayollar",
+    "toggleEdit": "Düzenlemeyi aç/kapat",
+    "toggleRaw": "Ham metni aç/kapat",
+    "zoomIn": "Yazıyı büyüt",
+    "zoomOut": "Yazıyı küçült",
+    "zoomReset": "Yazı boyutunu sıfırla",
+    "nextTab": "Sonraki sekme",
+    "prevTab": "Önceki sekme",
+    "fixedTabNumber": "Sekmeye numarasıyla git",
+    "fixedTabPage": "Sonraki / önceki sekme",
+    "fixedUndo": "Geri al / yinele",
+    "fixedClipboard": "Kes, kopyala, yapıştır, tümünü seç",
+    "fixedFormat": "Düzenleyicide kalın, italik, üstü çizili",
+    "fixedLink": "Düzenleyicide bağlantı ekle",
+    "fixedScroll": "Aşağı / yukarı kaydır",
+    "fixedHalfPage": "Yarım sayfa aşağı / yukarı",
+    "fixedTopBottom": "Belgenin başı / sonu",
+    "fixedHeading": "Sonraki / önceki başlık",
+    "fixedSearch": "Belgede bul",
+    "fixedEscape": "Pencereyi, paneli ya da Zen modunu kapat"
   }
 }

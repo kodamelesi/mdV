@@ -3,7 +3,7 @@
   import { themeMode } from "$lib/stores/theme";
   import { X, SlidersHorizontal, PanelsTopLeft, BookOpen, PenLine, Sparkles, Monitor, Sun, Moon, Check } from "@lucide/svelte";
   import { invoke } from "@tauri-apps/api/core";
-  import { settings } from "$lib/stores/settings";
+  import { settings, type PrintMargin } from "$lib/stores/settings";
   import { isMac, MOD } from "$lib/utils/platform";
   import { t, locale, setLocale, SUPPORTED_LOCALES, type Locale } from "$lib/i18n";
   import AILookupSettings from "./AILookupSettings.svelte";
@@ -230,6 +230,22 @@
                     checked={$settings.autoPresentMarp}
                     onchange={(e) => settings.update((s) => ({ ...s, autoPresentMarp: e.currentTarget.checked }))}
                     class="setting-switch"
+                  />
+                </label>
+                <label class="setting-row">
+                  <div class="setting-text">
+                    <span class="setting-label">{$t('settings.printMargin')}</span>
+                    <span class="setting-hint">{$t('settings.printMarginHint')}</span>
+                  </div>
+                  <Select
+                    value={$settings.printMargin}
+                    options={[
+                      { value: "default", label: $t('settings.printMarginDefault') },
+                      { value: "narrow", label: $t('settings.printMarginNarrow'), detail: "10 mm" },
+                      { value: "normal", label: $t('settings.printMarginNormal'), detail: "20 mm" },
+                      { value: "wide", label: $t('settings.printMarginWide'), detail: "30 mm" },
+                    ]}
+                    onchange={(margin: PrintMargin) => settings.update((s) => ({ ...s, printMargin: margin }))}
                   />
                 </label>
               {:else if category.id === "editor"}

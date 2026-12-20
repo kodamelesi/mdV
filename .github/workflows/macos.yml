@@ -1,0 +1,138 @@
+# Builds the macOS version of MDViewer on GitHub's own Mac and attaches it to
+# a release: one universal app (Apple Silicon and Intel) as a .dmg.
+#
+# It runs by itself when a release is published, and by hand from the Actions
+# tab ("Run workflow"): give a tag to attach the result to that release, or
+# leave it empty to only build (the .dmg is then kept with the run for a week).
+#
+# With the repository secret TAURI_SIGNING_PRIVATE_KEY set (the updater key
+# the Windows builds are signed with), it also makes the files the in-app
+# updater needs and adds macOS to the release's latest.json. Without it only
+# the .dmg is made, and macOS copies have to be updated by hand.
+#
+# The app is not signed with an Apple Developer ID: macOS will refuse to open
+# a downloaded copy until the user allows it (see the README).
+name: macOS build
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the build to (for example v0.10.0). Empty: build only."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macos-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Unit tests
+        run: pnpm test
+
+      # The menu bar is the whole menu on macOS; this checks every command is in it.
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --lib --test menu_window
+
+      # "-" signs the app ad hoc: without any signature an Apple Silicon Mac
+      # will not start it at all.
+      - name: Build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "UPDATER=1" >> "$GITHUB_ENV"
+            CONFIG='{"bundle":{"createUpdaterArtifacts":true,"macOS":{"signingIdentity":"-"}}}'
+          else
+            echo "::notice::TAURI_SIGNING_PRIVATE_KEY is not set: building the .dmg only, without updater files."
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+            CONFIG='{"bundle":{"macOS":{"signingIdentity":"-"}}}'
+          fi
+          pnpm tauri build --target universal-apple-darwin --bundles app,dmg --config "$CONFIG"
+
+      - name: Collect the files
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          OUT=src-tauri/target/universal-apple-darwin/release/bundle
+          mkdir upload
+          cp "$OUT"/dmg/*.dmg "upload/MDViewer_${VERSION}_macos-universal.dmg"
+          if [ -n "$UPDATER" ]; then
+            cp "$OUT"/macos/*.app.tar.gz "upload/MDViewer_${VERSION}_macos-universal.app.tar.gz"
+            cp "$OUT"/macos/*.app.tar.gz.sig "upload/MDViewer_${VERSION}_macos-universal.app.tar.gz.sig"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          ls -l upload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MDViewer-macos
+          path: upload/*
+          retention-days: 7
+
+      - name: Attach to the release
+        if: env.TAG != ''
+        run: |
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::The tag is $TAG but the app is version $VERSION."
+            exit 1
+          fi
+          gh release upload "$TAG" upload/* --clobber
+
+      # The updater of every platform reads one latest.json. The Windows part
+      # is written when the release is made; this adds the two Mac kinds to
+      # it, both pointing at the universal app.
+      - name: Add macOS to latest.json
+        if: env.TAG != '' && env.UPDATER == '1'
+        run: |
+          gh release download "$TAG" --pattern latest.json --dir latest
+          node -e '
+            const fs = require("fs");
+            const [tag, version] = process.argv.slice(1);
+            const file = "latest/latest.json";
+            const latest = JSON.parse(fs.readFileSync(file, "utf8"));
+            const name = `MDViewer_${version}_macos-universal.app.tar.gz`;
+            const entry = {
+              signature: fs.readFileSync(`upload/${name}.sig`, "utf8").trim(),
+              url: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${tag}/${name}`,
+            };
+            latest.platforms = { ...latest.platforms, "darwin-aarch64": entry, "darwin-x86_64": entry };
+            fs.writeFileSync(file, JSON.stringify(latest, null, 2) + "\n");
+          ' "$TAG" "$VERSION"
+          gh release upload "$TAG" latest/latest.json --clobber

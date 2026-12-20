@@ -18,6 +18,7 @@
  *   and to the native menu bar (`set_menu_language`).
  */
 import { derived, get, writable } from "svelte/store";
+import { resolve, shortcuts } from "../shortcuts";
 import tr from "./locales/tr.json";
 import en from "./locales/en.json";
 import de from "./locales/de.json";
@@ -184,25 +185,47 @@ const MENU_KEYS = [
   "menu.window",
   "menu.minimize",
   "menu.maximize",
+  "menu.exportHtml",
+  "empty.newDocument",
+  "empty.openUrl",
+  "common.save",
+  "settings.title",
+  "folderSearch.title",
+  "workspace.files",
+  "workspace.outline",
+  "workspace.help",
+  "graph.title",
+  "shortcuts.title",
+  "whatsNew.title",
 ] as const satisfies readonly MessageKey[];
 
 /** The locale last sent to the native menu (null after a failed push, so the
  *  next change retries). Rust builds the menu in English. Set before awaiting,
  *  so a quick fr → en switch still sends "en" while "fr" is in flight. */
 let menuLocale: Locale | null = "en";
+/** The shortcuts last sent to the native menu, which shows them beside its
+ *  items. Rust builds the menu with the built-in ones. */
+let menuKeys: string | null = JSON.stringify(resolve({}));
 
 async function syncNativeMenu(l: Locale): Promise<void> {
-  if (l === menuLocale || typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return;
+  const keys = get(shortcuts);
+  const wanted = JSON.stringify(keys);
+  if ((l === menuLocale && wanted === menuKeys) || typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return;
   menuLocale = l;
+  menuKeys = wanted;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
     const labels = Object.fromEntries(MENU_KEYS.map((key) => [key, format(l, key)]));
-    await invoke("set_menu_language", { labels });
+    await invoke("set_menu_language", { labels, keys });
   } catch (err) {
     menuLocale = null;
+    menuKeys = null;
     console.error("set_menu_language failed:", err);
   }
 }
+
+// A changed shortcut changes what the menu shows beside its item.
+shortcuts.subscribe(() => void syncNativeMenu(get(locale)));
 
 locale.subscribe((l) => {
   try {

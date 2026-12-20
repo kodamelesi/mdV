@@ -7,7 +7,7 @@
   import { MOD } from "$lib/utils/platform";
   import { settings } from "../stores/settings";
   import { themeMode, cycleTheme } from "../stores/theme";
-  import { tocVisible, tocEntries, activeHeadingId } from "../stores/toc";
+  import { tocVisible, tocEntries, activeHeadingId, outlineHasContent } from "../stores/toc";
   import { tabStore } from "../stores/tabs";
   import {FolderTree,ListTree,Ellipsis,Presentation,Save,ALargeSmall,Sun,Moon,SunMoon,Settings,Maximize2,CodeXml,Copy,FileCode,FileDown,FolderOpen,ClipboardPaste,Link2,FolderSearch,BookOpen,Columns2,PenLine} from "@lucide/svelte";
   import { copyAsRichText, copyAsMarkdown } from "../utils/clipboard";
@@ -160,9 +160,9 @@
       {:else}
         <button class="btn" class:active={showReaderControls} onclick={toggleReaderControls} title={$t('toolbar.readerTitle')}><ALargeSmall size={19}/></button>
       {/if}
-      <button class="btn outline-toggle" class:active={$tocVisible && $tocEntries.length>0}
-        disabled={!$tocEntries.length} aria-expanded={$tocVisible && $tocEntries.length>0} onclick={showOutline}
-        title={$tocEntries.length ? $t("toolbar.tocTitle") : $t("toolbar.tocTitleNoHeadings")}>
+      <button class="btn outline-toggle" class:active={$tocVisible && $outlineHasContent}
+        disabled={!$outlineHasContent} aria-expanded={$tocVisible && $outlineHasContent} onclick={showOutline}
+        title={$outlineHasContent ? $t("toolbar.tocTitle") : $t("toolbar.tocTitleNoHeadings")}>
         <ListTree size={17}/><span>{$t("workspace.outline")}</span>
       </button>
     {/if}

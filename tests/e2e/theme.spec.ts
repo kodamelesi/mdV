@@ -66,11 +66,11 @@ test("a theme picked from the View menu is remembered too", async ({ page }) => 
   await expect(html(page)).not.toHaveClass(/\bdark\b/);
 });
 
-// Cmd+Shift+T is View → Toggle Theme (menu.rs). The page's own Cmd+T (new
-// document) didn't check Shift, and with Cmd held macOS WebKit reports the key
-// as "t", so it opened an untitled tab and swallowed the key before the menu
-// saw it. The menu itself is native and outside the browser; what the page can
-// be held to is leaving Cmd+Shift+T alone.
+// Cmd+Shift+T is Toggle Theme. The page's own Cmd+T (new document) once didn't
+// check Shift, and with Cmd held macOS WebKit reports the key as "t", so it
+// opened an untitled tab instead. The page now handles every shortcut itself
+// (the Shortcuts window can change them), so it takes Cmd+Shift+T, as the
+// theme toggle and never as Cmd+T.
 const fileTabs = (page: Page) => page.locator(".tabbar-files .tab[data-index]");
 
 /** Send Cmd+Shift+T exactly as macOS WebKit delivers it: key "t", not "T". */
@@ -84,11 +84,13 @@ async function cmdShiftT(page: Page): Promise<boolean> {
   });
 }
 
-test("Cmd+Shift+T is left to the View menu, not taken as Cmd+T", async ({ page }) => {
+test("Cmd+Shift+T toggles the theme, and is not taken as Cmd+T", async ({ page }) => {
   await launch(page, { files: { [A]: NOTES }, openAtLaunch: [A] });
   await expect(fileTabs(page)).toHaveCount(1);
 
-  expect(await cmdShiftT(page)).toBe(false);
+  const before = await themeButton(page).textContent();
+  expect(await cmdShiftT(page)).toBe(true);
+  await expect(themeButton(page)).not.toHaveText(before!);
   await page.keyboard.press("Meta+Shift+KeyT");
   await page.waitForTimeout(300);
   await expect(fileTabs(page)).toHaveCount(1);

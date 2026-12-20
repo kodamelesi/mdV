@@ -128,6 +128,7 @@
     "folder": "Open folder",
     "refresh": "Refresh",
     "outline": "Outline",
+    "backlinks": "Backlinks",
     "more": "More actions",
     "failed": "Cannot read folder",
     "parent": "Parent folder"
@@ -280,7 +281,13 @@
     "aiLookup": "AI Lookup",
     "aiLookupHint": "Right-click selected text in the viewer to send it to an AI tool. Manage providers and saved prompts below.",
     "language": "Language",
-    "languageHint": "Interface display language."
+    "languageHint": "Interface display language.",
+    "printMargin": "Print margins",
+    "printMarginHint": "The space left on every side of the page when printing and saving as PDF.",
+    "printMarginDefault": "Printer default",
+    "printMarginNarrow": "Narrow",
+    "printMarginNormal": "Normal",
+    "printMarginWide": "Wide"
   },
   "toc": {
     "onThisPage": "On this page",
@@ -346,6 +353,7 @@
     "openingFile": "Opening file...",
     "saveFailed": "Save failed: {err}",
     "cantFind": "Can't find \"{name}\"",
+    "taskNeedsSave": "There are unsaved changes. Save before ticking a task.",
     "wontOpenExecutable": "Won't open executable file \"{name}\". Open it from your file manager if you trust it.",
     "couldntOpen": "Couldn't open \"{name}\"",
     "unsavedChangesTitle": "Unsaved changes",
@@ -355,7 +363,12 @@
     "overwrite": "Overwrite",
     "unsavedChangesOne": "You have unsaved changes to {name}.",
     "unsavedChangesMany": "You have unsaved changes in {count} tabs.",
-    "upToDate": "MDViewer is up to date."
+    "upToDate": "MDViewer is up to date.",
+    "imageNeedsFile": "Save the document before pasting an image.",
+    "imageTypeUnknown": "This kind of image can’t be pasted.",
+    "imageSaveFailed": "Couldn’t save the image — {err}",
+    "exportNeedsPreview": "Switch to Read view to export.",
+    "exported": "Saved {name}"
   },
   "markdown": {
     "copy": "Copy",
@@ -399,7 +412,8 @@
     "selectAll": "Select All",
     "fullscreen": "Enter Full Screen",
     "minimize": "Minimize",
-    "maximize": "Maximize"
+    "maximize": "Maximize",
+    "exportHtml": "Export as HTML…"
   },
   "files": {
     "openFailed": "Failed to open file: {err}",
@@ -419,11 +433,70 @@
     "failed": "The folder couldn’t be read.",
     "truncated": "Only the first {max} documents are shown.",
     "hint": "Click a document to open it · drag to move · scroll to zoom",
-    "canvas": "Documents and the links between them"
+    "canvas": "Documents and the links between them",
+    "tags": "Tags"
   },
   "whatsNew": {
     "title": "What’s new",
     "current": "This version",
     "allReleases": "All releases on GitHub"
+  },
+  "folderSearch": {
+    "title": "Search in folder",
+    "placeholder": "Search all documents…",
+    "hint": "Type at least two letters to search every Markdown document in the folder.",
+    "searching": "Searching…",
+    "none": "Nothing found for “{query}”.",
+    "noFolder": "Open a document or a folder first. The search looks through every document of a folder.",
+    "failed": "The folder couldn’t be read.",
+    "count": "{matches} lines in {files} documents",
+    "truncated": "Only the first results are shown; narrow the search."
+  },
+  "diagram": {
+    "title": "Diagram",
+    "open": "Enlarge",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "hint": "Scroll to zoom, drag to move, double-click to fit.",
+    "saved": "Saved {name}",
+    "saveFailed": "Couldn’t save — {err}"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "hint": "Click a shortcut and press the new keys to change it.",
+    "filter": "Search shortcuts…",
+    "press": "Press the keys…",
+    "none": "None",
+    "clickToChange": "Click to change",
+    "change": "Change the shortcut for {name}",
+    "reset": "Back to default",
+    "resetOne": "Put the shortcut for {name} back to default",
+    "resetAll": "Reset all",
+    "allReset": "All shortcuts are back to their defaults.",
+    "recordingHint": "Esc cancels, Backspace removes the shortcut.",
+    "taken": "{keys} now belongs to this command; it was taken from “{from}”.",
+    "reserved": "{keys} can’t be used: these keys are kept for something else.",
+    "needsModifier": "{keys} won’t do: a shortcut needs Ctrl or Alt (function keys aside).",
+    "noMatch": "No shortcut matches.",
+    "fixed": "Fixed shortcuts",
+    "toggleEdit": "Toggle editing",
+    "toggleRaw": "Toggle raw text",
+    "zoomIn": "Larger text",
+    "zoomOut": "Smaller text",
+    "zoomReset": "Reset text size",
+    "nextTab": "Next tab",
+    "prevTab": "Previous tab",
+    "fixedTabNumber": "Go to a tab by its number",
+    "fixedTabPage": "Next / previous tab",
+    "fixedUndo": "Undo / redo",
+    "fixedClipboard": "Cut, copy, paste, select all",
+    "fixedFormat": "Bold, italic, strikethrough in the editor",
+    "fixedLink": "Insert a link in the editor",
+    "fixedScroll": "Scroll down / up",
+    "fixedHalfPage": "Half a page down / up",
+    "fixedTopBottom": "Top / bottom of the document",
+    "fixedHeading": "Next / previous heading",
+    "fixedSearch": "Find in the document",
+    "fixedEscape": "Close the window, the panel or Zen mode"
   }
 }

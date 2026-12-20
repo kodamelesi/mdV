@@ -50,7 +50,7 @@ describe("a task under way", () => {
   it("draws - [>] as a third state of the checkbox, beside [ ] and [x]", () => {
     const html = render("- [x] done\n- [>] running\n- [ ] todo");
     expect(html.match(/<li[^>]*class="task-list-item["\s]/g)).toHaveLength(3);
-    expect(html).toContain('<input class="task-list-item-checkbox task-in-progress" disabled="" type="checkbox" aria-checked="mixed"> running');
+    expect(html).toContain('<input data-task-line="1" class="task-list-item-checkbox task-in-progress" type="checkbox" aria-checked="mixed"> running');
     expect(html).not.toContain("[&gt;]");
   });
 
@@ -58,5 +58,11 @@ describe("a task under way", () => {
     expect(render("[>] running")).toContain("[&gt;] running");
     expect(render("- [>]")).not.toContain("task-in-progress");
     expect(render("- text [>] later")).not.toContain("task-in-progress");
+  });
+
+  it("gives every box the line its task starts on, counted past the front matter, and leaves none disabled", () => {
+    const html = render("---\ntitle: x\n---\n\n- [x] done\n  more\n- [ ] todo\n\n1. [>] numbered");
+    expect([...html.matchAll(/data-task-line="(\d+)"/g)].map((m) => m[1])).toEqual(["4", "6", "8"]);
+    expect(html).not.toContain("disabled");
   });
 });

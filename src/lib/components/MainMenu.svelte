@@ -6,13 +6,14 @@
     FilePlus2, FolderOpen, Save, SaveAll, Printer, PanelTopClose, CopyX,
     ClipboardPaste, Undo2, Redo2, Scissors, Copy, Clipboard, Scan, Search,
     SunMoon, Focus, Maximize, Minimize, Minus, Square, FolderTree, ListTree,
-    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles
+    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2
   } from "@lucide/svelte";
   import { t, type MessageKey } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
   import { newDocument } from "$lib/tauri/files";
   import { treeOpen } from "$lib/stores/workspace";
-  import { tocVisible, tocEntries } from "$lib/stores/toc";
+  import { tocVisible, outlineHasContent } from "$lib/stores/toc";
+  import { shortcuts } from "$lib/shortcuts";
   import { showToast } from "$lib/stores/toast";
   import mark from "$lib/assets/mark.svg";
 
@@ -42,7 +43,7 @@
 
   // Use the same guarded command handlers as the desktop accelerators.
   type Command = "save_as" | "print" | "close_tab" | "close_all_tabs" | "undo" | "redo" |
-    "find" | "toggle_theme" | "zen" | "graph" | "whats_new" | "about" | "check_updates" | "quit";
+    "find" | "folder_search" | "export_html" | "shortcuts" | "toggle_theme" | "zen" | "graph" | "whats_new" | "about" | "check_updates" | "quit";
   function command(name: Command): Action {
     return () => (window as unknown as Record<string, Action>)["__mdhero_" + name]();
   }
@@ -68,14 +69,15 @@
   ] as const;
   const commands = $derived<Item[][]>([
     [
-      {label:"empty.newDocument",icon:FilePlus2,keys:"Ctrl+T",run:()=>newDocument()},
-      {label:"empty.openFile",icon:FolderOpen,keys:"Ctrl+O",run:onOpen},
+      {label:"empty.newDocument",icon:FilePlus2,keys:$shortcuts.new_document,run:()=>newDocument()},
+      {label:"empty.openFile",icon:FolderOpen,keys:$shortcuts.open,run:onOpen},
       {label:"empty.openUrl",icon:Link2,run:onUrl},
-      {label:"menu.pasteMarkdown",icon:ClipboardPaste,keys:"Ctrl+Shift+V",run:onPaste},
-      {label:"common.save",icon:Save,keys:"Ctrl+S",run:onSave,disabled:!dirty,divider:true},
-      {label:"menu.saveAs",icon:SaveAll,keys:"Ctrl+Shift+S",run:command("save_as"),disabled:!hasDocument},
-      {label:"menu.print",icon:Printer,keys:"Ctrl+P",run:command("print"),disabled:!hasDocument || isEditing},
-      {label:"menu.closeTab",icon:PanelTopClose,keys:"Ctrl+W",run:command("close_tab"),disabled:!hasDocument,divider:true},
+      {label:"menu.pasteMarkdown",icon:ClipboardPaste,keys:$shortcuts.paste_md,run:onPaste},
+      {label:"common.save",icon:Save,keys:$shortcuts.save,run:onSave,disabled:!dirty,divider:true},
+      {label:"menu.saveAs",icon:SaveAll,keys:$shortcuts.save_as,run:command("save_as"),disabled:!hasDocument},
+      {label:"menu.exportHtml",icon:FileCode2,keys:$shortcuts.export_html,run:command("export_html"),disabled:!hasDocument || isEditing},
+      {label:"menu.print",icon:Printer,keys:$shortcuts.print,run:command("print"),disabled:!hasDocument || isEditing},
+      {label:"menu.closeTab",icon:PanelTopClose,keys:$shortcuts.close_tab,run:command("close_tab"),disabled:!hasDocument,divider:true},
       {label:"menu.closeAllTabs",icon:CopyX,run:command("close_all_tabs"),disabled:!$tabs.length}
     ],[
       {label:"menu.undo",icon:Undo2,keys:"Ctrl+Z",run:command("undo"),disabled:!isEditing},
@@ -84,19 +86,21 @@
       {label:"menu.copy",icon:Copy,keys:"Ctrl+C",run:()=>edit("copy"),disabled:!hasDocument},
       {label:"menu.paste",icon:Clipboard,keys:"Ctrl+V",run:()=>edit("paste"),disabled:!isEditing},
       {label:"menu.selectAll",icon:Scan,keys:"Ctrl+A",run:()=>edit("selectAll"),disabled:!hasDocument},
-      {label:"menu.find",icon:Search,keys:"Ctrl+F",run:command("find"),disabled:!hasDocument,divider:true}
+      {label:"menu.find",icon:Search,keys:$shortcuts.find,run:command("find"),disabled:!hasDocument,divider:true},
+      {label:"folderSearch.title",icon:FolderSearch,keys:$shortcuts.folder_search,run:command("folder_search")}
     ],[
-      {label:"workspace.files",icon:FolderTree,run:showTree,checked:$treeOpen,disabled:!hasDocument},
-      {label:"workspace.outline",icon:ListTree,run:showOutline,checked:$tocVisible,disabled:!hasDocument || !$tocEntries.length},
-      {label:"graph.title",icon:Waypoints,keys:"Ctrl+Shift+G",run:command("graph")},
-      {label:"menu.toggleTheme",icon:SunMoon,keys:"Ctrl+Shift+T",run:command("toggle_theme"),divider:true},
-      {label:"menu.zenMode",icon:Focus,keys:"Ctrl+Shift+F",run:command("zen"),disabled:!hasDocument},
+      {label:"workspace.files",icon:FolderTree,keys:$shortcuts.files,run:showTree,checked:$treeOpen,disabled:!hasDocument},
+      {label:"workspace.outline",icon:ListTree,keys:$shortcuts.outline,run:showOutline,checked:$tocVisible,disabled:!hasDocument || !$outlineHasContent},
+      {label:"graph.title",icon:Waypoints,keys:$shortcuts.graph,run:command("graph")},
+      {label:"menu.toggleTheme",icon:SunMoon,keys:$shortcuts.toggle_theme,run:command("toggle_theme"),divider:true},
+      {label:"menu.zenMode",icon:Focus,keys:$shortcuts.zen,run:command("zen"),disabled:!hasDocument},
       {label:fullscreen?"workspace.exitFull":"menu.fullscreen",icon:fullscreen?Minimize:Maximize,run:()=>app.setFullscreen(!fullscreen)}
     ],[
       {label:"menu.minimize",icon:Minus,run:()=>app.minimize()},
       {label:maximized?"workspace.restore":"menu.maximize",icon:Square,run:()=>app.toggleMaximize()},
       {label:"common.close",icon:X,run:()=>app.close(),divider:true}
     ],[
+      {label:"shortcuts.title",icon:Keyboard,keys:$shortcuts.shortcuts,run:command("shortcuts")},
       {label:"whatsNew.title",icon:Sparkles,run:command("whats_new")},
       {label:"menu.about",icon:Info,run:command("about")},
       {label:"menu.checkUpdates",icon:RefreshCw,run:command("check_updates")}

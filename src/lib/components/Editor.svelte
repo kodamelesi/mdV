@@ -24,6 +24,7 @@
     syntaxHighlighting = false,
     split = false,
     previewLeft = false,
+    onPasteImage,
   }: {
     value: string;
     onChange: (newValue: string) => void;
@@ -39,7 +40,31 @@
     split?: boolean;
     /** In Split, the preview takes the left half and the editor the right (#233). */
     previewLeft?: boolean;
+    /**
+     * An image was pasted: save it and answer with the Markdown to put at the
+     * cursor, or null to put nothing. Without it, pasting an image does nothing.
+     */
+    onPasteImage?: (image: File) => Promise<string | null>;
   } = $props();
+
+  /** A pasted image becomes a link to the saved file, as one undoable edit. */
+  async function handlePaste(e: ClipboardEvent) {
+    if (!onPasteImage) return;
+    const items = Array.from(e.clipboardData?.items ?? []);
+    // Text wins: a copy from a spreadsheet or a browser carries a picture of
+    // the text as well, and the text is what is meant.
+    if (items.some((item) => item.kind === "string" && item.type === "text/plain")) return;
+    const image = items.find((item) => item.kind === "file" && item.type.startsWith("image/"))?.getAsFile();
+    if (!image) return;
+    e.preventDefault();
+    const markdown = await onPasteImage(image);
+    const ta = textareaEl;
+    if (!markdown || !ta) return;
+    const before = currentSelection();
+    replaceRange(ta, before.start, before.end, markdown);
+    editHistory.record(ta.value, before, currentSelection(), "other");
+    afterChange();
+  }
 
   let textareaEl: HTMLTextAreaElement | undefined = $state();
   let backdropEl: HTMLDivElement | undefined = $state();
@@ -390,6 +415,7 @@
       oncompositionstart={() => (selectionBefore = currentSelection())}
       oncompositionend={handleCompositionEnd}
       onkeydown={handleKeydown}
+      onpaste={handlePaste}
       onselect={updateActiveLine}
       onkeyup={updateActiveLine}
       onclick={updateActiveLine}

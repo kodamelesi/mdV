@@ -128,6 +128,7 @@
     "folder": "Abrir carpeta",
     "refresh": "Actualizar",
     "outline": "Índice",
+    "backlinks": "Enlaces entrantes",
     "more": "Más acciones",
     "failed": "No se puede leer la carpeta",
     "parent": "Carpeta superior"
@@ -280,7 +281,13 @@
     "aiLookup": "Búsqueda IA",
     "aiLookupHint": "Haz clic derecho en el texto seleccionado del visor para enviarlo a una herramienta de IA. Gestiona proveedores y mensajes guardados abajo.",
     "language": "Idioma",
-    "languageHint": "Idioma de la interfaz."
+    "languageHint": "Idioma de la interfaz.",
+    "printMargin": "Márgenes de impresión",
+    "printMarginHint": "El espacio que se deja a cada lado de la página al imprimir y al guardar como PDF.",
+    "printMarginDefault": "Los de la impresora",
+    "printMarginNarrow": "Estrechos",
+    "printMarginNormal": "Normales",
+    "printMarginWide": "Anchos"
   },
   "toc": {
     "onThisPage": "En esta página",
@@ -346,6 +353,7 @@
     "openingFile": "Abriendo archivo…",
     "saveFailed": "Error al guardar: {err}",
     "cantFind": "No se puede encontrar «{name}»",
+    "taskNeedsSave": "Hay cambios sin guardar. Guarde antes de marcar una tarea.",
     "wontOpenExecutable": "No se abrirá el archivo ejecutable «{name}». Ábrelo desde el administrador de archivos si confías en él.",
     "couldntOpen": "No se pudo abrir «{name}»",
     "unsavedChangesTitle": "Cambios sin guardar",
@@ -355,7 +363,12 @@
     "overwrite": "Sobrescribir",
     "unsavedChangesOne": "Tienes cambios sin guardar en {name}.",
     "unsavedChangesMany": "Tienes cambios sin guardar en {count} pestañas.",
-    "upToDate": "MDViewer está actualizado."
+    "upToDate": "MDViewer está actualizado.",
+    "imageNeedsFile": "Guarde el documento antes de pegar una imagen.",
+    "imageTypeUnknown": "No se puede pegar este tipo de imagen.",
+    "imageSaveFailed": "No se pudo guardar la imagen — {err}",
+    "exportNeedsPreview": "Cambie a la vista de lectura para exportar.",
+    "exported": "Se guardó {name}"
   },
   "markdown": {
     "copy": "Copiar",
@@ -399,7 +412,8 @@
     "selectAll": "Seleccionar todo",
     "fullscreen": "Pantalla completa",
     "minimize": "Minimizar",
-    "maximize": "Maximizar"
+    "maximize": "Maximizar",
+    "exportHtml": "Exportar como HTML…"
   },
   "files": {
     "openFailed": "No se pudo abrir el archivo: {err}",
@@ -419,11 +433,70 @@
     "failed": "No se pudo leer la carpeta.",
     "truncated": "Solo se muestran los primeros {max} documentos.",
     "hint": "Haz clic en un documento para abrirlo · arrastra para mover · desplaza para ampliar",
-    "canvas": "Documentos y los enlaces entre ellos"
+    "canvas": "Documentos y los enlaces entre ellos",
+    "tags": "Etiquetas"
   },
   "whatsNew": {
     "title": "Novedades",
     "current": "Esta versión",
     "allReleases": "Todas las versiones en GitHub"
+  },
+  "folderSearch": {
+    "title": "Buscar en la carpeta",
+    "placeholder": "Buscar en todos los documentos…",
+    "hint": "Escriba al menos dos letras para buscar en todos los documentos Markdown de la carpeta.",
+    "searching": "Buscando…",
+    "none": "No hay resultados para «{query}».",
+    "noFolder": "Abra primero un documento o una carpeta. La búsqueda recorre todos los documentos de una carpeta.",
+    "failed": "No se pudo leer la carpeta.",
+    "count": "{matches} líneas en {files} documentos",
+    "truncated": "Solo se muestran los primeros resultados; acote la búsqueda."
+  },
+  "diagram": {
+    "title": "Diagrama",
+    "open": "Ampliar",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "hint": "Use la rueda para ampliar, arrastre para mover y haga doble clic para ajustar.",
+    "saved": "Se guardó {name}",
+    "saveFailed": "No se pudo guardar — {err}"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "hint": "Haga clic en un atajo y pulse las teclas nuevas para cambiarlo.",
+    "filter": "Buscar atajos…",
+    "press": "Pulse las teclas…",
+    "none": "Ninguno",
+    "clickToChange": "Haga clic para cambiar",
+    "change": "Cambiar el atajo de {name}",
+    "reset": "Volver al predeterminado",
+    "resetOne": "Volver al atajo predeterminado de {name}",
+    "resetAll": "Restablecer todos",
+    "allReset": "Todos los atajos han vuelto a sus valores predeterminados.",
+    "recordingHint": "Esc cancela, Retroceso quita el atajo.",
+    "taken": "{keys} es ahora de este comando; se le quitó a «{from}».",
+    "reserved": "{keys} no se puede usar: estas teclas están reservadas para otra cosa.",
+    "needsModifier": "{keys} no sirve: un atajo necesita Ctrl o Alt (salvo las teclas de función).",
+    "noMatch": "Ningún atajo coincide.",
+    "fixed": "Atajos fijos",
+    "toggleEdit": "Activar o desactivar la edición",
+    "toggleRaw": "Activar o desactivar el texto sin formato",
+    "zoomIn": "Texto más grande",
+    "zoomOut": "Texto más pequeño",
+    "zoomReset": "Restablecer el tamaño del texto",
+    "nextTab": "Pestaña siguiente",
+    "prevTab": "Pestaña anterior",
+    "fixedTabNumber": "Ir a una pestaña por su número",
+    "fixedTabPage": "Pestaña siguiente / anterior",
+    "fixedUndo": "Deshacer / rehacer",
+    "fixedClipboard": "Cortar, copiar, pegar, seleccionar todo",
+    "fixedFormat": "Negrita, cursiva y tachado en el editor",
+    "fixedLink": "Insertar un enlace en el editor",
+    "fixedScroll": "Desplazar abajo / arriba",
+    "fixedHalfPage": "Media página abajo / arriba",
+    "fixedTopBottom": "Inicio / final del documento",
+    "fixedHeading": "Título siguiente / anterior",
+    "fixedSearch": "Buscar en el documento",
+    "fixedEscape": "Cerrar la ventana, el panel o el modo Zen"
   }
 }
