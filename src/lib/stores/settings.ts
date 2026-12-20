@@ -39,6 +39,10 @@ export interface ReaderSettings {
   tabsWidth: number;
   /** Margins of a printed page (#259): the printer's own, or a fixed width. */
   printMargin: PrintMargin;
+  /** Where Daily Note keeps its notes, below the open folder; "" is the folder itself. */
+  dailyFolder: string;
+  /** The folder, below the open one, whose documents are the templates. */
+  templateFolder: string;
 }
 
 export type PrintMargin = "default" | "narrow" | "normal" | "wide";
@@ -130,6 +134,8 @@ function loadSettings(): ReaderSettings {
     autoCheckUpdates: true,
     tabsPosition: "top",
     printMargin: "default",
+    dailyFolder: "",
+    templateFolder: "Templates",
     tabsWidth: DEFAULT_TABS_WIDTH,
   };
 
@@ -161,6 +167,8 @@ function loadSettings(): ReaderSettings {
         tabsPosition: parsed.tabsPosition === "side" ? "side" : "top",
         tabsWidth: clampTabsWidth(parsed.tabsWidth),
         printMargin: parsed.printMargin in PRINT_MARGINS ? parsed.printMargin : defaults.printMargin,
+        dailyFolder: typeof parsed.dailyFolder === "string" ? parsed.dailyFolder : defaults.dailyFolder,
+        templateFolder: typeof parsed.templateFolder === "string" ? parsed.templateFolder : defaults.templateFolder,
       };
     }
   } catch {}

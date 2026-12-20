@@ -1,24 +1,33 @@
+<script lang="ts" module>
+  export type PickMode = "commands" | "files" | "templates" | "tags";
+</script>
+
 <script lang="ts">
   import { tick, untrack } from "svelte";
-  import { Search, FileText, ChevronRight } from "@lucide/svelte";
+  import { Search, FileText, ChevronRight, Hash, LayoutTemplate } from "@lucide/svelte";
   import { t } from "$lib/i18n";
   import type { MessageKey } from "$lib/i18n/types";
   import { COMMANDS, commandFor, keyCaps, shortcuts } from "$lib/shortcuts";
   import { graphRoot, scanDocumentLinks } from "$lib/tauri/links";
   import { isMac } from "$lib/utils/platform";
   import { markParts, rank } from "$lib/utils/fuzzy";
+  import { buildGraph, hasTag, tagCounts, type GraphNode } from "$lib/utils/doc-graph";
 
   /**
-   * One list to type into, for two things: every command of the app
-   * ("commands"), or the documents of the folder ("files").
+   * One list to type into: every command of the app ("commands"), the
+   * documents of the folder ("files"), its templates ("templates"), or its
+   * tags and then the documents that carry the chosen one ("tags").
    */
-  let { mode = $bindable(null), currentPath = "", onCommand, onOpen }: {
+  let { mode = $bindable(null), currentPath = "", templateFolder = "", onCommand, onOpen, onTemplate }: {
     /** What is listed; null is closed. */
-    mode: "commands" | "files" | null;
+    mode: PickMode | null;
     /** The open document: it decides which folder's documents are listed. */
     currentPath?: string;
+    /** The folder, below the listed one, whose documents are the templates. */
+    templateFolder?: string;
     onCommand: (id: string) => void;
     onOpen: (path: string) => void;
+    onTemplate: (path: string) => void;
   } = $props();
 
   interface Row { id: string; name: string; detail: string; keys: string }
@@ -39,6 +48,9 @@
   let query = $state("");
   let selected = $state(0);
   let files = $state<Row[]>([]);
+  let nodes = $state<GraphNode[]>([]);
+  /** In "tags": the tag whose documents are listed, "" while the tags are. */
+  let tag = $state("");
   let status = $state<"ready" | "loading" | "none" | "failed">("ready");
   let run = 0;
 
@@ -48,8 +60,23 @@
     ...COMMANDS.filter((c) => c.id !== "palette").map((c) => ({ id: c.id, name: plain($t(c.label as MessageKey)), detail: "", keys: $shortcuts[c.id] })),
     ...MORE.map((c) => ({ id: c.id, name: plain($t(c.label)), detail: "", keys: "" })),
   ]);
-  const rows = $derived(mode === "files" ? files : commands);
-  const ranked = $derived(rank(rows, query, (row) => (mode === "files" ? row.detail : row.name)));
+  const slashed = (path: string) => path.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "").toLowerCase();
+  const templates = $derived.by(() => {
+    const folder = slashed(templateFolder);
+    return folder ? files.filter((f) => f.detail.toLowerCase().startsWith(folder + "/")) : [];
+  });
+  const tags = $derived<Row[]>(tagCounts(nodes).map((c) => ({ id: c.tag, name: c.tag, detail: String(c.count), keys: "" })));
+  const tagged = $derived.by(() => {
+    const paths = new Set(nodes.filter((n) => hasTag(n.tags, tag)).map((n) => n.path));
+    return files.filter((f) => paths.has(f.id));
+  });
+  /** Whether the rows are documents (and not commands or tags). */
+  const listsFiles = $derived(mode === "files" || mode === "templates" || (mode === "tags" && !!tag));
+  const rows = $derived(mode === "commands" ? commands : mode === "templates" ? templates : mode === "tags" ? (tag ? tagged : tags) : files);
+  const ranked = $derived(rank(rows, query, (row) => (listsFiles ? row.detail : row.name)));
+  const title = $derived<MessageKey>(mode === "files" ? "quickOpen.title" : mode === "templates" ? "notes.fromTemplate" : mode === "tags" ? "tags.title" : "palette.title");
+  const placeholder = $derived<MessageKey>(mode === "files" ? "quickOpen.placeholder" : mode === "templates" ? "notes.templatePlaceholder"
+    : mode === "tags" ? (tag ? "tags.docsPlaceholder" : "tags.placeholder") : "palette.placeholder");
   const shown = $derived(ranked.slice(0, MAX_SHOWN));
 
   $effect(() => {
@@ -59,7 +86,8 @@
       untrack(() => {
         query = "";
         selected = 0;
-        if (kind === "files") void loadFiles();
+        tag = "";
+        if (kind !== "commands") void loadFiles();
         tick().then(() => dialog.querySelector("input")?.focus());
       });
     } else dialog.close();
@@ -74,12 +102,14 @@
     const id = ++run;
     const root = graphRoot(currentPath);
     files = [];
+    nodes = [];
     if (!root) { status = "none"; return; }
     status = "loading";
     try {
       const scan = await scanDocumentLinks(root);
       if (id !== run) return;
       files = scan.files.map((f) => ({ id: f.path, name: f.name, detail: f.rel_path.replace(/\\/g, "/"), keys: "" }));
+      nodes = buildGraph(scan.files).nodes;
       status = "ready";
     } catch {
       if (id === run) status = "failed";
@@ -88,10 +118,16 @@
 
   function choose(row: Row | undefined) {
     if (!row) return;
+    if (mode === "tags" && !tag) {
+      // A tag was chosen: now its documents.
+      tag = row.id;
+      query = "";
+      return;
+    }
     const kind = mode;
     mode = null;
     // After the window is gone: a command may open another one.
-    tick().then(() => (kind === "files" ? onOpen(row.id) : onCommand(row.id)));
+    tick().then(() => (kind === "commands" ? onCommand(row.id) : kind === "templates" ? onTemplate(row.id) : onOpen(row.id)));
   }
 
   function key(e: KeyboardEvent) {
@@ -104,7 +140,11 @@
       mode = mode === wanted ? null : wanted;
       return;
     }
-    if (e.key === "Escape") {
+    if (e.key === "Backspace" && !query && tag) {
+      // Back from a tag's documents to the tags.
+      e.preventDefault();
+      tag = "";
+    } else if (e.key === "Escape") {
       e.preventDefault();
       mode = null;
     } else if (e.key === "Enter") {
@@ -123,31 +163,36 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<dialog class="md-modal quick-pick" aria-label={$t(mode === "files" ? "quickOpen.title" : "palette.title")} bind:this={dialog}
+<dialog class="md-modal quick-pick" aria-label={$t(title)} bind:this={dialog}
   oncancel={() => mode = null} onkeydown={e => e.stopPropagation()}
   onclick={e => { if (e.target === dialog) mode = null; }}>
   {#if mode}
     <label class="search">
-      {#if mode === "files"}<Search size={17}/>{:else}<ChevronRight size={18}/>{/if}
+      {#if mode === "commands"}<ChevronRight size={18}/>{:else if mode === "tags"}<Hash size={17}/>{:else if mode === "templates"}<LayoutTemplate size={17}/>{:else}<Search size={17}/>{/if}
+      {#if tag}<button type="button" class="chip" onclick={() => tag = ""} title={$t("tags.title")}>{tag}</button>{/if}
       <!-- svelte-ignore a11y_autofocus -->
       <input type="text" bind:value={query} onkeydown={key} autofocus spellcheck="false" autocomplete="off"
-        placeholder={$t(mode === "files" ? "quickOpen.placeholder" : "palette.placeholder")}
-        aria-label={$t(mode === "files" ? "quickOpen.title" : "palette.title")}/>
+        placeholder={$t(placeholder, { tag })} aria-label={$t(title)}/>
     </label>
     <div class="rows" bind:this={list} role="listbox">
-      {#if mode === "files" && status !== "ready"}
+      {#if mode !== "commands" && status !== "ready"}
         <p class="message" role="status">{$t(status === "loading" ? "folderSearch.searching" : status === "none" ? "folderSearch.noFolder" : "folderSearch.failed")}</p>
       {:else if !shown.length}
-        <p class="message" role="status">{$t(mode === "files" && !files.length ? "quickOpen.empty" : "quickPick.none")}</p>
+        <p class="message" role="status">{!rows.length && mode === "templates" ? $t("notes.noTemplates", { folder: templateFolder })
+          : $t(!rows.length && mode === "tags" ? "tags.none" : !rows.length && mode === "files" ? "quickOpen.empty" : "quickPick.none")}</p>
       {:else}
         {#each shown as { item, at }, index (item.id)}
           <button class="row" class:selected={index === selected} role="option" aria-selected={index === selected}
             onclick={() => choose(item)} onpointermove={() => selected = index}>
-            {#if mode === "files"}
+            {#if listsFiles}
               {@const cut = item.detail.length - item.name.length}
               <FileText size={15}/>
               <span class="name">{#each markParts(item.name, at.filter(i => i >= cut).map(i => i - cut)) as part}{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</span>
               {#if folderOf(item.detail)}<span class="detail">{#each markParts(folderOf(item.detail), at.filter(i => i < cut - 1)) as part}{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</span>{/if}
+            {:else if mode === "tags"}
+              <Hash size={15}/>
+              <span class="name">{#each markParts(item.name, at) as part}{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</span>
+              <span class="count">{item.detail}</span>
             {:else}
               <span class="name">{#each markParts(item.name, at) as part}{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</span>
               {#if item.keys}<span class="keys">{#each keyCaps(item.keys, mac) as cap}<kbd>{cap}</kbd>{/each}</span>{/if}
@@ -156,7 +201,7 @@
         {/each}
       {/if}
     </div>
-    {#if mode === "files" && ranked.length > MAX_SHOWN}
+    {#if listsFiles && ranked.length > MAX_SHOWN}
       <footer>{$t("quickOpen.more", { shown: MAX_SHOWN, count: ranked.length })}</footer>
     {/if}
   {/if}
@@ -177,6 +222,9 @@
   .row :global(svg) {flex:none;color:var(--accent)}
   .name {flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .detail {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
+  .count {margin-left:auto;flex:none;font-size:12px;color:var(--muted)}
+  .chip {flex:none;padding:2px 9px;border-radius:999px;background:var(--wash);color:var(--accent);font:600 12.5px "Segoe UI",sans-serif;cursor:pointer}
+  .chip::before {content:"#"}
   .keys {margin-left:auto;display:flex;gap:4px;flex:none}
   kbd {min-width:22px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--desk);color:var(--muted);
     font:11px/1.4 "Segoe UI",sans-serif;text-align:center}

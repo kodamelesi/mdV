@@ -468,7 +468,7 @@ pub struct TreeEntry {
     directory: bool,
 }
 
-fn is_markdown(path: &Path) -> bool {
+pub(crate) fn is_markdown(path: &Path) -> bool {
     path.extension().and_then(|v| v.to_str()).is_some_and(|ext| {
         ["md", "markdown", "mdown", "mkd", "mdx"].iter().any(|x| x.eq_ignore_ascii_case(ext))
     })
@@ -628,7 +628,7 @@ mod tests {
 }
 
 #[cfg(test)]
-mod test_support {
+pub(crate) mod test_support {
     use std::fs;
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -892,18 +892,18 @@ const SKIPPED_FOLDERS: [&str; 6] = ["node_modules", "target", "dist", "build", "
 
 /// A Markdown document found by `markdown_files`, with its text unless the
 /// file is bigger than `MAX_LINK_SCAN_BYTES` or cannot be read.
-struct FolderDocument {
-    name: String,
-    path: String,
-    rel_path: String,
-    text: Option<String>,
+pub(crate) struct FolderDocument {
+    pub name: String,
+    pub path: String,
+    pub rel_path: String,
+    pub text: Option<String>,
 }
 
 /// The Markdown documents of `folder` and the folders below it, at most
 /// `MAX_GRAPH_FILES` of them: the second value is true when there are more.
 /// Hidden entries, symlinks and `SKIPPED_FOLDERS` are left out. Sorted, so the
 /// same folder always gives the same list.
-fn markdown_files(folder: &str) -> (Vec<FolderDocument>, bool) {
+pub(crate) fn markdown_files(folder: &str) -> (Vec<FolderDocument>, bool) {
     let root = Path::new(folder);
     let mut files = Vec::new();
     if !root.is_dir() {
@@ -986,7 +986,7 @@ const MAX_SEARCH_LINE_CHARS: usize = 240;
 /// in the original. The Turkish `I`, `ı` and `İ` fold to `i` with the plain
 /// one: the usual lower-casing turns `İ` into two characters and keeps `ı`
 /// apart from `i`, so "istanbul" would not find "İstanbul".
-fn fold_char(c: char) -> char {
+pub(crate) fn fold_char(c: char) -> char {
     match c {
         'I' | 'ı' | 'İ' => 'i',
         _ => {
@@ -1060,7 +1060,7 @@ fn search_excerpt(line: &str, before: usize) -> String {
 
 /// True for `https:`, `mailto:` and the like, which never name a document of
 /// the folder. A Windows drive (`C:\notes\a.md`) is a path, not a scheme.
-fn is_url_target(target: &str) -> bool {
+pub(crate) fn is_url_target(target: &str) -> bool {
     if target.starts_with("//") {
         return true;
     }

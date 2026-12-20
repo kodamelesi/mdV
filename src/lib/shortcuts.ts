@@ -15,7 +15,7 @@ export type CommandId =
   | "new_document" | "open" | "paste_md" | "save" | "save_as" | "export_html" | "print" | "close_tab" | "quit"
   | "toggle_edit" | "toggle_raw" | "find" | "folder_search"
   | "files" | "outline" | "graph" | "toggle_theme" | "zen" | "zoom_in" | "zoom_out" | "zoom_reset"
-  | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open";
+  | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open" | "rename" | "daily_note" | "from_template" | "tags";
 
 export type ShortcutGroup = "file" | "edit" | "view";
 
@@ -35,6 +35,9 @@ export const COMMANDS: ShortcutCommand[] = [
   { id: "paste_md", group: "file", label: "menu.pasteMarkdown", keys: "Ctrl+Shift+V" },
   { id: "save", group: "file", label: "common.save", keys: "Ctrl+S" },
   { id: "save_as", group: "file", label: "menu.saveAs", keys: "Ctrl+Shift+S" },
+  { id: "rename", group: "file", label: "rename.title", keys: "F2" },
+  { id: "daily_note", group: "file", label: "notes.dailyNote", keys: "Ctrl+Shift+D" },
+  { id: "from_template", group: "file", label: "notes.fromTemplate", keys: "Ctrl+Shift+N" },
   { id: "export_html", group: "file", label: "menu.exportHtml", keys: "Ctrl+Shift+E" },
   { id: "print", group: "file", label: "menu.print", keys: "Ctrl+P" },
   { id: "close_tab", group: "file", label: "menu.closeTab", keys: "Ctrl+W" },
@@ -46,6 +49,7 @@ export const COMMANDS: ShortcutCommand[] = [
   { id: "files", group: "view", label: "workspace.files", keys: "Ctrl+Shift+B" },
   { id: "outline", group: "view", label: "workspace.outline", keys: "Ctrl+Shift+O" },
   { id: "graph", group: "view", label: "graph.title", keys: "Ctrl+Shift+G" },
+  { id: "tags", group: "view", label: "tags.title", keys: "Ctrl+Shift+L" },
   { id: "toggle_theme", group: "view", label: "menu.toggleTheme", keys: "Ctrl+Shift+T" },
   { id: "zen", group: "view", label: "menu.zenMode", keys: "Ctrl+Shift+F" },
   { id: "zoom_in", group: "view", label: "shortcuts.zoomIn", keys: "Ctrl+=" },

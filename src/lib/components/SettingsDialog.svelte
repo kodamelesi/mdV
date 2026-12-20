@@ -288,6 +288,22 @@
                     onchange={(side: "left" | "right") => settings.update((s) => ({ ...s, splitPreviewSide: side }))}
                   />
                 </label>
+                <label class="setting-row">
+                  <div class="setting-text">
+                    <span class="setting-label">{$t('settings.dailyFolder')}</span>
+                    <span class="setting-hint">{$t('settings.dailyFolderHint')}</span>
+                  </div>
+                  <input type="text" class="setting-input" spellcheck="false" value={$settings.dailyFolder}
+                    onchange={(e) => settings.update((s) => ({ ...s, dailyFolder: e.currentTarget.value.trim() }))} />
+                </label>
+                <label class="setting-row">
+                  <div class="setting-text">
+                    <span class="setting-label">{$t('settings.templateFolder')}</span>
+                    <span class="setting-hint">{$t('settings.templateFolderHint')}</span>
+                  </div>
+                  <input type="text" class="setting-input" spellcheck="false" value={$settings.templateFolder}
+                    onchange={(e) => settings.update((s) => ({ ...s, templateFolder: e.currentTarget.value.trim() }))} />
+                </label>
               {:else}
                 <p class="setting-hint">{$t("settings.aiLookupHint")}</p>
                 <AILookupSettings />
@@ -336,6 +352,9 @@
   p.setting-hint {margin:14px 0}
   code {color:var(--accent);background:var(--wash);border-radius:5px;padding:1px 4px;font:11px Consolas,monospace}
   .setting-row :global(.md-select) {flex:none;max-width:52%}
+  .setting-input {flex:0 0 190px;min-width:0;height:34px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--desk);
+    color:var(--ink);font:13px "Segoe UI",sans-serif;outline:none}
+  .setting-input:focus {border-color:var(--accent)}
   .setting-switch {appearance:none;flex:0 0 36px;width:36px;height:20px;border-radius:20px;background:color-mix(in srgb,var(--muted) 42%,var(--paper));padding:3px;transition:background .15s}
   .setting-switch::before {content:"";display:block;width:14px;height:14px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px #0002;transition:transform .15s}
   .setting-switch:checked {background:var(--accent)}

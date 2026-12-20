@@ -244,6 +244,10 @@
     "closeTitle": "Schließen (Esc)"
   },
   "settings": {
+    "dailyFolder": "Ordner für Tagesnotizen",
+    "dailyFolderHint": "Wo „Tagesnotiz“ ihre Notizen ablegt, unterhalb des geöffneten Ordners. Leer: der Ordner selbst.",
+    "templateFolder": "Vorlagenordner",
+    "templateFolderHint": "„Neu aus Vorlage“ bietet die Dokumente darin an. Eines namens „Täglich“ beginnt jede Tagesnotiz. {{date}}, {{time}} und {{title}} werden ausgefüllt.",
     "general": "Allgemein",
     "windows": "Tabs und Fenster",
     "reading": "Lesen",
@@ -442,6 +446,14 @@
     "allReleases": "Alle Versionen auf GitHub"
   },
   "folderSearch": {
+    "replaceToggle": "Ersetzen",
+    "replacePlaceholder": "Ersetzen durch…",
+    "replaceAll": "Alle ersetzen",
+    "replaceConfirm": "Ja, ersetzen",
+    "replaceWarning": "Jedes „{query}“ im Ordner wird zu „{replacement}“, Groß- und Kleinschreibung egal. Das lässt sich nicht rückgängig machen.",
+    "replaceDone": "Ersetzt: {count}, in {files} Dokumenten.",
+    "replaceNone": "Es gab nichts zu ersetzen.",
+    "replaceBlocked": "Speichern Sie zuerst Ihre Änderungen: Beim Ersetzen werden Dokumente auf der Festplatte neu geschrieben.",
     "title": "Im Ordner suchen",
     "placeholder": "Alle Dokumente durchsuchen…",
     "hint": "Geben Sie mindestens zwei Buchstaben ein, um alle Markdown-Dokumente im Ordner zu durchsuchen.",
@@ -527,5 +539,32 @@
     "bug": "Fehler",
     "example": "Beispiel",
     "quote": "Zitat"
+  },
+  "rename": {
+    "title": "Umbenennen",
+    "label": "Neuer Name",
+    "action": "Umbenennen",
+    "hint": "Links auf dieses Dokument im Ordner werden auf den neuen Namen geändert.",
+    "saveFirst": "Speichern Sie zuerst Ihre Änderungen: Beim Umbenennen werden die Dokumente neu geschrieben, die hierher verlinken.",
+    "exists": "Ein Dokument mit diesem Namen gibt es schon.",
+    "invalid": "Das kann kein Dateiname sein.",
+    "needFile": "Speichern Sie das Dokument zuerst: Es hat noch keine Datei zum Umbenennen.",
+    "done": "Umbenannt in {name}.",
+    "doneLinks": "Umbenannt in {name}. Aktualisierte Links: {links}, in {files} Dokumenten."
+  },
+  "notes": {
+    "dailyNote": "Tagesnotiz",
+    "fromTemplate": "Neu aus Vorlage",
+    "needFolder": "Öffnen Sie zuerst ein Dokument oder einen Ordner.",
+    "dailyTemplate": "Täglich",
+    "createFailed": "Das hat nicht geklappt: {err}",
+    "templatePlaceholder": "Vorlage wählen…",
+    "noTemplates": "Es gibt noch keine Vorlagen. Legen Sie Markdown-Dokumente in den Ordner „{folder}“, um neue Dokumente daraus zu beginnen."
+  },
+  "tags": {
+    "title": "Tags",
+    "placeholder": "Tag eingeben…",
+    "docsPlaceholder": "Dokumente mit #{tag}…",
+    "none": "In diesem Ordner gibt es keine Tags."
   }
 }

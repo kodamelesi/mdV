@@ -37,6 +37,10 @@ pub fn default_keys() -> MenuKeys {
         ("paste_md", "Ctrl+Shift+V"),
         ("save", "Ctrl+S"),
         ("save_as", "Ctrl+Shift+S"),
+        ("rename", "F2"),
+        ("daily_note", "Ctrl+Shift+D"),
+        ("from_template", "Ctrl+Shift+N"),
+        ("tags", "Ctrl+Shift+L"),
         ("export_html", "Ctrl+Shift+E"),
         ("print", "Ctrl+P"),
         ("close_tab", "Ctrl+W"),
@@ -154,10 +158,14 @@ pub fn create_menu_with<R: Runtime>(
             &item("open_url", "empty.openUrl", "Open URL...")?,
             &item("paste_md", "menu.pasteMarkdown", "Paste Markdown...")?,
             &separator()?,
+            &item("daily_note", "notes.dailyNote", "Daily Note")?,
+            &item("from_template", "notes.fromTemplate", "New from Template…")?,
+            &separator()?,
             &item("save", "common.save", "Save")?,
             // Save As (#164): writes the active tab to a file the user picks
             // and moves the tab there.
             &item("save_as", "menu.saveAs", "Save As...")?,
+            &item("rename", "rename.title", "Rename…")?,
             &item("export_html", "menu.exportHtml", "Export as HTML…")?,
             &separator()?,
             // Native print dialog for the rendered document (#89).
@@ -207,6 +215,7 @@ pub fn create_menu_with<R: Runtime>(
             &item("files", "workspace.files", "Files")?,
             &item("outline", "workspace.outline", "Outline")?,
             &item("graph", "graph.title", "Document Graph")?,
+            &item("tags", "tags.title", "Tags")?,
             &separator()?,
             &item("toggle_theme", "menu.toggleTheme", "Toggle Theme")?,
             &item("zen", "menu.zenMode", "Zen Mode")?,

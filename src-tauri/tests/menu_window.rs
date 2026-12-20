@@ -127,7 +127,7 @@ fn run() {
     for id in [
         "about", "check_updates", "settings", "quit", "new_document", "open", "open_url", "paste_md", "save",
         "save_as", "export_html", "print", "close_tab", "close_all", "undo", "redo", "find", "folder_search",
-        "files", "outline", "graph", "toggle_theme", "zen", "shortcuts", "whats_new", "palette", "quick_open",
+        "files", "outline", "graph", "toggle_theme", "zen", "shortcuts", "whats_new", "palette", "quick_open", "rename", "daily_note", "from_template", "tags",
     ] {
         assert!(find(&menu, id).is_some(), "the menu should have an item for {id}");
     }

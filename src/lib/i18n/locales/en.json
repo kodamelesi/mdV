@@ -244,6 +244,10 @@
     "closeTitle": "Close (Esc)"
   },
   "settings": {
+    "dailyFolder": "Daily notes folder",
+    "dailyFolderHint": "Where Daily Note keeps its notes, below the open folder. Empty: the folder itself.",
+    "templateFolder": "Templates folder",
+    "templateFolderHint": "New from Template offers the documents in it. One named “Daily” starts each daily note. {{date}}, {{time}} and {{title}} are filled in.",
     "general": "General",
     "windows": "Tabs and windows",
     "reading": "Reading",
@@ -442,6 +446,14 @@
     "allReleases": "All releases on GitHub"
   },
   "folderSearch": {
+    "replaceToggle": "Replace",
+    "replacePlaceholder": "Replace with…",
+    "replaceAll": "Replace all",
+    "replaceConfirm": "Yes, replace",
+    "replaceWarning": "Every “{query}” in the folder becomes “{replacement}”, upper or lower case alike. This can’t be undone.",
+    "replaceDone": "Replaced: {count}, in {files} documents.",
+    "replaceNone": "There was nothing to replace.",
+    "replaceBlocked": "Save your changes first: replacing rewrites documents on disk.",
     "title": "Search in folder",
     "placeholder": "Search all documents…",
     "hint": "Type at least two letters to search every Markdown document in the folder.",
@@ -527,5 +539,32 @@
     "bug": "Bug",
     "example": "Example",
     "quote": "Quote"
+  },
+  "rename": {
+    "title": "Rename",
+    "label": "New name",
+    "action": "Rename",
+    "hint": "Links to this document in the folder are changed to the new name.",
+    "saveFirst": "Save your changes first: renaming rewrites the documents that link here.",
+    "exists": "A document with that name is already there.",
+    "invalid": "That can’t be a file name.",
+    "needFile": "Save the document first: it has no file to rename yet.",
+    "done": "Renamed to {name}.",
+    "doneLinks": "Renamed to {name}. Links updated: {links}, in {files} documents."
+  },
+  "notes": {
+    "dailyNote": "Daily Note",
+    "fromTemplate": "New from Template",
+    "needFolder": "Open a document or a folder first.",
+    "dailyTemplate": "Daily",
+    "createFailed": "That didn’t work: {err}",
+    "templatePlaceholder": "Choose a template…",
+    "noTemplates": "There are no templates yet. Put Markdown documents in the “{folder}” folder to start new documents from them."
+  },
+  "tags": {
+    "title": "Tags",
+    "placeholder": "Type a tag…",
+    "docsPlaceholder": "Documents tagged #{tag}…",
+    "none": "There are no tags in this folder."
   }
 }

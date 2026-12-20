@@ -3,6 +3,9 @@ import { stripVerbatimPrefix } from "$lib/utils/path";
 
 export const treeOpen = writable(typeof localStorage !== "undefined" && localStorage.getItem("mdv.tree") === "true");
 export const treeRoot = writable("");
+/** Counts up when the app itself changed the folder (a rename, a new note): Files lists it again. */
+export const treeChanges = writable(0);
+export const treeChanged = () => treeChanges.update((n) => n + 1);
 export function toggleTree() {
   treeOpen.update(open => {
     localStorage.setItem("mdv.tree", String(!open));

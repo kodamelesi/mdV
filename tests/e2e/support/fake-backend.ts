@@ -178,6 +178,54 @@ export function installFakeBackend(seed: FakeSeed): void {
       files.set(`${dir}/${rel}`, `<image ${(contents as number[]).length} bytes>`);
       return rel;
     },
+    // The real one also follows relative paths; here a link is the file name or a [[name]].
+    rename_document: ({ path, newName, folder }) => {
+      const old = String(path);
+      const dir = old.slice(0, old.lastIndexOf("/"));
+      let name = String(newName).trim();
+      if (!name || /[\\/:*?"<>|]/.test(name) || !files.has(old)) throw "invalid";
+      if (!/\.(md|markdown|mdown|mkd|mdx)$/i.test(name)) name += old.slice(old.lastIndexOf("."));
+      const next = `${dir}/${name}`;
+      if (next === old) return { path: old, links: 0, files: 0 };
+      if (files.has(next)) throw "exists";
+      files.set(next, files.get(old) ?? "");
+      files.delete(old);
+      const oldName = old.split("/").pop()!;
+      const stem = (n: string) => n.replace(/\.[^.]+$/, "");
+      const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      let links = 0, changed = 0;
+      const root = String(folder).replace(/\/+$/, "") + "/";
+      if (folder) for (const p of [...files.keys()]) {
+        if (!p.startsWith(root) || !/\.(md|markdown|mdown|mkd|mdx)$/i.test(p)) continue;
+        let n = 0;
+        const text = (files.get(p) ?? "")
+          .replace(new RegExp(`\\[\\[${escape(stem(oldName))}(?=[\\]|#])`, "g"), () => { n++; return `[[${stem(name)}`; })
+          .replace(new RegExp(`\\]\\(((?:[^)]*/)?)${escape(encodeURI(oldName))}(?=[)#])`, "g"), (_m, d) => { n++; return `](${d}${encodeURI(name)}`; });
+        if (n) { files.set(p, text); touch(p); links += n; changed++; }
+      }
+      return { path: next, links, files: changed };
+    },
+    replace_in_folder: ({ folder, query, replacement }) => {
+      const root = String(folder).replace(/\/+$/, "") + "/";
+      const needle = String(query).trim();
+      const done = { replacements: 0, files: 0 };
+      if (needle.length < 2) return done;
+      const pattern = new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+      for (const p of [...files.keys()]) {
+        if (!p.startsWith(root) || !/\.(md|markdown|mdown|mkd|mdx)$/i.test(p)) continue;
+        let n = 0;
+        const text = (files.get(p) ?? "").replace(pattern, () => { n++; return String(replacement); });
+        if (n) { files.set(p, text); touch(p); done.replacements += n; done.files++; }
+      }
+      return done;
+    },
+    create_document: ({ path, contents }) => {
+      if (!/\.(md|markdown|mdown|mkd|mdx)$/i.test(String(path))) throw "invalid";
+      if (files.has(path)) return false;
+      files.set(path, contents);
+      touch(path);
+      return true;
+    },
     quit_app: () => null,
     watch_file: ({ path }) => {
       watched.add(path);

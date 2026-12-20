@@ -243,6 +243,10 @@
     "closeTitle": "关闭 (Esc)"
   },
   "settings": {
+    "dailyFolder": "每日笔记文件夹",
+    "dailyFolderHint": "“每日笔记”存放笔记的位置，位于所打开的文件夹下。留空则为该文件夹本身。",
+    "templateFolder": "模板文件夹",
+    "templateFolderHint": "“从模板新建”会列出其中的文档。名为“每日”的文档用作每篇每日笔记的开头。{{date}}、{{time}} 和 {{title}} 会被填入。",
     "general": "通用",
     "windows": "标签页与窗口",
     "reading": "阅读",
@@ -440,6 +444,14 @@
     "allReleases": "在 GitHub 上查看所有版本"
   },
   "folderSearch": {
+    "replaceToggle": "替换",
+    "replacePlaceholder": "替换为…",
+    "replaceAll": "全部替换",
+    "replaceConfirm": "是，替换",
+    "replaceWarning": "文件夹中的每个“{query}”都会变为“{replacement}”，不区分大小写。此操作无法撤销。",
+    "replaceDone": "已替换 {count} 处，涉及 {files} 个文档。",
+    "replaceNone": "没有可替换的内容。",
+    "replaceBlocked": "请先保存更改：替换会改写磁盘上的文档。",
     "title": "在文件夹中搜索",
     "placeholder": "搜索所有文档…",
     "hint": "至少输入两个字符，即可搜索文件夹中的所有 Markdown 文档。",
@@ -525,5 +537,32 @@
     "bug": "缺陷",
     "example": "示例",
     "quote": "引用"
+  },
+  "rename": {
+    "title": "重命名",
+    "label": "新名称",
+    "action": "重命名",
+    "hint": "文件夹中指向此文档的链接会改为新名称。",
+    "saveFirst": "请先保存更改：重命名会改写链接到此处的文档。",
+    "exists": "已有同名文档。",
+    "invalid": "这不能作为文件名。",
+    "needFile": "请先保存文档：它还没有可重命名的文件。",
+    "done": "已重命名为 {name}。",
+    "doneLinks": "已重命名为 {name}。已更新 {links} 个链接，涉及 {files} 个文档。"
+  },
+  "notes": {
+    "dailyNote": "每日笔记",
+    "fromTemplate": "从模板新建",
+    "needFolder": "请先打开文档或文件夹。",
+    "dailyTemplate": "每日",
+    "createFailed": "操作失败：{err}",
+    "templatePlaceholder": "选择模板…",
+    "noTemplates": "还没有模板。将 Markdown 文档放入“{folder}”文件夹，即可从它们新建文档。"
+  },
+  "tags": {
+    "title": "标签",
+    "placeholder": "输入标签…",
+    "docsPlaceholder": "带有 #{tag} 的文档…",
+    "none": "此文件夹中没有标签。"
   }
 }

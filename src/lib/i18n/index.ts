@@ -199,6 +199,10 @@ const MENU_KEYS = [
   "whatsNew.title",
   "palette.title",
   "quickOpen.title",
+  "rename.title",
+  "notes.dailyNote",
+  "notes.fromTemplate",
+  "tags.title",
 ] as const satisfies readonly MessageKey[];
 
 /** The locale last sent to the native menu (null after a failed push, so the

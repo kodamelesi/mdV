@@ -244,6 +244,10 @@
     "closeTitle": "Fermer (Échap)"
   },
   "settings": {
+    "dailyFolder": "Dossier des notes du jour",
+    "dailyFolderHint": "Là où Note du jour range ses notes, sous le dossier ouvert. Vide : le dossier lui-même.",
+    "templateFolder": "Dossier des modèles",
+    "templateFolderHint": "Nouveau depuis un modèle propose les documents qu’il contient. Celui nommé « Quotidien » commence chaque note du jour. {{date}}, {{time}} et {{title}} sont remplis.",
     "general": "Général",
     "windows": "Onglets et fenêtres",
     "reading": "Lecture",
@@ -442,6 +446,14 @@
     "allReleases": "Toutes les versions sur GitHub"
   },
   "folderSearch": {
+    "replaceToggle": "Remplacer",
+    "replacePlaceholder": "Remplacer par…",
+    "replaceAll": "Tout remplacer",
+    "replaceConfirm": "Oui, remplacer",
+    "replaceWarning": "Chaque « {query} » du dossier deviendra « {replacement} », sans tenir compte de la casse. C’est irréversible.",
+    "replaceDone": "Remplacés : {count}, dans {files} documents.",
+    "replaceNone": "Il n’y avait rien à remplacer.",
+    "replaceBlocked": "Enregistrez d’abord vos modifications : remplacer réécrit des documents sur le disque.",
     "title": "Rechercher dans le dossier",
     "placeholder": "Rechercher dans tous les documents…",
     "hint": "Saisissez au moins deux lettres pour chercher dans tous les documents Markdown du dossier.",
@@ -527,5 +539,32 @@
     "bug": "Bogue",
     "example": "Exemple",
     "quote": "Citation"
+  },
+  "rename": {
+    "title": "Renommer",
+    "label": "Nouveau nom",
+    "action": "Renommer",
+    "hint": "Les liens vers ce document dans le dossier prennent le nouveau nom.",
+    "saveFirst": "Enregistrez d’abord vos modifications : renommer réécrit les documents qui pointent ici.",
+    "exists": "Un document porte déjà ce nom.",
+    "invalid": "Ce ne peut pas être un nom de fichier.",
+    "needFile": "Enregistrez d’abord le document : il n’a pas encore de fichier à renommer.",
+    "done": "Renommé en {name}.",
+    "doneLinks": "Renommé en {name}. Liens mis à jour : {links}, dans {files} documents."
+  },
+  "notes": {
+    "dailyNote": "Note du jour",
+    "fromTemplate": "Nouveau depuis un modèle",
+    "needFolder": "Ouvrez d’abord un document ou un dossier.",
+    "dailyTemplate": "Quotidien",
+    "createFailed": "Cela n’a pas fonctionné : {err}",
+    "templatePlaceholder": "Choisissez un modèle…",
+    "noTemplates": "Il n’y a pas encore de modèles. Placez des documents Markdown dans le dossier « {folder} » pour commencer de nouveaux documents à partir d’eux."
+  },
+  "tags": {
+    "title": "Étiquettes",
+    "placeholder": "Saisissez une étiquette…",
+    "docsPlaceholder": "Documents étiquetés #{tag}…",
+    "none": "Ce dossier ne contient aucune étiquette."
   }
 }

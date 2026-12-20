@@ -54,3 +54,24 @@ export async function refreshBacklinks(docPath: string): Promise<void> {
     if (run === backlinksRun) backlinks.set([]);
   }
 }
+
+export interface Renamed { path: string; links: number; files: number }
+
+/**
+ * Give the document a new file name and change the links to it in the
+ * documents of `folder`. Rejects with "invalid" or "exists", or the system's
+ * own message.
+ */
+export function renameDocument(path: string, newName: string, folder: string): Promise<Renamed> {
+  return invoke<Renamed>("rename_document", { path, newName, folder });
+}
+
+/** Replace `query` in every document of the folder, case ignored. */
+export function replaceInFolder(folder: string, query: string, replacement: string): Promise<{ replacements: number; files: number }> {
+  return invoke("replace_in_folder", { folder, query, replacement });
+}
+
+/** Make a document unless it is there already: true when it was made. */
+export function createDocument(path: string, contents: string): Promise<boolean> {
+  return invoke<boolean>("create_document", { path, contents });
+}

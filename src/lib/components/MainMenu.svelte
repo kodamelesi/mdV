@@ -6,7 +6,7 @@
     FilePlus2, FolderOpen, Save, SaveAll, Printer, PanelTopClose, CopyX,
     ClipboardPaste, Undo2, Redo2, Scissors, Copy, Clipboard, Scan, Search,
     SunMoon, Focus, Maximize, Minimize, Minus, Square, FolderTree, ListTree,
-    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2, FileSearch, SquareTerminal
+    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2, FileSearch, SquareTerminal, PencilLine, CalendarDays, LayoutTemplate, Hash
   } from "@lucide/svelte";
   import { t, type MessageKey } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
@@ -44,6 +44,10 @@
   // Use the same guarded command handlers as the desktop accelerators.
   type Command = "save_as" | "print" | "close_tab" | "close_all_tabs" | "undo" | "redo" |
     "find" | "folder_search" | "export_html" | "shortcuts" | "toggle_theme" | "zen" | "graph" | "whats_new" | "about" | "check_updates" | "quit" | "palette" | "quick_open";
+  /** A command by its id, as the page's `menuCommand` knows it. */
+  function menu(id: string): Action {
+    return () => (window as unknown as { __mdhero_menu: (id: string) => void }).__mdhero_menu(id);
+  }
   function command(name: Command): Action {
     return () => (window as unknown as Record<string, Action>)["__mdhero_" + name]();
   }
@@ -73,9 +77,12 @@
       {label:"empty.openFile",icon:FolderOpen,keys:$shortcuts.open,run:onOpen},
       {label:"quickOpen.title",icon:FileSearch,keys:$shortcuts.quick_open,run:command("quick_open")},
       {label:"empty.openUrl",icon:Link2,run:onUrl},
+      {label:"notes.dailyNote",icon:CalendarDays,keys:$shortcuts.daily_note,run:menu("daily_note"),divider:true},
+      {label:"notes.fromTemplate",icon:LayoutTemplate,keys:$shortcuts.from_template,run:menu("from_template")},
       {label:"menu.pasteMarkdown",icon:ClipboardPaste,keys:$shortcuts.paste_md,run:onPaste},
       {label:"common.save",icon:Save,keys:$shortcuts.save,run:onSave,disabled:!dirty,divider:true},
       {label:"menu.saveAs",icon:SaveAll,keys:$shortcuts.save_as,run:command("save_as"),disabled:!hasDocument},
+      {label:"rename.title",icon:PencilLine,keys:$shortcuts.rename,run:menu("rename"),disabled:!hasDocument},
       {label:"menu.exportHtml",icon:FileCode2,keys:$shortcuts.export_html,run:command("export_html"),disabled:!hasDocument || isEditing},
       {label:"menu.print",icon:Printer,keys:$shortcuts.print,run:command("print"),disabled:!hasDocument || isEditing},
       {label:"menu.closeTab",icon:PanelTopClose,keys:$shortcuts.close_tab,run:command("close_tab"),disabled:!hasDocument,divider:true},
@@ -93,6 +100,7 @@
       {label:"workspace.files",icon:FolderTree,keys:$shortcuts.files,run:showTree,checked:$treeOpen,disabled:!hasDocument},
       {label:"workspace.outline",icon:ListTree,keys:$shortcuts.outline,run:showOutline,checked:$tocVisible,disabled:!hasDocument || !$outlineHasContent},
       {label:"graph.title",icon:Waypoints,keys:$shortcuts.graph,run:command("graph")},
+      {label:"tags.title",icon:Hash,keys:$shortcuts.tags,run:menu("tags")},
       {label:"menu.toggleTheme",icon:SunMoon,keys:$shortcuts.toggle_theme,run:command("toggle_theme"),divider:true},
       {label:"menu.zenMode",icon:Focus,keys:$shortcuts.zen,run:command("zen"),disabled:!hasDocument},
       {label:fullscreen?"workspace.exitFull":"menu.fullscreen",icon:fullscreen?Minimize:Maximize,run:()=>app.setFullscreen(!fullscreen)}

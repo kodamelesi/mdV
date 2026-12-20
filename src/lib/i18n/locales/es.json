@@ -244,6 +244,10 @@
     "closeTitle": "Cerrar (Esc)"
   },
   "settings": {
+    "dailyFolder": "Carpeta de notas diarias",
+    "dailyFolderHint": "Donde Nota diaria guarda sus notas, dentro de la carpeta abierta. Vacío: la propia carpeta.",
+    "templateFolder": "Carpeta de plantillas",
+    "templateFolderHint": "Nuevo desde plantilla ofrece los documentos que contiene. El que se llame «Diaria» inicia cada nota diaria. Se rellenan {{date}}, {{time}} y {{title}}.",
     "general": "General",
     "windows": "Pestañas y ventanas",
     "reading": "Lectura",
@@ -442,6 +446,14 @@
     "allReleases": "Todas las versiones en GitHub"
   },
   "folderSearch": {
+    "replaceToggle": "Reemplazar",
+    "replacePlaceholder": "Reemplazar por…",
+    "replaceAll": "Reemplazar todo",
+    "replaceConfirm": "Sí, reemplazar",
+    "replaceWarning": "Cada «{query}» de la carpeta pasará a ser «{replacement}», sin distinguir mayúsculas. No se puede deshacer.",
+    "replaceDone": "Reemplazados: {count}, en {files} documentos.",
+    "replaceNone": "No había nada que reemplazar.",
+    "replaceBlocked": "Guarda primero tus cambios: al reemplazar se reescriben documentos en el disco.",
     "title": "Buscar en la carpeta",
     "placeholder": "Buscar en todos los documentos…",
     "hint": "Escriba al menos dos letras para buscar en todos los documentos Markdown de la carpeta.",
@@ -527,5 +539,32 @@
     "bug": "Error",
     "example": "Ejemplo",
     "quote": "Cita"
+  },
+  "rename": {
+    "title": "Cambiar nombre",
+    "label": "Nombre nuevo",
+    "action": "Cambiar nombre",
+    "hint": "Los enlaces a este documento en la carpeta se cambian al nombre nuevo.",
+    "saveFirst": "Guarda primero tus cambios: al cambiar el nombre se reescriben los documentos que enlazan aquí.",
+    "exists": "Ya hay un documento con ese nombre.",
+    "invalid": "Eso no puede ser un nombre de archivo.",
+    "needFile": "Guarda primero el documento: todavía no tiene un archivo al que cambiar el nombre.",
+    "done": "Nombre nuevo: {name}.",
+    "doneLinks": "Nombre nuevo: {name}. Enlaces actualizados: {links}, en {files} documentos."
+  },
+  "notes": {
+    "dailyNote": "Nota diaria",
+    "fromTemplate": "Nuevo desde plantilla",
+    "needFolder": "Abre primero un documento o una carpeta.",
+    "dailyTemplate": "Diaria",
+    "createFailed": "No ha funcionado: {err}",
+    "templatePlaceholder": "Elige una plantilla…",
+    "noTemplates": "Todavía no hay plantillas. Pon documentos Markdown en la carpeta «{folder}» para empezar documentos nuevos a partir de ellos."
+  },
+  "tags": {
+    "title": "Etiquetas",
+    "placeholder": "Escribe una etiqueta…",
+    "docsPlaceholder": "Documentos con #{tag}…",
+    "none": "No hay etiquetas en esta carpeta."
   }
 }

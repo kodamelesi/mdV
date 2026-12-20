@@ -21,6 +21,8 @@
     checkSaveAsTarget,
     suggestSaveAsName,
     unwatchFile,
+    watchFile,
+    reloadFile,
   } from "$lib/tauri/files";
   import { showToast } from "$lib/stores/toast";
   import { basename } from "$lib/utils/path";
@@ -33,7 +35,7 @@
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { invoke } from "@tauri-apps/api/core";
   import FileTree from "$lib/components/FileTree.svelte";
-  import { treeOpen, toggleTree, treeRoot } from "$lib/stores/workspace";
+  import { treeOpen, toggleTree, treeRoot, treeChanged } from "$lib/stores/workspace";
   import { sourceHeadings, renderedHeadings, toggleToc, tocVisible, outlineHasContent } from "$lib/stores/toc";
   import Toolbar from "$lib/components/Toolbar.svelte";
   import MarkdownRenderer from "$lib/components/MarkdownRenderer.svelte";
@@ -53,7 +55,10 @@
   import { getVersion } from "@tauri-apps/api/app";
   import { graphRoot, scanDocumentLinks, refreshBacklinks } from "$lib/tauri/links";
   import FolderSearch from "$lib/components/FolderSearch.svelte";
-  import QuickPick from "$lib/components/QuickPick.svelte";
+  import QuickPick, { type PickMode } from "$lib/components/QuickPick.svelte";
+  import RenameDialog from "$lib/components/RenameDialog.svelte";
+  import { createDocument, renameDocument } from "$lib/tauri/links";
+  import { dayName, fillTemplate, joinPath } from "$lib/utils/templates";
   import ShortcutsDialog from "$lib/components/ShortcutsDialog.svelte";
   import { COMMANDS, commandFor, shortcuts, type CommandId } from "$lib/shortcuts";
   import { toggleTaskAt } from "$lib/utils/task-toggle";
@@ -94,7 +99,8 @@
   let whatsNewVisible = $state(false);
   let folderSearchVisible = $state(false);
   let shortcutsVisible = $state(false);
-  let pickMode = $state<"commands" | "files" | null>(null);
+  let pickMode = $state<PickMode | null>(null);
+  let renameVisible = $state(false);
   let diagramVisible = $state(false);
   let diagramImage = $state<SvgImage | null>(null);
   let appVersion = $state("");
@@ -134,7 +140,7 @@
   // ESC handler. Each modal's own ESC handler also calls stopPropagation(); the
   // two together cover both focus-inside and focus-outside-modal cases.
   let anyModalVisible = $derived(
-    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || graphVisible || folderSearchVisible || shortcutsVisible || pickMode !== null || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
+    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || graphVisible || folderSearchVisible || shortcutsVisible || renameVisible || pickMode !== null || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
   );
 
   // Reading progress: debounced scroll save + restore guard
@@ -1302,6 +1308,88 @@
       // The same keys again close it; the other list takes its place.
       case "palette": if (pickMode || !anyModalVisible) pickMode = pickMode === "commands" ? null : "commands"; break;
       case "quick_open": if (pickMode || !anyModalVisible) pickMode = pickMode === "files" ? null : "files"; break;
+      case "tags": if (pickMode || !anyModalVisible) pickMode = pickMode === "tags" ? null : "tags"; break;
+      case "from_template": if (pickMode || !anyModalVisible) pickMode = pickMode === "templates" ? null : "templates"; break;
+      case "daily_note": if (!anyModalVisible) void openDailyNote(); break;
+      case "rename":
+        if (anyModalVisible) break;
+        if (activeTab && isFilePath(activeTab.filePath)) renameVisible = true;
+        else if (activeTab) showToast(translate("rename.needFile"));
+        break;
+    }
+  }
+
+  const isFilePath = (path: string) => !!path && !/^(new|paste|url):\/\//.test(path);
+
+  /** Reload the open documents that are saved: something changed them on disk. */
+  function reloadOpenDocuments() {
+    for (const tab of $tabs) if (isFilePath(tab.filePath) && !tab.dirty) void reloadFile(tab.filePath);
+    void refreshBacklinks(activeTab?.filePath ?? "");
+    treeChanged();
+  }
+
+  /**
+   * Rename the open document, and with it the links to it in its folder.
+   * Answers with what went wrong, "" when it is done.
+   */
+  async function renameActive(newName: string): Promise<string> {
+    const tab = activeTab;
+    if (!tab || !isFilePath(tab.filePath)) return translate("rename.needFile");
+    // The documents that link here are rewritten on disk, under any unsaved changes.
+    if ($tabs.some((t) => t.dirty)) return translate("rename.saveFirst");
+    const old = tab.filePath;
+    try {
+      const done = await renameDocument(old, newName, graphRoot(old));
+      const name = basename(done.path);
+      unwatchFile(old);
+      tabStore.rebindPath(tab.id, done.path, name);
+      watchFile(done.path);
+      getCurrentWindow().setTitle(`${name} — MDViewer`).catch(() => {});
+      reloadOpenDocuments();
+      showToast(done.links ? translate("rename.doneLinks", { name, links: done.links, files: done.files }) : translate("rename.done", { name }));
+      return "";
+    } catch (err) {
+      const code = String(err);
+      return code === "exists" ? translate("rename.exists") : code === "invalid" ? translate("rename.invalid") : code;
+    }
+  }
+
+  /** The text of the template `name` in the templates folder, null when there is none. */
+  async function templateText(root: string, name: string): Promise<string | null> {
+    if (!$settings.templateFolder) return null;
+    try {
+      return await readMarkdownFile(joinPath(root, $settings.templateFolder, name));
+    } catch {
+      return null;
+    }
+  }
+
+  /** Open today's note, making it first (from the "Daily" template when there is one). */
+  async function openDailyNote() {
+    const root = graphRoot(activeTab?.filePath ?? "");
+    if (!root) { showToast(translate("notes.needFolder")); return; }
+    const now = new Date();
+    const day = dayName(now);
+    const path = joinPath(root, $settings.dailyFolder, day + ".md");
+    try {
+      if (!(await pathExists(path))) {
+        const template = (await templateText(root, translate("notes.dailyTemplate") + ".md")) ?? (await templateText(root, "Daily.md"));
+        await createDocument(path, template === null ? `# ${day}\n\n` : fillTemplate(template, day, now));
+        treeChanged();
+      }
+      await openFile(path);
+    } catch (err) {
+      showToast(translate("notes.createFailed", { err: String(err) }));
+    }
+  }
+
+  /** Start a new document from the chosen template. */
+  async function newFromTemplate(path: string) {
+    try {
+      const name = basename(path).replace(/\.[^.]+$/, "");
+      newDocument(fillTemplate(await readMarkdownFile(path), name, new Date()));
+    } catch (err) {
+      showToast(translate("notes.createFailed", { err: String(err) }));
     }
   }
 
@@ -1591,8 +1679,11 @@
   <AboutDialog bind:visible={aboutVisible} />
   <WhatsNewDialog bind:visible={whatsNewVisible} currentVersion={appVersion} />
   <ShortcutsDialog bind:visible={shortcutsVisible} />
-  <QuickPick bind:mode={pickMode} currentPath={activeTab?.filePath ?? ""} onCommand={menuCommand} onOpen={(path) => openFile(path)} />
-  <FolderSearch bind:visible={folderSearchVisible} currentPath={activeTab?.filePath ?? ""} initialQuery={folderSearchQuery} onOpen={openAtLine} />
+  <QuickPick bind:mode={pickMode} currentPath={activeTab?.filePath ?? ""} templateFolder={$settings.templateFolder}
+    onCommand={menuCommand} onOpen={(path) => openFile(path)} onTemplate={newFromTemplate} />
+  <RenameDialog bind:visible={renameVisible} name={activeTab?.fileName ?? ""} onRename={renameActive} />
+  <FolderSearch bind:visible={folderSearchVisible} currentPath={activeTab?.filePath ?? ""} initialQuery={folderSearchQuery} onOpen={openAtLine}
+    unsaved={$tabs.some((t) => t.dirty)} onReplaced={reloadOpenDocuments} />
   <DiagramViewer bind:visible={diagramVisible} image={diagramImage} name={activeTab?.fileName ?? ""} />
   <GraphView bind:visible={graphVisible} currentPath={activeTab?.filePath ?? ""} onOpen={(path) => openFile(path)} />
   <CustomPromptModal bind:visible={customPromptVisible} selection={customPromptSelection} />

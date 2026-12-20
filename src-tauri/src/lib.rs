@@ -1,4 +1,5 @@
 mod commands;
+mod notes;
 pub mod menu;
 mod print;
 mod single_window;
@@ -146,6 +147,9 @@ pub fn run() {
             commands::search_folder,
             commands::write_export_file,
             commands::save_pasted_image,
+            notes::rename_document,
+            notes::replace_in_folder,
+            notes::create_document,
             commands::quit_app,
             watcher::watch_file,
             watcher::unwatch_file,

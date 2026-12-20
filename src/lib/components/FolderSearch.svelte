@@ -1,12 +1,16 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
-  import { X, Search, FileText } from "@lucide/svelte";
+  import { X, Search, FileText, Replace } from "@lucide/svelte";
   import { t } from "$lib/i18n";
-  import { graphRoot, searchFolder } from "$lib/tauri/links";
+  import { graphRoot, replaceInFolder, searchFolder } from "$lib/tauri/links";
   import { stripVerbatimPrefix } from "$lib/utils/path";
   import { groupByFile, highlightParts, type SearchMatch } from "$lib/utils/folder-search";
 
-  let { visible = $bindable(false), currentPath = "", initialQuery = "", onOpen }: {
+  let { visible = $bindable(false), currentPath = "", initialQuery = "", unsaved = false, onOpen, onReplaced }: {
+    /** There are unsaved changes in a tab: replacing would write under them. */
+    unsaved?: boolean;
+    /** Documents were changed on disk. */
+    onReplaced?: () => void;
     visible: boolean;
     /** What to search for when the window opens; "" keeps the last search. */
     initialQuery?: string;
@@ -26,6 +30,13 @@
   let status = $state<"idle" | "searching" | "done" | "failed">("idle");
   let selected = $state(0);
   let run = 0;
+  /** Counts up to search again after a replace. */
+  let again = $state(0);
+  let replacing = $state(false);
+  let replacement = $state("");
+  /** "ask" while the Replace all button waits for its second press. */
+  let step = $state<"idle" | "ask" | "busy">("idle");
+  let report = $state("");
 
   const groups = $derived(groupByFile(matches));
   const searched = $derived(query.trim());
@@ -48,7 +59,9 @@
   $effect(() => {
     const text = query.trim();
     const folder = root;
+    void again;
     if (!visible) return;
+    untrack(() => { if (step === "ask") step = "idle"; });
     const id = ++run;
     if (!folder || [...text].length < MIN_QUERY) {
       matches = [];
@@ -75,6 +88,22 @@
   function open(match: SearchMatch) {
     visible = false;
     onOpen(match.path, match.line);
+  }
+
+  async function replaceAll() {
+    if (step === "busy" || [...searched].length < MIN_QUERY) return;
+    if (unsaved) { report = $t("folderSearch.replaceBlocked"); return; }
+    if (step !== "ask") { step = "ask"; report = ""; return; }
+    step = "busy";
+    try {
+      const done = await replaceInFolder(root, searched, replacement);
+      report = done.replacements ? $t("folderSearch.replaceDone", { count: done.replacements, files: done.files }) : $t("folderSearch.replaceNone");
+      if (done.replacements) onReplaced?.();
+    } catch (err) {
+      report = String(err);
+    }
+    step = "idle";
+    again++;
   }
 
   function key(e: KeyboardEvent) {
@@ -114,7 +143,24 @@
         <!-- svelte-ignore a11y_autofocus -->
         <input type="search" bind:value={query} onkeydown={key} placeholder={$t("folderSearch.placeholder")}
           aria-label={$t("folderSearch.placeholder")} autofocus spellcheck="false"/>
+        <button type="button" class="toggle" class:on={replacing} title={$t("folderSearch.replaceToggle")} aria-label={$t("folderSearch.replaceToggle")}
+          aria-pressed={replacing} onclick={() => { replacing = !replacing; step = "idle"; report = ""; }}><Replace size={16}/></button>
       </label>
+      {#if replacing}
+        <div class="replace">
+          <label class="search">
+            <Replace size={16}/>
+            <input type="text" bind:value={replacement} oninput={() => step = "idle"} placeholder={$t("folderSearch.replacePlaceholder")}
+              aria-label={$t("folderSearch.replacePlaceholder")} spellcheck="false"
+              onkeydown={e => { if (e.key === "Escape") { e.preventDefault(); visible = false; } }}/>
+          </label>
+          <button type="button" class="go" class:ask={step === "ask"} disabled={step === "busy" || [...searched].length < MIN_QUERY} onclick={replaceAll}>
+            {$t(step === "ask" ? "folderSearch.replaceConfirm" : "folderSearch.replaceAll")}
+          </button>
+        </div>
+        {#if step === "ask"}<p class="note warn" role="alert">{$t("folderSearch.replaceWarning", { query: searched, replacement })}</p>
+        {:else if report}<p class="note" role="status">{report}</p>{/if}
+      {/if}
     {/if}
     <div class="results" bind:this={list}>
       {#if !root}
@@ -167,6 +213,15 @@
   .search input {flex:1;min-width:0;border:none;outline:none;background:none;color:var(--ink);font:14px "Segoe UI",sans-serif}
   .search input::placeholder {color:var(--muted)}
   .search input::-webkit-search-cancel-button {display:none}
+  .toggle {flex:none;display:grid;place-items:center;width:28px;height:28px;margin-right:-6px;border-radius:7px;color:var(--muted);cursor:pointer}
+  .toggle:hover, .toggle.on {background:var(--wash);color:var(--accent)}
+  .replace {display:flex;gap:8px;margin:-4px 22px 12px}
+  .replace .search {flex:1;margin:0}
+  .go {flex:none;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:9px;color:var(--ink);font:600 13px "Segoe UI",sans-serif;cursor:pointer}
+  .go:hover:not(:disabled) {border-color:var(--accent);color:var(--accent)}
+  .go.ask {border-color:var(--rust);color:var(--rust)}
+  .go:disabled {opacity:.5;cursor:default}
+  .note {margin:-4px 22px 12px;font-size:12.5px;line-height:1.5;color:var(--muted)}
   .results {flex:1;min-height:0;overflow-y:auto;padding:4px 12px 12px;border-top:1px solid var(--line)}
   .message {margin:0;padding:15% 12% 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.6}
   section {margin-top:10px}

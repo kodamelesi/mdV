@@ -244,6 +244,10 @@
     "closeTitle": "Kapat (Esc)"
   },
   "settings": {
+    "dailyFolder": "Günlük notlar klasörü",
+    "dailyFolderHint": "Günlük Not’un notlarını tuttuğu yer; açık klasörün altında. Boşsa klasörün kendisi.",
+    "templateFolder": "Şablonlar klasörü",
+    "templateFolderHint": "Şablondan Yeni Belge buradaki belgeleri sunar. “Günlük” adlı olan her günlük notun başlangıcıdır. {{date}}, {{time}} ve {{title}} doldurulur.",
     "general": "Genel",
     "windows": "Sekmeler ve pencere",
     "reading": "Okuma",
@@ -442,6 +446,14 @@
     "allReleases": "Tüm sürümler GitHub’da"
   },
   "folderSearch": {
+    "replaceToggle": "Değiştir",
+    "replacePlaceholder": "Şununla değiştir…",
+    "replaceAll": "Tümünü değiştir",
+    "replaceConfirm": "Evet, değiştir",
+    "replaceWarning": "Klasördeki her “{query}”, büyük-küçük harf ayırmadan “{replacement}” olacak. Bu geri alınamaz.",
+    "replaceDone": "Değiştirilen: {count}, {files} belgede.",
+    "replaceNone": "Değiştirilecek bir şey yoktu.",
+    "replaceBlocked": "Önce değişikliklerinizi kaydedin: değiştirme, belgeleri diskte yeniden yazar.",
     "title": "Klasörde ara",
     "placeholder": "Tüm belgelerde ara…",
     "hint": "Klasördeki tüm Markdown belgelerinde aramak için en az iki harf yazın.",
@@ -527,5 +539,32 @@
     "bug": "Hata",
     "example": "Örnek",
     "quote": "Alıntı"
+  },
+  "rename": {
+    "title": "Yeniden Adlandır",
+    "label": "Yeni ad",
+    "action": "Yeniden adlandır",
+    "hint": "Klasörde bu belgeye verilen bağlantılar yeni ada çevrilir.",
+    "saveFirst": "Önce değişikliklerinizi kaydedin: yeniden adlandırma, buraya bağlantı veren belgeleri yeniden yazar.",
+    "exists": "Bu adda bir belge zaten var.",
+    "invalid": "Bu bir dosya adı olamaz.",
+    "needFile": "Önce belgeyi kaydedin: henüz yeniden adlandırılacak bir dosyası yok.",
+    "done": "Yeni ad: {name}.",
+    "doneLinks": "Yeni ad: {name}. Güncellenen bağlantı: {links}, {files} belgede."
+  },
+  "notes": {
+    "dailyNote": "Günlük Not",
+    "fromTemplate": "Şablondan Yeni Belge",
+    "needFolder": "Önce bir belge ya da klasör açın.",
+    "dailyTemplate": "Günlük",
+    "createFailed": "Olmadı: {err}",
+    "templatePlaceholder": "Bir şablon seçin…",
+    "noTemplates": "Henüz şablon yok. Yeni belgeleri onlardan başlatmak için “{folder}” klasörüne Markdown belgeleri koyun."
+  },
+  "tags": {
+    "title": "Etiketler",
+    "placeholder": "Bir etiket yazın…",
+    "docsPlaceholder": "#{tag} etiketli belgeler…",
+    "none": "Bu klasörde etiket yok."
   }
 }

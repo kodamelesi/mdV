@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { open } from "@tauri-apps/plugin-dialog";
   import { ArrowUp, ChevronRight, FileText, Folder, FolderOpen, FolderPlus, RefreshCw, X } from "@lucide/svelte";
@@ -6,7 +7,7 @@
   import { t } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
   import { pinnedFolders } from "$lib/stores/pinned";
-  import { treeRoot, toggleTree, key, parentFolder } from "$lib/stores/workspace";
+  import { treeRoot, treeChanges, toggleTree, key, parentFolder } from "$lib/stores/workspace";
   import { isWatchablePath, openFile } from "$lib/tauri/files";
   import { onWindowFocus } from "$lib/tauri/pinned-files";
   import { basename, stripVerbatimPrefix } from "$lib/utils/path";
@@ -38,6 +39,7 @@
     for (const folder of Object.keys(expanded)) if (expanded[folder]) void load(folder);
   }
   $effect(()=>onWindowFocus(refresh));
+  $effect(()=>{ void $treeChanges; untrack(refresh); });
 
   function changeRoot(folder:string, reveal = "") {
     treeRoot.set(folder);
