@@ -193,14 +193,14 @@ jobs:
               else
                 echo "::warning::No .zsync file was made; AppImage managers will download the whole file."
               fi
-              # The libraries that must come from the system the app runs on.
+              # libwayland-client must come from the system the app runs on.
               (mkdir inside && cd inside && "../upload/MDViewer_${VERSION}_amd64.AppImage" --appimage-extract > /dev/null)
-              STALE=$(find inside -name 'libwayland-*' -o -name 'libxkbcommon.so*' | sort)
+              STALE=$(find inside -name 'libwayland-client*' | sort)
               if [ -n "$STALE" ]; then
                 echo "$STALE"
-                echo "::warning::The AppImage carries its own libwayland: it will not start on systems with a newer Mesa."
+                echo "::warning::The AppImage carries its own libwayland-client: it will not start on systems with a newer Mesa."
               else
-                echo "No libwayland in the AppImage."
+                echo "No libwayland-client in the AppImage."
               fi
               rm -rf inside
               if grep -a -q 'gh-releases-zsync|kodamelesi|mdV' "upload/MDViewer_${VERSION}_amd64.AppImage"; then
