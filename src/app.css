@@ -1,0 +1,215 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "highlight.js/styles/github.min.css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tailwind Typography wraps blockquote paragraphs in “ ” quote glyphs by
+   default. Drop them: they aren't in the source markdown, and `>` is used for
+   callouts/notes/alerts as often as quotations, where quote marks mislead (#45).
+   Kept global (not in a scoped Svelte block) so it targets the pseudo-elements
+   without scoping quirks, and its higher specificity beats the plugin's rule. */
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: none;
+}
+
+/* An in-page link (`[text](#heading)`) jumps with the browser's own scroll,
+   which put the heading at the very top of the window, under the sticky
+   toolbar and tab row, where the toolbar's current-heading observer (it
+   watches from 80px down) never saw it. Land it just below the chrome instead
+   (`--anchor-top`, set in +page.svelte; 0 in zen mode). The split preview
+   scrolls in its own pane below the chrome, so it needs no margin. Not in
+   MarkdownRenderer's <style>, so Quick Look, which has no chrome, keeps none.
+   Any element with an id, not only headings: footnote references and notes
+   are link targets too (#187). With `html: false` every id in a document
+   comes from the renderer's own plugins. */
+article.md-content [id] {
+  scroll-margin-top: var(--anchor-top, 0px);
+}
+.split-preview article.md-content [id] {
+  scroll-margin-top: 0;
+}
+
+:root {
+  --md-max-width: 720px;
+  --md-font-size: 17px;
+  --md-line-height: 1.7;
+
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  background-color: #fafafa;
+  color: #1c1c1e;
+}
+
+html.dark {
+  background-color: #161618;
+  color: #e5e5e7;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c4;
+  border-radius: 3px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #3a3a3c;
+}
+
+/* Print / PDF export styles */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  article {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+  }
+
+  /* The page margin is enough above a document that starts with a heading. */
+  main > article:first-child > :first-child {
+    margin-top: 0 !important;
+  }
+
+  pre {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    border: 1px solid #ddd !important;
+    page-break-inside: avoid;
+  }
+
+  table { page-break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6 { page-break-after: avoid; }
+  img { max-width: 100% !important; page-break-inside: avoid; }
+
+  blockquote {
+    border-left: 3px solid #999 !important;
+    color: #333 !important;
+  }
+
+  a {
+    color: #333 !important;
+    text-decoration: underline !important;
+  }
+
+  .mermaid-diagram svg {
+    max-width: 100% !important;
+    page-break-inside: avoid;
+  }
+}
+
+/* MDViewer's paper, ink and evergreen palette. */
+:root {
+  --paper:#fbfaf6; --desk:#f1f1e9; --ink:#233d36; --muted:#66766f;
+  --accent:#216a57; --wash:#e1eee6; --line:#dedfd6; --rust:#b45a2e;
+}
+html.dark {
+  --paper:#151f20; --desk:#1c2b2a; --ink:#e3ede6; --muted:#a6b8af;
+  --accent:#93d7b9; --wash:#29443c; --line:#314443; --rust:#ffb37b;
+  color-scheme:dark;
+}
+@media screen {
+  html body .page-root, html body .page-root .editor-wrap {background:var(--paper);color:var(--ink)}
+  .page-root :focus-visible {outline:2px solid #db8551;outline-offset:-2px}
+  html body .page-root .tabbar {background:var(--desk);border-color:var(--line);box-shadow:inset 0 -1px var(--line)}
+  html body .page-root .tabbar:not(.side) {padding:4px 10px;height:44px}
+  html body .page-root .tabbar .tab {border-radius:6px;color:var(--muted);padding:6px 11px;min-height:30px}
+  html body .page-root .tabbar .tab:hover {background:var(--wash);color:var(--ink)}
+  html body .page-root .tabbar .tab.active {background:var(--paper);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px #18382e0d;border-bottom:0}
+  html body .page-root .tabbar.side .tab.active {box-shadow:inset 3px 0 var(--rust)}
+  html body .page-root .tabbar.side {padding-top:12px}
+  html body .page-root .tabbar .tab-close {color:var(--muted)}
+  html body .page-root .status-bar {background:var(--desk);color:var(--muted);border-color:var(--line);gap:9px;font-size:12px}
+  html body .page-root .status-bar .sep {color:var(--rust)}
+  html body .page-root .toc-sidebar {background:var(--paper);border:0;border-left:1px solid var(--line);box-shadow:none;border-radius:0}
+  html body .page-root .toc-header {font:600 14px "Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:var(--ink);padding:21px 16px 18px}
+  html body .page-root .toc-item {color:var(--muted);padding-block:7px;white-space:normal;overflow-wrap:anywhere}
+  html body .page-root .toc-item:is(.active,:hover) {background:var(--wash);color:var(--accent);border-color:var(--rust)}
+  html body .page-root .md-content {color:var(--ink);--tw-prose-bold:var(--ink);--tw-prose-headings:var(--ink)}
+  html body .page-root article.md-content :is(h1,h2) {font-family:Georgia,'Times New Roman',serif;letter-spacing:-.025em;font-weight:normal;color:var(--ink);line-height:1.2}
+  html body .page-root article.md-content h1 {font-size:2.35em;padding-bottom:.45em;border-bottom:1px solid var(--line)}
+  html body .page-root article.md-content h1:first-child {margin-top:.35em}
+  html body .page-root article.md-content h2 {font-size:1.68em}
+  html body .page-root article.md-content a {color:var(--accent);text-underline-offset:3px}
+  html body .page-root article.md-content blockquote {border-left:3px solid var(--rust);background:var(--desk);padding:.2em 1.3em;color:var(--ink)}
+  html body .page-root article.md-content th {background:var(--wash);color:var(--ink)}
+  html body .page-root article.md-content :is(th,td) {border-color:var(--line)}
+  html body .page-root article.md-content :not(pre)>code {background:var(--wash);color:var(--accent)}
+  html body .page-root :is(.lang-dialog,.dialog,.modal,.dropdown,.reader-controls) {background:var(--paper);border-color:var(--line);color:var(--ink);border-radius:14px}
+  html body .page-root :is(.lang-title,.dialog-title) {font:24px Georgia,serif;color:var(--ink)}
+  html body .page-root .lang-option.selected {background:var(--wash);border-color:var(--accent);color:var(--accent)}
+  html body .page-root .lang-option {border-radius:7px}
+  html body .page-root .dialog-header {background:var(--desk);border-color:var(--line)}
+  html body .page-root .settings-section .section-title {color:var(--accent)}
+  @media (max-width:600px) {
+    html body .page-root article.md-content {padding-inline:18px}
+    html body .page-root article.md-content h1 {font-size:1.85em}
+  }
+}
+
+@media screen {
+  html body .page-root .editor-wrap {background:var(--desk);border-color:var(--line)}
+  html body .page-root .editor-stack {background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+  html body .page-root .editor-gutter .gl.active {background:var(--wash);border-radius:4px}
+  html body .page-root .editor-gutter .gl.active::before {color:var(--accent)}
+  html body .page-root textarea.editor {outline:0;caret-color:var(--rust)}
+  html body .page-root .split-preview {background:var(--paper)}
+  html body .page-root .toc-sidebar {z-index:16}
+  html body .page-root .toc-nav {padding-inline:12px}
+  html body .page-root .toc-item.active {border-radius:0 7px 7px 0;font-weight:600}
+  html body .page-root .md-content > h1:first-child {position:relative;margin-top:.52em}
+  html body .page-root .md-content > h1:first-child::before {content:"";position:absolute;top:-.48em;left:0;width:42px;height:4px;border-radius:4px;background:var(--rust)}
+  html body .page-root .md-content > h2 {margin-top:1.65em}
+}
+
+/* Shared command surfaces */
+.context-panel, dialog.md-modal {
+  color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  border-radius:16px; box-shadow:0 16px 48px #08282026,0 3px 9px #08282010;
+  font:13px/1.45 "Segoe UI",sans-serif;
+}
+dialog.md-modal {margin:auto; padding:0; width:min(440px,94vw); max-height:90dvh; overflow:auto}
+dialog.md-modal::backdrop {background:#071e1b66;backdrop-filter:blur(4px)}
+.md-modal .modal-x {padding:7px;color:var(--muted);border-radius:9px;cursor:pointer}
+.md-modal .modal-x:hover {background:var(--wash);color:var(--accent)}
+.context-panel {
+  position:fixed; inset:auto; margin:0; padding:6px; z-index:70; width:max-content;
+  min-width:min(235px,95vw);max-width:min(370px,95vw);max-height:calc(100dvh - 16px);
+  overflow:auto;user-select:none;
+}
+.context-title {background:var(--desk);padding:9px 12px;margin-bottom:5px;border-radius:10px;
+  font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:285px}
+.context-panel .dropdown-item {display:flex;align-items:center;gap:11px;width:100%;padding:8px 11px;
+  min-height:35px;font:inherit;border-radius:9px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.context-panel .dropdown-item svg {color:var(--accent);flex-shrink:0}
+.context-panel .dropdown-item:is(:hover,:focus-visible):enabled {background:var(--wash);color:var(--accent);outline:none}
+.context-panel .dropdown-item:disabled {opacity:.42;cursor:default}
+.context-panel kbd,.context-panel .end-icon {margin-left:auto;padding-left:12px;color:var(--muted);font:11px Consolas,monospace}
+.context-panel .dropdown-separator {height:1px;background:var(--line);margin:5px 8px}
+@media print {.context-panel, dialog.md-modal {display:none!important}}

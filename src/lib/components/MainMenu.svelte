@@ -1,0 +1,253 @@
+<script lang="ts">
+  import { onMount, tick } from "svelte";
+  import { getCurrentWindow } from "@tauri-apps/api/window";
+  import {
+    Menu, X, Files, PenLine, PanelsTopLeft, AppWindow, Info, Settings, LogOut,
+    FilePlus2, FolderOpen, Save, SaveAll, Printer, PanelTopClose, CopyX,
+    ClipboardPaste, Undo2, Redo2, Scissors, Copy, Clipboard, Scan, Search,
+    SunMoon, Focus, Maximize, Minimize, Minus, Square, FolderTree, ListTree,
+    RefreshCw, ChevronRight, Link2, Check
+  } from "@lucide/svelte";
+  import { t, type MessageKey } from "$lib/i18n";
+  import { tabStore } from "$lib/stores/tabs";
+  import { newDocument } from "$lib/tauri/files";
+  import { treeOpen } from "$lib/stores/workspace";
+  import { tocVisible, tocEntries } from "$lib/stores/toc";
+  import { showToast } from "$lib/stores/toast";
+  import mark from "$lib/assets/mark.svg";
+
+  type Action = () => unknown;
+  type Item = {
+    label: MessageKey; icon: typeof Files; run: Action;
+    keys?: string; disabled?: boolean; divider?: boolean; checked?: boolean;
+  };
+  let { onOpen, onUrl, onPaste, onSave, onOpenSettings, showTree, showOutline,
+    closeOthers, dirty, isEditing, hasDocument }: {
+    onOpen: Action; onUrl: Action; onPaste: Action; onSave: Action; onOpenSettings: Action;
+    showTree: Action; showOutline: Action; closeOthers: Action;
+    dirty: boolean; isEditing: boolean; hasDocument: boolean;
+  } = $props();
+
+  const app = getCurrentWindow();
+  const { tabs } = tabStore;
+  let visible = $state(false);
+  let keyboard = $state(false);
+  let section = $state(0);
+  let trigger: HTMLButtonElement;
+  let panel = $state<HTMLDivElement>();
+  let fullscreen = $state(false);
+  let maximized = $state(false);
+  let previous: HTMLElement | null = null;
+  let range: Range | null = null;
+
+  // Use the same guarded command handlers as the desktop accelerators.
+  type Command = "save_as" | "print" | "close_tab" | "close_all_tabs" | "undo" | "redo" |
+    "find" | "toggle_theme" | "zen" | "about" | "check_updates" | "quit";
+  function command(name: Command): Action {
+    return () => (window as unknown as Record<string, Action>)["__mdhero_" + name]();
+  }
+  async function edit(action: "copy" | "cut" | "paste" | "selectAll") {
+    const editor = document.querySelector<HTMLTextAreaElement>("textarea.editor");
+    if (editor) editor.focus({preventScroll:true});
+    if (action === "paste" && editor) {
+      const text = await navigator.clipboard.readText();
+      if (text && editor.isConnected && document.activeElement === editor)
+        document.execCommand("insertText", false, text);
+    } else if (action === "selectAll" && !editor) {
+      const article = document.querySelector("article.md-content, .raw-source");
+      if (article) window.getSelection()?.selectAllChildren(article);
+    } else {
+      document.execCommand(action);
+    }
+  }
+
+  const groups = [
+    { label:"menu.file", icon:Files }, { label:"menu.edit", icon:PenLine },
+    { label:"menu.view", icon:PanelsTopLeft }, { label:"menu.window", icon:AppWindow },
+    { label:"workspace.help", icon:Info }
+  ] as const;
+  const commands = $derived<Item[][]>([
+    [
+      {label:"empty.newDocument",icon:FilePlus2,keys:"Ctrl+T",run:()=>newDocument()},
+      {label:"empty.openFile",icon:FolderOpen,keys:"Ctrl+O",run:onOpen},
+      {label:"empty.openUrl",icon:Link2,run:onUrl},
+      {label:"menu.pasteMarkdown",icon:ClipboardPaste,keys:"Ctrl+Shift+V",run:onPaste},
+      {label:"common.save",icon:Save,keys:"Ctrl+S",run:onSave,disabled:!dirty,divider:true},
+      {label:"menu.saveAs",icon:SaveAll,keys:"Ctrl+Shift+S",run:command("save_as"),disabled:!hasDocument},
+      {label:"menu.print",icon:Printer,keys:"Ctrl+P",run:command("print"),disabled:!hasDocument || isEditing},
+      {label:"menu.closeTab",icon:PanelTopClose,keys:"Ctrl+W",run:command("close_tab"),disabled:!hasDocument,divider:true},
+      {label:"menu.closeAllTabs",icon:CopyX,run:command("close_all_tabs"),disabled:!$tabs.length}
+    ],[
+      {label:"menu.undo",icon:Undo2,keys:"Ctrl+Z",run:command("undo"),disabled:!isEditing},
+      {label:"menu.redo",icon:Redo2,keys:"Ctrl+Y",run:command("redo"),disabled:!isEditing},
+      {label:"menu.cut",icon:Scissors,keys:"Ctrl+X",run:()=>edit("cut"),disabled:!isEditing,divider:true},
+      {label:"menu.copy",icon:Copy,keys:"Ctrl+C",run:()=>edit("copy"),disabled:!hasDocument},
+      {label:"menu.paste",icon:Clipboard,keys:"Ctrl+V",run:()=>edit("paste"),disabled:!isEditing},
+      {label:"menu.selectAll",icon:Scan,keys:"Ctrl+A",run:()=>edit("selectAll"),disabled:!hasDocument},
+      {label:"menu.find",icon:Search,keys:"Ctrl+F",run:command("find"),disabled:!hasDocument,divider:true}
+    ],[
+      {label:"workspace.files",icon:FolderTree,run:showTree,checked:$treeOpen,disabled:!hasDocument},
+      {label:"workspace.outline",icon:ListTree,run:showOutline,checked:$tocVisible,disabled:!hasDocument || !$tocEntries.length},
+      {label:"menu.toggleTheme",icon:SunMoon,keys:"Ctrl+Shift+T",run:command("toggle_theme"),divider:true},
+      {label:"menu.zenMode",icon:Focus,keys:"Ctrl+Shift+F",run:command("zen"),disabled:!hasDocument},
+      {label:fullscreen?"workspace.exitFull":"menu.fullscreen",icon:fullscreen?Minimize:Maximize,run:()=>app.setFullscreen(!fullscreen)}
+    ],[
+      {label:"menu.minimize",icon:Minus,run:()=>app.minimize()},
+      {label:maximized?"workspace.restore":"menu.maximize",icon:Square,run:()=>app.toggleMaximize()},
+      {label:"common.close",icon:X,run:()=>app.close(),divider:true}
+    ],[
+      {label:"menu.about",icon:Info,run:command("about")},
+      {label:"menu.checkUpdates",icon:RefreshCw,run:command("check_updates")}
+    ]
+  ]);
+
+  function dismiss(restore = false) {
+    clearTimeout(hover);
+    visible = false;
+    if (restore) (previous?.isConnected ? previous : trigger).focus({preventScroll:true});
+  }
+  async function toggle(event:MouseEvent) {
+    if (visible) { dismiss(true); return; }
+    closeOthers();
+    previous = document.activeElement as HTMLElement;
+    const selection = window.getSelection();
+    range = selection?.rangeCount && !selection.isCollapsed ? selection.getRangeAt(0).cloneRange() : null;
+    section = 0;
+    visible = true;
+    void app.isFullscreen().then(v=>fullscreen=v);
+    void app.isMaximized().then(v=>maximized=v);
+    await tick();
+    if (!visible) return;
+    keyboard = event.detail === 0;
+    panel?.querySelector<HTMLButtonElement>(".category")?.focus({preventScroll:true});
+  }
+  async function execute(run:Action) {
+    dismiss(true);
+    const editor = document.querySelector<HTMLTextAreaElement>("textarea.editor");
+    if (section === 1 && editor) editor.focus({preventScroll:true});
+    else if (range && range.commonAncestorContainer.isConnected) {
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    try { await run(); } catch { showToast($t("common.copyFailed")); }
+  }
+  // A diagonal pointer path from the rail to a command crosses other rows.
+  // Switch only when the pointer actually rests on one of them.
+  let hover: ReturnType<typeof setTimeout>;
+  function preview(event:PointerEvent,index:number) {
+    if (event.pointerType !== "mouse") return;
+    clearTimeout(hover);
+    hover = setTimeout(()=>choose(index),160);
+  }
+  function choose(index:number) {
+    clearTimeout(hover);
+    section=index;
+    panel?.querySelector(".commands")?.scrollTo(0,0);
+  }
+  function keydown(event:KeyboardEvent) {
+    if (!visible || !panel) return;
+    const key = event.key;
+    if (key === "Escape") {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      dismiss(true);
+      return;
+    }
+    if (key === "Tab") keyboard = true;
+    if (event.ctrlKey || event.altKey || event.metaKey) {dismiss(true);return;}
+    if (!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight","Home","End"].includes(key)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    keyboard = true;
+    const inCommands = !!panel.querySelector(".commands :focus");
+    const right = key === "ArrowRight" || (inCommands && key !== "ArrowLeft");
+    const buttons = Array.from(panel.querySelectorAll<HTMLButtonElement>(right ? ".commands button:enabled" : ".rail button"));
+    if (!buttons.length) return;
+    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    let next = key==="End" ? buttons.length-1 : key==="ArrowLeft" ? section : 0;
+    if (key==="ArrowUp" || key==="ArrowDown") next=(current + (key==="ArrowUp" ? -1 : 1) + buttons.length)%buttons.length;
+    buttons[next].focus();
+    if (!right && next < groups.length) choose(next);
+  }
+  onMount(()=>{
+    function outside(event:Event) {
+      if (visible && event.target instanceof Node && !panel?.contains(event.target) && !trigger.contains(event.target)) dismiss();
+    }
+    window.addEventListener("keydown",keydown,true);
+    window.addEventListener("pointerdown",outside,true);
+    window.addEventListener("focusin",outside,true);
+    return ()=>{
+      clearTimeout(hover);
+      window.removeEventListener("keydown",keydown,true);
+      window.removeEventListener("pointerdown",outside,true);
+      window.removeEventListener("focusin",outside,true);
+    };
+  });
+</script>
+
+<svelte:window onblur={()=>dismiss()}/>
+<button bind:this={trigger} class="main-menu" class:opened={visible} title={$t("workspace.menu")}
+  aria-haspopup="dialog" aria-expanded={visible} onmousedown={e=>e.preventDefault()} onclick={toggle}>
+  {#if visible}<X size={18}/>{:else}<Menu size={18}/>{/if}
+</button>
+{#if visible}
+  <div bind:this={panel} class="main-panel" class:keyboard role="dialog" aria-label={$t("workspace.menu")} data-tauri-drag-region="false">
+    <div class="rail">
+      <div class="identity"><img src={mark} alt="" width="27" height="27"/> MDViewer</div>
+      {#each groups as group,i}
+        <button class="category" class:chosen={section===i} aria-pressed={section===i}
+          onclick={()=>choose(i)} onpointerenter={e=>preview(e,i)} onpointerleave={()=>clearTimeout(hover)}>
+          <group.icon size={16}/>{$t(group.label)}
+          {#if section===i}<ChevronRight size={14} class="arrow"/>{/if}
+        </button>
+      {/each}
+      <div class="spacer"></div>
+      <button onclick={()=>execute(onOpenSettings)}><Settings size={16}/>{$t("toolbar.settingsAria")}</button>
+      <button class="quit" onclick={()=>execute(command("quit"))}><LogOut size={16}/>{$t("workspace.exit")}</button>
+    </div>
+    <div class="commands">
+      {#each commands[section] as item (item.label)}
+        {#if item.divider}<hr/>{/if}
+        <button disabled={item.disabled} onclick={()=>execute(item.run)}>
+          <item.icon size={16}/><span>{$t(item.label)}</span>
+          {#if item.keys}<kbd>{item.keys}</kbd>{:else if item.checked}<Check size={15}/>{/if}
+        </button>
+      {/each}
+    </div>
+  </div>
+{/if}
+
+<style>
+  button {display:flex;align-items:center;gap:10px;padding:0 11px;min-height:35px;width:100%;border-radius:8px;color:inherit;font-weight:500;text-align:left;cursor:pointer;transition:background .12s}
+  button :global(svg) {flex:none}
+  .main-menu {justify-content:center;width:31px;min-height:31px;margin-right:2px;padding:0;flex:none}
+  .main-menu:hover,.main-menu.opened {background:color-mix(in srgb,currentColor 13%,transparent)}
+  .main-panel {position:absolute;top:calc(100% + 5px);left:8px;display:grid;grid-template-columns:145px minmax(0,1fr);width:min(466px,calc(100vw - 16px));height:min(372px,calc(100dvh - 60px));overflow:hidden;background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:16px;box-shadow:0 16px 48px #08282026,0 3px 9px #08282010;font:13px "Segoe UI",sans-serif;z-index:3}
+  :global(html.dark) .main-panel {box-shadow:0 18px 48px #0007}
+  .main-panel:not(.keyboard) button:focus-visible {outline:none}
+  .rail,.commands {overflow-y:auto;min-height:0;padding:10px}
+  .rail {display:flex;flex-direction:column;gap:3px;background:var(--desk);border-right:1px solid var(--line)}
+  .identity {display:flex;align-items:center;gap:7px;padding:6px 4px 12px;font:bold 16px Georgia,serif;letter-spacing:-.5px}
+  .rail button {flex-shrink:0}
+  .rail :global(.arrow) {margin-left:auto}
+  .rail button.chosen {background:#1b5446;color:white}
+  :global(html.dark) .rail button.chosen {background:var(--wash);color:var(--accent)}
+  .spacer {flex:1;min-height:6px;border-bottom:1px solid var(--line);margin:0 5px 4px}
+  .commands button {min-height:36px}
+  .commands span {flex:1}
+  .commands :global(svg) {color:var(--accent)}
+  button:disabled {opacity:.43;cursor:default}
+  .commands button:hover:enabled,.rail button:hover:not(.chosen) {background:var(--wash);color:var(--accent)}
+  .rail .quit:hover:not(.chosen) {color:var(--rust)}
+  kbd {font:11px Consolas,monospace;color:var(--muted);white-space:nowrap}
+  hr {border-color:var(--line);margin:6px 10px}
+  @media(max-width:500px) {
+    .main-panel {grid-template-columns:125px minmax(0,1fr)}
+    .rail,.commands {padding:6px}
+    button {padding:0 7px;gap:7px}
+    kbd {display:none}
+    .main-menu {width:25px}
+  }
+  @media print {.main-panel,.main-menu {display:none}}
+</style>
