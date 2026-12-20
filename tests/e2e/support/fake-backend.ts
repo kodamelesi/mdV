@@ -53,6 +53,7 @@ export function installFakeBackend(seed: FakeSeed): void {
   let clock = files.size;
   const touch = (path: string) => modified.set(path, ++clock);
   const saveAnswers = [...(seed.saveAnswers ?? [])];
+  const openAnswers: (string | null)[] = [];
   const calls: { cmd: string; args: any }[] = [];
   const unknown: string[] = [];
   const watched = new Set<string>();
@@ -263,7 +264,7 @@ export function installFakeBackend(seed: FakeSeed): void {
       return null;
     },
     "plugin:dialog|save": () => (saveAnswers.length ? saveAnswers.shift() : null),
-    "plugin:dialog|open": () => null,
+    "plugin:dialog|open": () => (openAnswers.length ? openAnswers.shift() : null),
     // The two unsaved-changes prompts: "Cancel" is the safe answer.
     "plugin:dialog|message": () => "Cancel",
     "plugin:dialog|ask": () => false,
@@ -307,6 +308,7 @@ export function installFakeBackend(seed: FakeSeed): void {
     unknown: () => [...new Set(unknown)],
     watched: () => [...watched],
     queueSave: (answer: string | null) => saveAnswers.push(answer),
+    queueOpen: (answer: string | null) => openAnswers.push(answer),
     emit,
   };
 }

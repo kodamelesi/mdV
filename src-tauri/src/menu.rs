@@ -154,6 +154,7 @@ pub fn create_menu_with<R: Runtime>(
         &[
             &item("new_document", "empty.newDocument", "New Document")?,
             &item("open", "menu.open", "Open...")?,
+            &item("open_folder", "workspace.folder", "Open Folder")?,
             &item("quick_open", "quickOpen.title", "Go to File…")?,
             &item("open_url", "empty.openUrl", "Open URL...")?,
             &item("paste_md", "menu.pasteMarkdown", "Paste Markdown...")?,

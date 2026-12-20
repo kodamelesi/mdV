@@ -54,6 +54,8 @@ export const fake = {
   watched: (page: Page) => page.evaluate(() => (window as any).__fake.watched() as string[]),
   queueSave: (page: Page, answer: string | null) =>
     page.evaluate((a) => (window as any).__fake.queueSave(a), answer),
+  queueOpen: (page: Page, answer: string | null) =>
+    page.evaluate((a) => (window as any).__fake.queueOpen(a), answer),
   setFile: (page: Page, path: string, content: string) =>
     page.evaluate(([p, c]) => (window as any).__fake.setFile(p, c), [path, content] as const),
   emit: (page: Page, event: string, payload: unknown) =>

@@ -7,7 +7,7 @@
   import { t } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
   import { pinnedFolders } from "$lib/stores/pinned";
-  import { treeRoot, treeChanges, toggleTree, key, parentFolder } from "$lib/stores/workspace";
+  import { treeRoot, treeChanges, rootRequest, toggleTree, key, parentFolder } from "$lib/stores/workspace";
   import { isWatchablePath, openFile } from "$lib/tauri/files";
   import { onWindowFocus } from "$lib/tauri/pinned-files";
   import { basename, stripVerbatimPrefix } from "$lib/utils/path";
@@ -69,6 +69,14 @@
       changeRoot(inside || !local ? root || get(pinnedFolders)[0] || "" : parentFolder(current),local ? current : "");
     }
     previous = current;
+  });
+  // Open Folder in the File menu. Declared after the effect above, so a panel
+  // that the command has just opened ends up at the picked folder.
+  $effect(()=>{
+    const folder = $rootRequest;
+    if (!folder) return;
+    untrack(()=>changeRoot(folder));
+    rootRequest.set("");
   });
   async function choose() {
     const folder = await open({directory:true,multiple:false});

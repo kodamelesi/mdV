@@ -2,7 +2,7 @@
   import { onMount, tick } from "svelte";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import {
-    Menu, X, Files, PenLine, PanelsTopLeft, AppWindow, Info, Settings, LogOut,
+    Menu, X, Files, PenLine, PanelsTopLeft, AppWindow, Info, Settings, LogOut, FolderPlus,
     FilePlus2, FolderOpen, Save, SaveAll, Printer, PanelTopClose, CopyX,
     ClipboardPaste, Undo2, Redo2, Scissors, Copy, Clipboard, Scan, Search,
     SunMoon, Focus, Maximize, Minimize, Minus, Square, FolderTree, ListTree,
@@ -11,7 +11,7 @@
   import { t, type MessageKey } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
   import { newDocument } from "$lib/tauri/files";
-  import { treeOpen } from "$lib/stores/workspace";
+  import { treeOpen, treeRoot } from "$lib/stores/workspace";
   import { tocVisible, outlineHasContent } from "$lib/stores/toc";
   import { shortcuts } from "$lib/shortcuts";
   import { showToast } from "$lib/stores/toast";
@@ -75,6 +75,7 @@
     [
       {label:"empty.newDocument",icon:FilePlus2,keys:$shortcuts.new_document,run:()=>newDocument()},
       {label:"empty.openFile",icon:FolderOpen,keys:$shortcuts.open,run:onOpen},
+      {label:"workspace.folder",icon:FolderPlus,keys:$shortcuts.open_folder,run:menu("open_folder")},
       {label:"quickOpen.title",icon:FileSearch,keys:$shortcuts.quick_open,run:command("quick_open")},
       {label:"empty.openUrl",icon:Link2,run:onUrl},
       {label:"notes.dailyNote",icon:CalendarDays,keys:$shortcuts.daily_note,run:menu("daily_note"),divider:true},
@@ -99,7 +100,7 @@
       {label:"menu.find",icon:Search,keys:$shortcuts.find,run:command("find"),disabled:!hasDocument,divider:true},
       {label:"folderSearch.title",icon:FolderSearch,keys:$shortcuts.folder_search,run:command("folder_search")}
     ],[
-      {label:"workspace.files",icon:FolderTree,keys:$shortcuts.files,run:showTree,checked:$treeOpen,disabled:!hasDocument},
+      {label:"workspace.files",icon:FolderTree,keys:$shortcuts.files,run:showTree,checked:$treeOpen,disabled:!hasDocument && !$treeRoot},
       {label:"workspace.outline",icon:ListTree,keys:$shortcuts.outline,run:showOutline,checked:$tocVisible,disabled:!hasDocument || !$outlineHasContent},
       {label:"graph.title",icon:Waypoints,keys:$shortcuts.graph,run:command("graph")},
       {label:"tags.title",icon:Hash,keys:$shortcuts.tags,run:menu("tags")},

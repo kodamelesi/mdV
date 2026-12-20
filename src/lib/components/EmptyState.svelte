@@ -104,6 +104,7 @@
       <h1>{$t('empty.workspace')}</h1>
       <div class="start">
         <button onclick={openFileDialog}><FolderOpen size={17}/>{$t('empty.openFile')}</button>
+        <button onclick={() => (window as unknown as { __mdhero_menu: (id: string) => void }).__mdhero_menu("open_folder")}><FolderPlus size={17}/>{$t('workspace.folder')}</button>
         <button onclick={() => newDocument()}><Plus size={17}/>{$t('empty.newDocument')}</button>
       </div>
     </div>

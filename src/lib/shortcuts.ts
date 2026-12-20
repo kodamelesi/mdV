@@ -12,7 +12,7 @@ import { derived, writable } from "svelte/store";
 import { isMac } from "./utils/platform";
 
 export type CommandId =
-  | "new_document" | "open" | "paste_md" | "save" | "save_as" | "export_html" | "print" | "close_tab" | "quit"
+  | "new_document" | "open" | "open_folder" | "paste_md" | "save" | "save_as" | "export_html" | "print" | "close_tab" | "quit"
   | "toggle_edit" | "toggle_raw" | "find" | "folder_search"
   | "files" | "outline" | "graph" | "toggle_theme" | "zen" | "zoom_in" | "zoom_out" | "zoom_reset"
   | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open" | "rename" | "daily_note" | "from_template" | "tags"
@@ -32,6 +32,7 @@ export interface ShortcutCommand {
 export const COMMANDS: ShortcutCommand[] = [
   { id: "new_document", group: "file", label: "empty.newDocument", keys: "Ctrl+T" },
   { id: "open", group: "file", label: "empty.openFile", keys: "Ctrl+O" },
+  { id: "open_folder", group: "file", label: "workspace.folder", keys: "" },
   { id: "quick_open", group: "file", label: "quickOpen.title", keys: "Ctrl+G" },
   { id: "paste_md", group: "file", label: "menu.pasteMarkdown", keys: "Ctrl+Shift+V" },
   { id: "save", group: "file", label: "common.save", keys: "Ctrl+S" },

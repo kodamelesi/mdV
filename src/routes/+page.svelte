@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
+  import { open as pickFolder } from "@tauri-apps/plugin-dialog";
   import { printPage } from "$lib/tauri/print";
   import { document as docStore } from "$lib/stores/document";
   import { tabStore, HOME_TAB_ID, type Tab } from "$lib/stores/tabs";
@@ -35,7 +36,7 @@
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { invoke } from "@tauri-apps/api/core";
   import FileTree from "$lib/components/FileTree.svelte";
-  import { treeOpen, toggleTree, treeRoot, treeChanged } from "$lib/stores/workspace";
+  import { treeOpen, toggleTree, treeRoot, treeChanged, rootRequest } from "$lib/stores/workspace";
   import { sourceHeadings, renderedHeadings, toggleToc, tocVisible, outlineHasContent } from "$lib/stores/toc";
   import Toolbar from "$lib/components/Toolbar.svelte";
   import MarkdownRenderer from "$lib/components/MarkdownRenderer.svelte";
@@ -246,7 +247,9 @@
 
   let viewport = $state(1024);
   const navigation = $derived(!!activeTab && !zenMode && !presenting);
-  const treeShown = $derived(navigation && $treeOpen);
+  // Files also shows with no document open, once a folder has been picked
+  // (Open Folder), so that a folder can be the way into the app.
+  const treeShown = $derived(!zenMode && !presenting && $treeOpen && (!!activeTab || !!$treeRoot));
   const tocShown = $derived(navigation && $tocVisible && $outlineHasContent);
   const sideWidth = $derived(zenMode ? 0 : sideTabsWidth($settings));
   const treeWidth = $derived(Math.max(198, Math.min(264, Math.round(viewport * .19))));
@@ -272,6 +275,15 @@
     if (!$treeOpen && narrow && tocShown) toggleToc();
     toggleTree();
   }
+  /** Open Folder: asks for a folder and shows it in Files. */
+  async function openFolder() {
+    const folder = await pickFolder({ directory: true, multiple: false });
+    if (typeof folder !== "string") return;
+    // Set here too: with no document open the panel only shows once it has a folder.
+    treeRoot.set(folder);
+    if (!$treeOpen) showTree();
+    rootRequest.set(folder);
+  }
   function showOutline() {
     if (!$tocVisible && narrow && treeShown) toggleTree();
     toggleToc();
@@ -293,7 +305,9 @@
     const width = zenMode ? 0 : sideTabsWidth($settings);
     const root = document.documentElement;
     root.style.setProperty("--tabs-w", `${width}px`);
-    const chrome = width > 0 ? SIDE_TABS_CHROME : TOP_TABS_CHROME;
+    // With no tab open there is no tab row either (the TabBar below is not
+    // drawn), so Files on the start page begins right under the toolbar.
+    const chrome = width > 0 || !$tabs.length ? SIDE_TABS_CHROME : TOP_TABS_CHROME;
     root.style.setProperty("--chrome-top", `${chrome}px`);
     // Where an in-page link (#heading) should land: below the chrome, or at
     // the very top in zen mode, which removes the toolbar and tab row
@@ -1304,7 +1318,8 @@
       case "toggle_raw": handleRawToggle(); break;
       case "find": if (activeTab) searchVisible = !searchVisible; break;
       case "folder_search": if (!anyModalVisible) { folderSearchQuery = ""; folderSearchVisible = true; } break;
-      case "files": if (activeTab) showTree(); break;
+      case "files": if (activeTab || $treeRoot) showTree(); break;
+      case "open_folder": if (!anyModalVisible) void openFolder(); break;
       case "outline": if (activeTab && $outlineHasContent) showOutline(); break;
       case "graph": if (!anyModalVisible) graphVisible = true; break;
       case "toggle_theme": themeMode.update((m) => cycleTheme(m)); break;
@@ -1777,8 +1792,8 @@
     {#if $tabs.length || $settings.tabsPosition === "side"}<TabBar onCloseTab={handleCloseTab} onCloseTabs={closeTabs} />{/if}
   {/if}
   <DropZone />
-  {#if treeShown && activeTab}
-    <FileTree path={activeTab.filePath} overlay={treeOverlay}/>
+  {#if treeShown}
+    <FileTree path={activeTab?.filePath ?? ""} overlay={treeOverlay}/>
   {/if}
   {#if tocShown}
     <TableOfContents mode={currentMode} overlay={tocOverlay} {leftSpace} onOpen={(path) => openFile(path)}/>

@@ -6,6 +6,8 @@ export const treeRoot = writable("");
 /** Counts up when the app itself changed the folder (a rename, a new note): Files lists it again. */
 export const treeChanges = writable(0);
 export const treeChanged = () => treeChanges.update((n) => n + 1);
+/** A folder the user picked from the menu: Files makes it its root and empties this. */
+export const rootRequest = writable("");
 export function toggleTree() {
   treeOpen.update(open => {
     localStorage.setItem("mdv.tree", String(!open));
