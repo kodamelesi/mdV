@@ -69,11 +69,11 @@
   .banner {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
+    gap: 12px;
+    padding: 12px 14px;
     background: var(--wash);
-    border: 1px solid #A5F3FC;
-    border-radius: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
     color: var(--accent);
   }
   :global(html.dark) .banner {
@@ -108,12 +108,12 @@
   }
 
   .banner-title {
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 600;
   }
 
   .banner-notes {
-    font-size: 11px;
+    font-size: 12px;
     opacity: 0.75;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -128,11 +128,11 @@
   }
 
   .banner-btn {
-    padding: 5px 10px;
-    font-size: 11px;
-    font-weight: 500;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
     border: none;
-    border-radius: 6px;
+    border-radius: 9px;
     cursor: pointer;
     transition: background 0.12s, color 0.12s;
     white-space: nowrap;
@@ -140,13 +140,15 @@
     color: inherit;
   }
 
+  /* Dark green with white text in the light theme; the dark theme's accent is
+     a light green, so the text on it is dark. */
   .banner-btn.primary {
-    background: var(--accent);
-    color: white;
+    background: #1b5446;
+    color: #fff;
   }
-  .banner-btn.primary:hover { background: var(--accent); }
-  :global(html.dark) .banner-btn.primary { background: var(--accent); }
-  :global(html.dark) .banner-btn.primary:hover { background: var(--accent); color: #0C4A6E; }
+  .banner-btn.primary:hover { background: #164639; }
+  :global(html.dark) .banner-btn.primary { background: var(--accent); color: #0f1f1b; }
+  :global(html.dark) .banner-btn.primary:hover { filter: brightness(1.08); }
 
   .banner-btn.link { text-decoration: underline; opacity: 0.85; }
   .banner-btn.link:hover { opacity: 1; }

@@ -51,27 +51,29 @@
 {/if}
 
 <style>
+  /* The app's own surface (paper, 16px corners, the dialogs' shadow), big
+     enough to be noticed: it is the only sign that an update is waiting. */
   .update-toast {
     position: fixed;
-    bottom: 48px;
-    right: 16px;
+    bottom: 44px;
+    right: 20px;
     z-index: 100;
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    background: white;
-    border: 1px solid #e5e5ea;
-    border-radius: 10px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06);
-    font-size: 12px;
+    flex-direction: column;
+    gap: 14px;
+    width: min(380px, calc(100vw - 40px));
+    padding: 16px 16px 14px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 16px 48px #08282026, 0 3px 9px #08282010;
+    font: 14px "Segoe UI", system-ui, sans-serif;
     animation: slideUp 0.3s ease-out;
   }
 
   :global(html.dark) .update-toast {
-    background: #2c2c2e;
-    border-color: #3a3a3c;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    box-shadow: 0 18px 48px #0007;
   }
 
   @keyframes slideUp {
@@ -82,61 +84,76 @@
   .update-content {
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: #1c1c1e;
-  }
-
-  :global(html.dark) .update-content {
-    color: #e5e5e7;
+    gap: 12px;
   }
 
   .update-content svg {
+    box-sizing: content-box;
+    width: 18px;
+    height: 18px;
+    padding: 9px;
+    border-radius: 50%;
+    background: var(--wash);
     color: var(--accent);
     flex-shrink: 0;
   }
 
   .update-text {
-    white-space: nowrap;
+    font-weight: 600;
+    line-height: 1.35;
   }
 
   .update-actions {
     display: flex;
-    gap: 4px;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .update-actions:empty {
+    display: none;
   }
 
   .update-btn {
-    padding: 4px 12px;
-    font-size: 11px;
-    font-weight: 500;
-    border: none;
-    border-radius: 6px;
+    padding: 8px 16px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 9px;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: background 0.15s, border-color 0.15s;
     white-space: nowrap;
   }
 
+  /* Dark green with white text in the light theme. In the dark theme the
+     accent is a light green, so the text on it is dark. */
   .update-btn.download {
-    background: var(--accent);
-    color: white;
+    background: #1b5446;
+    color: #fff;
   }
 
   .update-btn.download:hover {
+    background: #164639;
+  }
+
+  :global(html.dark) .update-btn.download {
     background: var(--accent);
+    color: #0f1f1b;
+  }
+
+  :global(html.dark) .update-btn.download:hover {
+    filter: brightness(1.08);
   }
 
   .update-btn.dismiss {
     background: transparent;
-    color: #8e8e93;
+    border-color: var(--line);
+    color: var(--ink);
   }
 
   .update-btn.dismiss:hover {
-    background: #f2f2f7;
-    color: #636366;
-  }
-
-  :global(html.dark) .update-btn.dismiss:hover {
-    background: #3a3a3c;
-    color: #aeaeb2;
+    background: var(--wash);
+    color: var(--accent);
   }
 
   @media print {

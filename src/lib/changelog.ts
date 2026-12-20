@@ -16,6 +16,20 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.9.1",
+    date: "2026-12-20",
+    notes: {
+      en: [
+        "The update notice is easy to see: a larger card at the bottom right with readable buttons. In the dark theme the “Update now” button had white text on light green.",
+        "The update bar on the home tab has the same fix and larger text.",
+      ],
+      tr: [
+        "Güncelleme bildirimi artık kolay görülüyor: sağ altta daha büyük bir kart ve okunur düğmeler. Koyu temada “Şimdi güncelle” düğmesi açık yeşil üstüne beyaz yazıyordu.",
+        "Ana sayfadaki güncelleme şeridinde de aynı düzeltme yapıldı, yazılar büyütüldü.",
+      ],
+    },
+  },
+  {
     version: "0.9.0",
     date: "2026-12-20",
     notes: {
