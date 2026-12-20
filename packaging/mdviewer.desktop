@@ -1,5 +1,5 @@
 [Desktop Entry]
-Categories={{categories}}
+Categories=Office;Utility;TextEditor;
 {{#if comment}}
 Comment={{comment}}
 {{/if}}
