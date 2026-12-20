@@ -68,7 +68,7 @@ Son sürüm [Releases](https://github.com/kodamelesi/mdV/releases/latest) sayfas
 - `MDViewer_<sürüm>_x64-setup.exe` uygulamayı kurar ve `.md`, `.markdown`, `.mdown`, `.mkd` dosyalarını MDViewer ile ilişkilendirir.
 - `MDViewer-portable.zip` kurulum gerektirmez; içindeki `MDViewer.exe` doğrudan çalışır.
 - `MDViewer_<sürüm>_macos-universal.dmg` macOS içindir (Apple Silicon ve Intel). Açıp MDViewer'ı Uygulamalar klasörüne sürükleyin.
-- `MDViewer_<sürüm>_amd64.AppImage` ve `MDViewer_<sürüm>_amd64.deb` Linux içindir (x86-64). AppImage'ı çalıştırılabilir yapıp açın (`chmod +x`); `.deb` Debian ve Ubuntu'da `sudo apt install ./MDViewer_<sürüm>_amd64.deb` ile kurulur. Linux sürümü yenidir ve gerçek bir makinede henüz denenmedi; kendiliğinden güncelleme yalnızca AppImage'da çalışır.
+- `MDViewer_<sürüm>_amd64.AppImage` ve `MDViewer_<sürüm>_amd64.deb` Linux içindir (x86-64). AppImage'ı çalıştırılabilir yapıp açın (`chmod +x`); `.deb` Debian ve Ubuntu'da `sudo apt install ./MDViewer_<sürüm>_amd64.deb` ile kurulur. Linux sürümü Ubuntu 26.04'te denendi. İkisi de kendiliğinden güncellenir; `.deb` kurulumu güncellerken yönetici parolası sorar.
 
 macOS'te Homebrew ile de kurulabilir; bu yol aşağıdaki "ilk açılış" adımını da kendisi halleder:
 

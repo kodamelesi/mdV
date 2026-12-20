@@ -68,7 +68,7 @@ The latest version is on the [Releases](https://github.com/kodamelesi/mdV/releas
 - `MDViewer_<version>_x64-setup.exe` installs the app and associates `.md`, `.markdown`, `.mdown` and `.mkd` files with MDViewer.
 - `MDViewer-portable.zip` needs no installation; run the `MDViewer.exe` inside it.
 - `MDViewer_<version>_macos-universal.dmg` is for macOS (Apple Silicon and Intel). Open it and drag MDViewer to the Applications folder.
-- `MDViewer_<version>_amd64.AppImage` and `MDViewer_<version>_amd64.deb` are for Linux (x86-64). Make the AppImage executable and run it (`chmod +x`); the `.deb` installs on Debian and Ubuntu with `sudo apt install ./MDViewer_<version>_amd64.deb`. The Linux version is new and has not been tried on a real machine yet; only the AppImage updates itself.
+- `MDViewer_<version>_amd64.AppImage` and `MDViewer_<version>_amd64.deb` are for Linux (x86-64). Make the AppImage executable and run it (`chmod +x`); the `.deb` installs on Debian and Ubuntu with `sudo apt install ./MDViewer_<version>_amd64.deb`. The Linux version has been tried on Ubuntu 26.04. Both update themselves; an install from the `.deb` asks for the administrator password when it does.
 
 On macOS it can also be installed with Homebrew, which takes care of the "first launch" step below as well:
 

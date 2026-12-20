@@ -18,9 +18,8 @@
 # Needs the repository secret TAURI_SIGNING_PRIVATE_KEY, the key the updater
 # trusts (and TAURI_SIGNING_PRIVATE_KEY_PASSWORD if the key has one).
 #
-# Windows and macOS must build for a release to be published. Linux is new and
-# nobody has tried it on a real machine yet: if it fails, the release goes out
-# without it.
+# Windows and macOS must build for a release to be published. If Linux fails,
+# the release goes out without it.
 name: Release
 
 on:
