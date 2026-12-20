@@ -143,7 +143,12 @@ jobs:
               # not use any of this.
               export LDAI_UPDATE_INFORMATION="gh-releases-zsync|kodamelesi|mdV|latest|MDViewer_*_amd64.AppImage.zsync"
               export LINUXDEPLOY_OUTPUT_VERSION="$VERSION"
-              pnpm tauri build --bundles appimage,deb --config '{"bundle":{"createUpdaterArtifacts":true}}' ;;
+              # A newer bundler than the project's own, for Linux alone: up to
+              # 2.11 it put the build machine's libwayland into the AppImage,
+              # and the web view then died on systems with a newer Mesa
+              # ("Could not create default EGL display"), leaving the window
+              # empty (tauri-apps/tauri#15976).
+              pnpm dlx @tauri-apps/cli@2.13.1 build --bundles appimage,deb --config '{"bundle":{"createUpdaterArtifacts":true}}' ;;
           esac
 
       # One name per file, whatever the bundler called it: the updater's
@@ -188,6 +193,16 @@ jobs:
               else
                 echo "::warning::No .zsync file was made; AppImage managers will download the whole file."
               fi
+              # The libraries that must come from the system the app runs on.
+              (mkdir inside && cd inside && "../upload/MDViewer_${VERSION}_amd64.AppImage" --appimage-extract > /dev/null)
+              STALE=$(find inside -name 'libwayland-*' -o -name 'libxkbcommon.so*' | sort)
+              if [ -n "$STALE" ]; then
+                echo "$STALE"
+                echo "::warning::The AppImage carries its own libwayland: it will not start on systems with a newer Mesa."
+              else
+                echo "No libwayland in the AppImage."
+              fi
+              rm -rf inside
               if grep -a -q 'gh-releases-zsync|kodamelesi|mdV' "upload/MDViewer_${VERSION}_amd64.AppImage"; then
                 echo "The update information is in the AppImage."
               else
