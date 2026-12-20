@@ -148,16 +148,22 @@ function landscape() {
   const fir = (t) => `<use href="#fir" transform="translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) scale(${(t.h / 100).toFixed(3)})"/>`;
   const distant = forest(460, 183, 38, 14).map(fir).join("");
   const near = forest(190, 242, 61, 54).filter((t) => t.x > 852 || t.x < 465).map(fir).join("");
-  return `<svg aria-hidden="true" viewBox="0 0 1000 260" preserveAspectRatio="none">
+  // The picture stretches to the box it is in, which would turn the sun into
+  // an egg. So the sun is not part of the drawing: it is a round element of
+  // its own, between the sky and everything that stands in front of it.
+  return `<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 1000 260" preserveAspectRatio="none">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8e4dc"/><stop offset=".6" stop-color="#ffe5bf"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H1000V260H0Z"/>
+</svg>
+<i class="sun"></i>
+<svg viewBox="0 0 1000 260" preserveAspectRatio="none">
 <defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d8e4dc"/><stop offset=".6" stop-color="#ffe5bf"/></linearGradient>
 <linearGradient id="fade"><stop class="fade" stop-color="#f8efd9"/><stop class="fade" offset=".24" stop-color="#f8efd9" stop-opacity=".99"/><stop class="fade" offset=".57" stop-color="#f8efd9" stop-opacity="0"/></linearGradient>
 <linearGradient id="water" x2="0" y2="1"><stop stop-color="#f3d7ac"/><stop offset="1" stop-color="#6caaa1"/></linearGradient>
 <path id="fir" d="M0 -100L-6 -77L-3 -79L-11 -59L-6 -61L-16 -42L-10 -44L-20 -22L-14 -25L-24 0H24L14 -25L20 -22L10 -44L16 -42L6 -61L11 -59L3 -79L6 -77Z"/>
 <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".66" numOctaves="3" stitchTiles="stitch"/></filter>
 </defs>
-<path fill="url(#sky)" d="M0 0H1000V260H0Z"/>
-<circle cx="720" cy="87" r="54" fill="#f48651"/>
 <path fill="#fff4d6" d="M502 62l63-4 32 1 72 4zM735 78l70-5 35 2 44 4zM627 102l92-3 66 4z"/>
 <path fill="#b4b9a4" d="M0 167L480 106 574 135 630 112 656 119 716 146 811 84 830 89 925 36 1000 64V201H0Z"/>
 <path fill="#779991" d="M0 111L320 30 418 93 469 72 504 95 527 97 591 139 682 165 815 114 847 116 922 71 1000 38V202H0Z"/>
@@ -171,7 +177,8 @@ function landscape() {
 <path d="M563 49q8 0 12 7 2-7 11-10M601 73q6 0 9 5 3-6 9-6M613 36q6 0 10 5 1-6 8-8" fill="none" stroke="#234c44" stroke-width="2.5"/>
 <path fill="url(#fade)" d="M0 0H1000V260H0Z"/>
 <path filter="url(#grain)" opacity=".14" d="M0 0H1000V260H0Z"/>
-</svg>`;
+</svg>
+</div>`;
 }
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
