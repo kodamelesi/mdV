@@ -1,14 +1,74 @@
+<div align="center">
+
+<img src="src/lib/assets/mark.svg" width="88" alt="">
+
 # MDViewer
 
-Windows x64 için Markdown okuyucu ve düzenleyici. [MDHero 0.2.12](https://github.com/vaibhav-kakde-in/mdhero/commit/40c1f19) kaynak koduna dayanır. Telif hakkı © 2026 Vaibhav Kakde. [MIT lisansı](LICENSE) geçerlidir.
+Windows için Markdown okuyucu ve düzenleyici.
+
+[![Release](https://img.shields.io/github/v/release/kodamelesi/mdV?style=flat-square)](https://github.com/kodamelesi/mdV/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/kodamelesi/mdV/total?style=flat-square)](https://github.com/kodamelesi/mdV/releases)
+[![License](https://img.shields.io/github/license/kodamelesi/mdV?style=flat-square)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-x64-blue?style=flat-square)
+[![Tauri](https://img.shields.io/badge/Tauri-2-FFC131?style=flat-square&logo=tauri)](https://tauri.app)
+
+[English](README.en.md) · **Türkçe**
+
+**[Son sürümü indir](https://github.com/kodamelesi/mdV/releases/latest)**
+
+<img src=".github/assets/tr/reader.png" width="860" alt="Dosya ağacı ve başlıklar paneliyle okuma görünümü">
+
+</div>
+
+[MDHero 0.2.12](https://github.com/vaibhav-kakde-in/mdhero/commit/40c1f19) kaynak koduna dayanır. Telif hakkı © 2026 Vaibhav Kakde. [MIT lisansı](LICENSE) geçerlidir.
+
+## Ekran görüntüleri
+
+<table>
+<tr>
+<td width="50%"><img src=".github/assets/tr/workspace.png" alt="Çalışma alanı"></td>
+<td width="50%"><img src=".github/assets/tr/split-dark.png" alt="Koyu temada bölünmüş görünüm"></td>
+</tr>
+<tr>
+<td align="center"><em>Çalışma alanı</em></td>
+<td align="center"><em>Koyu temada bölünmüş görünüm</em></td>
+</tr>
+<tr>
+<td><img src=".github/assets/tr/menu.png" alt="Ana menü"></td>
+<td><img src=".github/assets/tr/settings-language.png" alt="Ayarlar"></td>
+</tr>
+<tr>
+<td align="center"><em>Ana menü</em></td>
+<td align="center"><em>Ayarlar</em></td>
+</tr>
+</table>
+
+## İndirme
+
+Son sürüm [Releases](https://github.com/kodamelesi/mdV/releases/latest) sayfasındadır.
+
+- `MDViewer_<sürüm>_x64-setup.exe` uygulamayı kurar ve `.md`, `.markdown`, `.mdown`, `.mkd` dosyalarını MDViewer ile ilişkilendirir.
+- `MDViewer-portable.zip` kurulum gerektirmez; içindeki `MDViewer.exe` doğrudan çalışır.
+
+WebView2 Runtime gerekir. Kurulum dosyaları Windows kod imzası taşımadığı için SmartScreen ilk çalıştırmada uyarı gösterebilir.
 
 ## Kullanım
 
-`dist/MDViewer.exe` doğrudan çalışır. Windows dosya ilişkilendirmeleri için `dist/MDViewer_0.8.2_x64-setup.exe` paketini kullanın. WebView2 Runtime gerekir. İlk açılışta Türkçe seçilebilir. Dil tercihini daha sonra Ayarlar menüsünden değiştirebilirsiniz.
-
 Yerel dosyaları sürükleyip bırakabilir, Ctrl+O ile açabilir veya komut satırında ilk parametre olarak verebilirsiniz. Ctrl+E düzenlemeye geçer, Ctrl+S kaydeder. Bölünmüş görünümde canlı önizlemeyi sağa veya sola alabilirsiniz. PDF oluşturmak için yazdırma penceresinde Microsoft Print to PDF seçin.
 
-Uygulama yerel dosyaları çevrimdışı işler. URL açma, uzak resimler ve seçili metni bir yapay zekâ sağlayıcısına gönderme ağ erişimi kullanabilir. Güncelleme denetimi GitHub üzerindeki kodamelesi/mdV deposuna yöneliktir ve ayarlardan kapatılabilir. Bu uyarlama için imzalı güncelleme yayımlanmadı. Dağıtımdan önce Tauri güncelleme anahtarını kendi açık anahtarınızla değiştirin ve imzalı sürüm altyapısını yapılandırın.
+Kod blokları renklendirilir, KaTeX ile matematik ve Mermaid ile diyagramlar görüntülenir. Ön bilgisinde `marp: true` bulunan belgeler sunum olarak açılabilir.
+
+Arayüz Türkçe, İngilizce, Almanca, İspanyolca, Fransızca ve Basitleştirilmiş Çince olarak kullanılabilir. Dil ilk açılışta sorulur.
+
+## Ayarlar
+
+Ctrl+, ayarlar penceresini açar. Pencere beş bölümden oluşur:
+
+- **Genel:** tema (sistem, açık, koyu), dil ve otomatik güncelleme denetimi.
+- **Sekmeler ve pencere:** açılışta sekmeleri geri yükleme, dosyaları var olan pencerede açma, sekmeleri yanda gösterme, Esc ile kapatma.
+- **Okuma:** odaklanma modu, tek satır sonlarını koruma, Marp belgelerini sunum olarak açma.
+- **Düzenleyici:** satır numaraları, sözdizimi renklendirme ve bölünmüş görünümde önizlemenin tarafı.
+- **Yapay zekâya sor:** seçili metnin gönderileceği sağlayıcılar ve kayıtlı istemler.
 
 ## Belge içinde gezinme
 
@@ -17,6 +77,12 @@ Bir belge açıkken **Dosyalar** düğmesi soldaki ağacı açar. İlk dizin bel
 **Başlıklar** sağdaki belge dizinini açar. Okurken başlığa, düzenlerken ilgili satıra götürür. Panel genişliğini sol kenarından sürükleyerek değiştirebilirsiniz. Dar pencerelerde paneller belgenin üzerinde açılır. **…** menüsünde kaynak görünümü, yapıştırma, URL açma, kopyalama, PDF ve ayarlar bulunur.
 
 Windows'ta sol üstteki **☰** düğmesi temayla uyumlu ana menüyü açar. Ok tuşlarıyla bölümler ve komutlar arasında geçiş yapabilir, Enter ile seçebilir ve Esc ile menüyü kapatabilirsiniz. Pencereyi taşımak için üst çubuğun boş alanından sürükleyin. Aynı alana çift tıklayarak pencereyi büyütün veya eski boyutuna döndürün.
+
+## Gizlilik ve güncellemeler
+
+Uygulama yerel dosyaları çevrimdışı işler. URL açma, uzak resimler ve seçili metni bir yapay zekâ sağlayıcısına gönderme ağ erişimi kullanabilir.
+
+Güncelleme denetimi günde bir kez GitHub üzerindeki kodamelesi/mdV deposuna bakar ve ayarlardan kapatılabilir. Güncellemeler 0.8.2 sürümünden itibaren MDViewer'ın kendi anahtarıyla imzalanır. 0.8.1 ve öncesi bu güncellemeleri otomatik alamaz; bu sürümlerde yeni kurulum paketini bir kez elle kurun.
 
 ## Windows üzerinde derleme
 
@@ -36,3 +102,36 @@ pnpm tauri build --bundles nsis
 ```
 
 Çıktılar `src-tauri/target/release/mdviewer.exe` ve `src-tauri/target/release/bundle/nsis/` altında oluşur. Geliştirme için `pnpm tauri dev` komutunu kullanın.
+
+## İmzalı sürüm yayınlama
+
+Otomatik güncelleme yalnızca `src-tauri/tauri.conf.json` içindeki açık anahtarın eşi olan özel anahtarla imzalanmış paketleri kabul eder. Depoyu çatallıyorsanız kendi anahtarınızı üretin ve `pubkey` alanını değiştirin:
+
+```powershell
+pnpm tauri signer generate -w $HOME\.tauri\mdviewer.key
+```
+
+Sürüm numarası `package.json`, `src-tauri/tauri.conf.json` ve `src-tauri/Cargo.toml` dosyalarında aynı olmalıdır. İmzalı derleme için özel anahtarı ortam değişkeniyle verin:
+
+```powershell
+$env:TAURI_SIGNING_PRIVATE_KEY = Get-Content $HOME\.tauri\mdviewer.key -Raw
+$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
+pnpm tauri build --bundles nsis --config src-tauri/tauri.release.conf.json
+```
+
+Derleme kurulum paketinin yanına bir `.sig` dosyası yazar. Uygulama güncellemeyi son sürümdeki `latest.json` dosyasından okur; Tauri bu dosyayı üretmez, sürüme elle eklenir:
+
+```json
+{
+  "version": "0.8.2",
+  "pub_date": "2026-12-20T00:19:47Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "<.sig dosyasının içeriği>",
+      "url": "https://github.com/kodamelesi/mdV/releases/download/v0.8.2/MDViewer_0.8.2_x64-setup.exe"
+    }
+  }
+}
+```
+
+Özel anahtarı depoya eklemeyin ve yedekleyin. Anahtar kaybolursa kurulu sürümler yeni güncellemeleri kabul etmez.
