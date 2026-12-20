@@ -4,12 +4,13 @@
 
 # MDViewer
 
-A Markdown viewer and editor for Windows.
+A Markdown viewer and editor for Windows and macOS.
 
 [![Release](https://img.shields.io/github/v/release/kodamelesi/mdV?style=flat-square)](https://github.com/kodamelesi/mdV/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/kodamelesi/mdV/total?style=flat-square)](https://github.com/kodamelesi/mdV/releases)
 [![License](https://img.shields.io/github/license/kodamelesi/mdV?style=flat-square)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-x64-blue?style=flat-square)
+![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-lightgrey?style=flat-square&logo=apple)
 [![Tauri](https://img.shields.io/badge/Tauri-2-FFC131?style=flat-square&logo=tauri)](https://tauri.app)
 
 **English** · [Türkçe](README.md)
@@ -51,6 +52,8 @@ The latest version is on the [Releases](https://github.com/kodamelesi/mdV/releas
 - `MDViewer-portable.zip` needs no installation; run the `MDViewer.exe` inside it.
 - `MDViewer_<version>_macos-universal.dmg` is for macOS (Apple Silicon and Intel). Open it and drag MDViewer to the Applications folder.
 
+On Windows, WebView2 Runtime is required. The installers carry no Windows code signature, so SmartScreen may show a warning the first time you run them.
+
 ### First launch on macOS
 
 The macOS version is built on GitHub and is not signed with an Apple Developer ID, so macOS refuses to open a downloaded copy the first time (it says the app is "damaged" or from an unidentified developer). After moving the app to Applications, run this once in Terminal:
@@ -61,13 +64,13 @@ xattr -cr /Applications/MDViewer.app
 
 Or try to open it and choose **Open Anyway** under System Settings → Privacy & Security. On macOS the menu is in the menu bar at the top of the screen.
 
-WebView2 Runtime is required. The installers carry no Windows code signature, so SmartScreen may show a warning the first time you run them.
-
 ## Usage
 
 Drag and drop local files, open them with Ctrl+O, or pass a file as the first command-line argument. Ctrl+E switches to editing and Ctrl+S saves. In Split view the live preview can sit on the right or the left. To make a PDF, choose Microsoft Print to PDF in the print dialog.
 
 Code blocks are highlighted, math is rendered with KaTeX and diagrams with Mermaid. Collapsible sections written with `<details>` / `<summary>` and task lists are supported; `- [>]` marks a task under way. Documents with `marp: true` in their front matter can open as a presentation.
+
+On macOS, shortcuts use ⌘ (Cmd) where this page says Ctrl. F1 or **Help → Keyboard Shortcuts** lists every shortcut in the app; each can be changed there.
 
 The interface is available in English, Turkish, German, Spanish, French and Simplified Chinese. The app asks for a language on first launch.
 
@@ -87,7 +90,7 @@ With a document open, the **Files** button opens the tree on the left. It starts
 
 **Outline** opens the document's headings on the right. It jumps to the heading while reading and to the matching line while editing. Drag the panel's left edge to resize it. In narrow windows the panels open over the document. The **…** menu holds the source view, paste, open URL, copy, PDF and settings.
 
-On Windows the **☰** button at the top left opens the main menu, which follows the theme. Use the arrow keys to move between sections and commands, Enter to choose and Esc to close. Drag the empty part of the top bar to move the window; double-click it to maximize or restore.
+On macOS every command is in the menu bar at the top of the screen. On Windows the **☰** button at the top left opens the main menu, which follows the theme. Use the arrow keys to move between sections and commands, Enter to choose and Esc to close. Drag the empty part of the top bar to move the window; double-click it to maximize or restore.
 
 ## Document graph and wikilinks
 
@@ -100,6 +103,19 @@ Click a dot to open the document. Hovering brings out its neighbours, dragging m
 The graph scans the folder open in the Files panel. With the panel closed it uses the pinned folder that holds the document, or else the document's own folder. Folders that start with a dot and folders such as `node_modules`, `target`, `dist` and `build` are skipped; at most 1500 documents are shown.
 
 Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[Note|shown text]]`, `[[Note#Heading]]` and `![[image.png]]`. A note is looked up by name anywhere in the folder, not only beside the document, and needs no extension.
+
+## Working with notes
+
+- **Backlinks:** the Outline panel also lists the documents that link to the open one.
+- **Search in folder:** Ctrl+Shift+H searches every document in the folder and opens a result at its line.
+- **Tags:** `#tag` and `tags:` in the front matter are clickable; a click searches the folder for the tag. The document graph can be filtered by tag.
+- **Tasks:** clicking a checkbox in the preview changes the `- [ ]` line in the file.
+- **Pasting images:** an image pasted into the editor is saved to an `images/` folder beside the document and linked.
+- **Link preview:** hovering a link to another document shows the start of that document in a small card.
+- **Diagrams:** a Mermaid diagram opens in a viewer that zooms and pans, and saves as SVG or PNG.
+- **Export as HTML:** Ctrl+Shift+E writes the document, with its images and styles, to a single HTML file.
+- **Print margins** are chosen under Settings → Reading.
+- Files in WSL folders (`\\wsl$\…`) also reload by themselves when they change.
 
 ## Privacy and updates
 
@@ -127,6 +143,12 @@ pnpm tauri build --bundles nsis
 ```
 
 The output is `src-tauri/target/release/mdviewer.exe` and the files under `src-tauri/target/release/bundle/nsis/`. Use `pnpm tauri dev` for development.
+
+## Building for macOS
+
+The macOS version is built with GitHub Actions (`.github/workflows/macos.yml`). It runs by itself when a release is published: it attaches the universal `.dmg` and the updater package to the release and adds the macOS entries to `latest.json`. It can also be started by hand from the Actions tab. Signing the updater package needs the repository secret `TAURI_SIGNING_PRIVATE_KEY`; without it only the `.dmg` is made.
+
+To build by hand on a Mac: `pnpm tauri build --target universal-apple-darwin --bundles app,dmg`.
 
 ## Publishing a signed release
 
