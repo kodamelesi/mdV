@@ -56,7 +56,9 @@ jobs:
             os: windows-latest
             optional: false
           - name: macOS
-            os: macos-latest
+            # Not macos-latest: jobs for it waited for a machine until GitHub
+            # cancelled them (0.11.5, four times).
+            os: macos-15
             optional: false
           - name: Linux
             # The oldest Ubuntu GitHub offers: an AppImage runs on systems as
