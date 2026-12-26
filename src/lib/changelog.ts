@@ -21,6 +21,48 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.11.5",
+    date: "2026-12-26",
+    notes: {
+      en: [
+        "Tabs are in the top row of the window, as its title bar. The open tab runs into the toolbar under it, and tabs slide over when one closes or opens.",
+        "A ribbon down the left edge: Files, search in folder, document graph, tags, daily note and settings, one click each.",
+        "Windows: the main menu opens from the logo, and no longer scrolls.",
+        "The document graph opens in a tab instead of a window on top, so you can leave it open and come back to it.",
+      ],
+      tr: [
+        "Sekmeler pencerenin en üst satırında, başlık çubuğunun yerinde. Açık sekme altındaki araç çubuğuyla tek parça görünür; bir sekme kapanınca ya da açılınca diğerleri yumuşakça kayar.",
+        "Sol kenarda bir şerit: Dosyalar, klasörde arama, belge ağı, etiketler, günlük not ve ayarlar tek tıkla.",
+        "Windows: ana menü logodan açılıyor ve artık kaydırma çubuğu çıkmıyor.",
+        "Belge ağı üstte açılan bir pencere yerine sekmede açılıyor; açık bırakıp sonra dönebilirsiniz.",
+      ],
+      de: [
+        "Die Tabs stehen in der obersten Zeile des Fensters, als Titelleiste. Der geöffnete Tab geht in die Symbolleiste darunter über, und die Tabs gleiten nach, wenn einer geschlossen oder geöffnet wird.",
+        "Eine Leiste am linken Rand: Dateien, Suche im Ordner, Dokumentgraph, Tags, Tagesnotiz und Einstellungen, je ein Klick.",
+        "Windows: Das Hauptmenü öffnet sich über das Logo und muss nicht mehr gescrollt werden.",
+        "Der Dokumentgraph öffnet sich in einem Tab statt in einem Fenster darüber; er kann offen bleiben, und Sie kehren später zurück.",
+      ],
+      es: [
+        "Las pestañas están en la fila superior de la ventana, como barra de título. La pestaña abierta se une a la barra de herramientas de debajo, y las pestañas se deslizan cuando una se cierra o se abre.",
+        "Una franja en el borde izquierdo: Archivos, buscar en la carpeta, grafo de documentos, etiquetas, nota diaria y ajustes, a un clic.",
+        "Windows: el menú principal se abre desde el logotipo y ya no tiene barra de desplazamiento.",
+        "El grafo de documentos se abre en una pestaña en lugar de una ventana encima; puede dejarlo abierto y volver después.",
+      ],
+      fr: [
+        "Les onglets sont dans la première ligne de la fenêtre, à la place de la barre de titre. L’onglet ouvert se prolonge dans la barre d’outils en dessous, et les onglets glissent quand l’un d’eux se ferme ou s’ouvre.",
+        "Un ruban le long du bord gauche : Fichiers, recherche dans le dossier, graphe des documents, étiquettes, note du jour et réglages, en un clic.",
+        "Windows : le menu principal s’ouvre depuis le logo et ne défile plus.",
+        "Le graphe des documents s’ouvre dans un onglet au lieu d’une fenêtre par-dessus ; vous pouvez le laisser ouvert et y revenir.",
+      ],
+      "zh-CN": [
+        "标签页位于窗口最上面一行，取代标题栏。当前标签页与下方的工具栏连成一体；关闭或打开标签页时，其余标签页会平滑滑动。",
+        "左侧边缘新增功能条：文件、在文件夹中搜索、文档关系图、标签、每日笔记和设置，一键直达。",
+        "Windows：主菜单从徽标打开，并且不再出现滚动条。",
+        "文档关系图在标签页中打开，而不是弹出窗口；可以让它一直开着，稍后再回来。",
+      ],
+    },
+  },
+  {
     version: "0.11.4",
     date: "2026-12-21",
     notes: {
