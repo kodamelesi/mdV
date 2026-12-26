@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import { cubicOut } from "svelte/easing";
   import { get } from "svelte/store";
   import { FileText, ChevronRight, PanelLeft, PanelTop, Link2, FolderOpen, FolderPlus, FolderMinus, X, PanelsTopLeft, PanelRightClose, CopyX, Ungroup, Waypoints } from "@lucide/svelte";
   import { tabStore, HOME_TAB_ID, GRAPH_TAB_ID, type Tab } from "$lib/stores/tabs";
@@ -51,6 +52,41 @@
   let withFolder = $derived(tabsNeedingFolder($tabs));
   // What the bar draws: tab groups, and the loose tabs between them.
   let runs = $derived(tabRuns($tabs, $groups));
+  // What each run is told apart by. Not its first tab: closing that tab would
+  // then rebuild the whole run, and the tabs after it could not slide over.
+  let runKeys = $derived.by(() => {
+    const seen = new Map<string, number>();
+    return runs.map((run, i) => {
+      const base = run.group ? `g:${run.group.id}` : `u:${runs[i - 1]?.group?.id ?? ""}`;
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      return n ? `${base}#${n}` : base;
+    });
+  });
+
+  /**
+   * A tab that opens grows from nothing and one that closes shrinks to
+   * nothing, so the tabs after it slide into place instead of jumping.
+   * Along the row in the top bar, down the list in the side panel.
+   */
+  function tabSlide(node: HTMLElement) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return { duration: 0 };
+    const vertical = !!node.closest(".tabbar.side");
+    const box = node.getBoundingClientRect();
+    const size = vertical ? box.height : box.width;
+    const cs = getComputedStyle(node);
+    const [a, b] = vertical
+      ? [parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom)]
+      : [parseFloat(cs.paddingLeft), parseFloat(cs.paddingRight)];
+    return {
+      duration: 170,
+      easing: cubicOut,
+      css: (t: number) =>
+        vertical
+          ? `height:${t * size}px;min-height:0;padding-top:${t * a}px;padding-bottom:${t * b}px;opacity:${t};overflow:hidden;flex:none;pointer-events:none`
+          : `width:${t * size}px;min-width:0;padding-left:${t * a}px;padding-right:${t * b}px;opacity:${t};overflow:hidden;flex:none;pointer-events:none`,
+    };
+  }
   // The group whose editor (name, colour, actions) is open, from a right-click
   // on its chip or right after it was created.
   let groupMenuId = $state<string | null>(null);
@@ -477,6 +513,7 @@
     onclick={() => tabStore.switchTab(tab.id)}
     oncontextmenu={(e) => handleContextMenu(e, tab)}
     class="tab"
+    transition:tabSlide
     class:active={$activeTabId === tab.id}
     class:drag-over={tabDrop?.to === idx && !tabDrop.pastEdge && dragIndex !== idx && dragIndex >= 0}
     class:drop-before={dropSide({ tab: idx }) === "before"}
@@ -524,7 +561,7 @@
 
     <!-- File tabs, and the groups some of them are in -->
     <div class="tabbar-files">
-      {#each runs as run (run.tabs[0].tab.id)}
+      {#each runs as run, runIndex (runKeys[runIndex])}
         {#if run.group}
           {@const group = run.group}
           <div
@@ -581,7 +618,7 @@
     <!-- The document graph's tab: one at most, after the documents. -->
     {#if $graphOpen}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="tab graph-tab" class:active={$activeTabId === GRAPH_TAB_ID} role="tab" tabindex="0"
+      <div class="tab graph-tab" transition:tabSlide class:active={$activeTabId === GRAPH_TAB_ID} role="tab" tabindex="0"
         aria-selected={$activeTabId === GRAPH_TAB_ID}
         onclick={() => tabStore.openGraph()}
         onauxclick={(e) => { if (e.button === 1) tabStore.closeGraph(); }}
