@@ -38,6 +38,7 @@
     canPresent = false,
     presenting = false,
     onTogglePresent = () => {},
+    under = false,
   }: {
     showTree: () => void;
     showOutline: () => void;
@@ -56,6 +57,8 @@
     canPresent?: boolean;
     presenting?: boolean;
     onTogglePresent?: () => void;
+    /** The tab row is above: it is the title bar and has the window buttons. */
+    under?: boolean;
   } = $props();
 
   let currentHeading = $derived(
@@ -119,7 +122,7 @@
 </script>
 
 <svelte:window onkeydown={(e)=>{if(e.key==="Escape" && (showMore || showReaderControls)){e.stopImmediatePropagation();closeAll()}}}/>
-<header class="toolbar" class:home={!$document.filePath} class:windows data-tauri-drag-region={windows ? "deep" : "false"}>
+<header class="toolbar" class:home={!$document.filePath} class:windows class:under data-tauri-drag-region={windows ? "deep" : "false"}>
   <div class="toolbar-left">
     {#if windows}
       <MainMenu {onOpen} {onUrl} {onPaste} {onSave} {onOpenSettings} {showTree} {showOutline}
@@ -194,7 +197,7 @@
       {/if}
       {#if copyFeedback}<div class="feedback">{copyFeedback}</div>{/if}
     {/if}
-    {#if windows}
+    {#if windows && !under}
       <span class="divider"></span>
       <WindowControls/>
     {/if}
@@ -207,6 +210,8 @@
 <style>
   .toolbar {position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:0 14px;height:44px;background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);font-size:13px}
   .toolbar.home {background:#153d37;color:#f9f6eb;border:0}
+  .toolbar.under {top:44px}
+  .toolbar.windows.under {padding-right:9px}
   .toolbar-left,.toolbar-right,button,.mode-segmented {display:flex;align-items:center;gap:6px;min-width:0}
   .toolbar-right {justify-content:flex-end}
   button {cursor:pointer;flex:none;border-radius:7px;font-weight:500;justify-content:center}

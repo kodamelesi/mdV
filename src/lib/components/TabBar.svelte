@@ -17,8 +17,13 @@
   import { tabsToClose, type CloseScope } from "$lib/utils/close-tabs";
   import { stripVerbatimPrefix, tabFolderLabel, tabsNeedingFolder } from "$lib/utils/path";
   import { GROUP_COLORS, groupLabel, isGroupEdge, tabRuns, type GroupColor } from "$lib/utils/tab-groups";
+  import WindowControls from "./WindowControls.svelte";
   import PanelResizer from "./PanelResizer.svelte";
   import { translate, t, type MessageKey } from "$lib/i18n";
+
+  // Windows draws its own title bar. With the tabs in the top row, that row
+  // is the title bar: it carries the window buttons and moves the window.
+  const windows = typeof navigator !== "undefined" && /^Win/i.test(navigator.platform);
 
   let {
     onCloseTab = (id: string) => tabStore.closeTab(id),
@@ -500,7 +505,7 @@
   </div>
 {/snippet}
 
-<div class="tabbar" class:side>
+<div class="tabbar" class:side class:top={!side}>
   <div class="tabbar-inner">
     <!-- Home tab -->
     <div
@@ -581,6 +586,7 @@
       </svg>
       {#if side}<span>{$t('tabbar.newTab')}</span>{/if}
     </button>
+    {#if !side}<div class="tabbar-space" data-tauri-drag-region={windows ? "" : undefined}></div>{/if}
     <button
       class="layout-btn"
       onclick={toggleTabsPosition}
@@ -590,6 +596,7 @@
       {#if side}<PanelTop size={14} />{:else}<PanelLeft size={14} />{/if}
     </button>
   </div>
+  {#if !side && windows}<WindowControls/>{/if}
 </div>
 {#if side}
   <!-- z-index 15 like the panel itself. `--tabs-w` is owned by +page.svelte,
@@ -1324,6 +1331,93 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  /* Tabs in the top row. The row is the first thing in the window, above the
+     toolbar: the open tab is a block of the toolbar's colour that runs into
+     it, the others are plain names with a thin line between them. */
+  .tabbar.top {
+    top: 0;
+    z-index: 21;
+    display: flex;
+    align-items: stretch;
+    height: 44px;
+    padding: 0;
+    overflow: visible;
+    background: var(--desk);
+    color: var(--ink);
+    user-select: none;
+  }
+  .tabbar.top .tabbar-inner {
+    flex: 1;
+    min-width: 0;
+    gap: 0;
+    padding: 8px 8px 0 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .tabbar.top .tabbar-inner::-webkit-scrollbar { height: 0; }
+  .tabbar.top .tabbar-files { gap: 0; min-width: 0; flex: 0 1 auto; }
+  .tabbar-space { flex: 1; align-self: stretch; min-width: 28px; }
+
+  .tabbar.top .tab {
+    flex: 0 1 auto;
+    width: 200px;
+    height: 36px;
+    min-width: 64px;
+    padding: 0 8px 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    border-radius: 8px 8px 0 0;
+    background: linear-gradient(var(--line), var(--line)) no-repeat right center / 1px 16px;
+    transition: color 0.12s;
+  }
+  .tabbar.top .tab:hover { color: var(--ink); background-color: color-mix(in srgb, var(--ink) 6%, transparent); }
+  /* No line beside the open tab, on either side of it. */
+  .tabbar.top .tab.active,
+  .tabbar.top .tab:has(+ .tab.active) { background-image: none; }
+  .tabbar.top .tabbar-files .tab > :global(svg:first-child) { display: none; }
+
+  .tabbar.top .tab.active,
+  :global(html.dark) .tabbar.top .tab.active {
+    z-index: 1;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-weight: 500;
+    border-bottom: 0;
+    box-shadow: none;
+  }
+  /* The two small curves that join the open tab to the toolbar under it. */
+  .tabbar.top .tab.active::before,
+  .tabbar.top .tab.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+  }
+  .tabbar.top .tab.active::before { left: -8px; background: radial-gradient(circle at 0 0, transparent 7.5px, var(--paper) 8px); }
+  .tabbar.top .tab.active::after { right: -8px; background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--paper) 8px); }
+
+  .tabbar.top .home-tab { flex: none; min-width: 0; width: 38px; padding: 0; justify-content: center; background-image: none; margin-right: 6px; }
+  /* The start page has a dark toolbar: its tab takes that colour. */
+  .tabbar.top .home-tab.active,
+  :global(html.dark) .tabbar.top .home-tab.active { background-color: #153d37; color: #f9f6eb; }
+  .tabbar.top .home-tab.active::before { background: radial-gradient(circle at 0 0, transparent 7.5px, #153d37 8px); }
+  .tabbar.top .home-tab.active::after { background: radial-gradient(circle at 100% 0, transparent 7.5px, #153d37 8px); }
+
+  .tabbar.top .tab-close { width: 20px; height: 20px; border-radius: 5px; color: var(--muted); }
+  .tabbar.top .tab.active .tab-close { opacity: 1; }
+  .tabbar.top .tab-close:hover,
+  :global(html.dark) .tabbar.top .tab-close:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); color: var(--ink); }
+
+  .tabbar.top .new-tab-btn,
+  .tabbar.top .layout-btn { align-self: center; margin: 0 0 6px 6px; color: var(--muted); }
+  .tabbar.top .layout-btn { margin-left: 0; }
+  .tabbar.top .new-tab-btn:hover,
+  .tabbar.top .layout-btn:hover,
+  :global(html.dark) .tabbar.top .new-tab-btn:hover,
+  :global(html.dark) .tabbar.top .layout-btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--accent); }
 
   @media print {
     .tabbar { display: none !important; }

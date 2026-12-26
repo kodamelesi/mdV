@@ -301,6 +301,7 @@
   // Same for the side tabs panel, and the height of the chrome above the
   // document, which loses the tab row when the tabs move to the side (see
   // utils/layout.ts). Zen mode hides the tabs, so it takes the panel away too.
+  const tabsRow = $derived($tabs.length > 0 && $settings.tabsPosition !== "side");
   $effect(() => {
     const width = zenMode ? 0 : sideTabsWidth($settings);
     const root = document.documentElement;
@@ -1771,6 +1772,9 @@
   style:--doc-right={tocShown && !tocOverlay ? "var(--toc-w)" : "0px"}>
   {#if !zenMode}
     <ProgressBar />
+    <!-- Tabs in the top row come first: they are the window's title bar, and
+         the toolbar sits under them. -->
+    {#if tabsRow}<TabBar onCloseTab={handleCloseTab} onCloseTabs={closeTabs} />{/if}
     <Toolbar
       {showTree} {showOutline}
       onOpen={() => (openVisible = true)}
@@ -1788,8 +1792,9 @@
       canPresent={activeIsMarp}
       presenting={presenting}
       onTogglePresent={togglePresent}
+      under={tabsRow}
     />
-    {#if $tabs.length || $settings.tabsPosition === "side"}<TabBar onCloseTab={handleCloseTab} onCloseTabs={closeTabs} />{/if}
+    {#if $settings.tabsPosition === "side"}<TabBar onCloseTab={handleCloseTab} onCloseTabs={closeTabs} />{/if}
   {/if}
   <DropZone />
   {#if treeShown}
