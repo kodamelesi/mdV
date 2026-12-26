@@ -21,6 +21,42 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.12.0",
+    date: "2026-12-27",
+    notes: {
+      en: [
+        "Version history: each save keeps the text it replaces. File menu → Version History shows what going back would change, and restores the version you choose. The versions stay on your computer.",
+        "In the editor, [[ offers the documents of the folder and # its tags.",
+        "Resting the pointer on a colour code such as #1A1B26 in the preview shows the colour.",
+      ],
+      tr: [
+        "Sürüm geçmişi: her kayıtta belgenin önceki hali saklanır. Dosya menüsü → Sürüm Geçmişi, dönünce neyin değişeceğini gösterir ve seçtiğiniz sürüme döndürür. Sürümler bilgisayarınızda kalır.",
+        "Düzenleyicide [[ yazınca klasördeki belgeler, # yazınca etiketler önerilir.",
+        "Önizlemede #1A1B26 gibi bir renk kodunun üzerine gelince renk görünür.",
+      ],
+      de: [
+        "Versionsverlauf: Jedes Speichern behält den Text, den es ersetzt. Menü Datei → Versionsverlauf zeigt, was sich beim Zurückgehen ändert, und stellt die gewählte Version wieder her. Die Versionen bleiben auf Ihrem Computer.",
+        "Im Editor schlägt [[ die Dokumente des Ordners vor und # seine Tags.",
+        "Zeigt die Maus in der Vorschau auf einen Farbcode wie #1A1B26, erscheint die Farbe.",
+      ],
+      es: [
+        "Historial de versiones: cada guardado conserva el texto que reemplaza. Menú Archivo → Historial de versiones muestra qué cambiaría al volver y restaura la versión elegida. Las versiones se quedan en su ordenador.",
+        "En el editor, [[ sugiere los documentos de la carpeta y # sus etiquetas.",
+        "Al pasar el puntero sobre un código de color como #1A1B26 en la vista previa, se muestra el color.",
+      ],
+      fr: [
+        "Historique des versions : chaque enregistrement conserve le texte qu’il remplace. Menu Fichier → Historique des versions montre ce qu’un retour changerait et rétablit la version choisie. Les versions restent sur votre ordinateur.",
+        "Dans l’éditeur, [[ propose les documents du dossier et # ses étiquettes.",
+        "Dans l’aperçu, passer le pointeur sur un code de couleur comme #1A1B26 affiche la couleur.",
+      ],
+      "zh-CN": [
+        "版本历史：每次保存都会保留被替换的文本。文件菜单 → 版本历史会显示恢复后的变化，并恢复到所选版本。这些版本只保存在您的电脑上。",
+        "在编辑器中，输入 [[ 会提示文件夹中的文档，输入 # 会提示标签。",
+        "在预览中将指针停在 #1A1B26 这样的颜色代码上，即可看到该颜色。",
+      ],
+    },
+  },
+  {
     version: "0.11.5",
     date: "2026-12-26",
     notes: {
