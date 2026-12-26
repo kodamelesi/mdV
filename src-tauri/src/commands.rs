@@ -67,8 +67,10 @@ pub fn read_markdown_file(path: String) -> Result<String, String> {
     })
 }
 
+/// Write a document, keeping what it held before as an earlier version.
+/// `merge`: a save the user did not ask for, one of many in a row.
 #[tauri::command]
-pub fn write_markdown_file(path: String, content: String) -> Result<(), String> {
+pub fn write_markdown_file(path: String, content: String, merge: Option<bool>) -> Result<(), String> {
     let p = Path::new(&path);
 
     if !has_allowed_extension(p) {
@@ -79,6 +81,7 @@ pub fn write_markdown_file(path: String, content: String) -> Result<(), String> 
         return Err(format!("Not a file: {}", path));
     }
 
+    crate::history::keep(&path, &content, merge.unwrap_or(false));
     fs::write(p, content).map_err(|e| format!("Failed to write file: {}", e))
 }
 
@@ -566,7 +569,7 @@ mod fs_scope_tests {
         // error is the refusal, never a "file not found".
         let err = read_markdown_file("/home/u/.ssh/id_rsa".into()).unwrap_err();
         assert!(err.contains("Refusing to read"), "got: {err}");
-        let err = write_markdown_file("/root/.ssh/authorized_keys".into(), "x".into()).unwrap_err();
+        let err = write_markdown_file("/root/.ssh/authorized_keys".into(), "x".into(), None).unwrap_err();
         assert!(err.contains("Refusing to write"), "got: {err}");
     }
 

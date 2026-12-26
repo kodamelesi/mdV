@@ -136,6 +136,7 @@ Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[
 - **Tables:** in the editor, Tab goes to the next cell of a table and Shift+Tab to the previous one; Enter goes down a row and adds one after the last. The columns are lined up on the way. Inserting a table and adding or deleting rows and columns are in the command palette.
 - **Saving automatically:** turned on under Settings → Editor; it writes to the file two seconds after you stop typing and when you leave the window.
 - **Recovery:** unsaved text is kept aside. If the app ends without asking (a crash, a power cut), it comes back at the next start.
+- **Version history:** each save keeps the text it replaces. File menu → Version History lists the earlier versions by date, shows line by line what going back would change, and restores the chosen one. The last 50 versions of a document are kept, for at most 90 days; automatic saves become one version every five minutes.
 - **Callouts:** Obsidian blocks such as `> [!note]`, `> [!tip]` and `> [!warning]` are drawn as coloured boxes; `> [!note]-` starts folded.
 
 ## Working with notes
@@ -158,7 +159,7 @@ Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[
 
 ## Privacy
 
-MDViewer has no telemetry: it does not collect or send usage data, crash reports or a device identifier. There is no account. Your documents, settings, recent files, reading position and recovery drafts stay on your computer.
+MDViewer has no telemetry: it does not collect or send usage data, crash reports or a device identifier. There is no account. Your documents, settings, recent files, reading position and recovery drafts stay on your computer. Earlier versions of documents are kept there too, unencrypted, in the app's own data folder; the Version History window can delete those of a document.
 
 The app works on local files offline. It uses the network only in these cases:
 

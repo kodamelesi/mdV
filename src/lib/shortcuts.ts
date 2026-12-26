@@ -15,7 +15,7 @@ export type CommandId =
   | "new_document" | "open" | "open_folder" | "paste_md" | "save" | "save_as" | "export_html" | "print" | "close_tab" | "quit"
   | "toggle_edit" | "toggle_raw" | "find" | "folder_search"
   | "files" | "outline" | "graph" | "toggle_theme" | "zen" | "zoom_in" | "zoom_out" | "zoom_reset"
-  | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open" | "rename" | "daily_note" | "from_template" | "tags"
+  | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open" | "rename" | "history" | "daily_note" | "from_template" | "tags"
   | "table_insert" | "table_row" | "table_column" | "table_delete_row" | "table_delete_column" | "table_format";
 
 export type ShortcutGroup = "file" | "edit" | "view";
@@ -38,6 +38,7 @@ export const COMMANDS: ShortcutCommand[] = [
   { id: "save", group: "file", label: "common.save", keys: "Ctrl+S" },
   { id: "save_as", group: "file", label: "menu.saveAs", keys: "Ctrl+Shift+S" },
   { id: "rename", group: "file", label: "rename.title", keys: "F2" },
+  { id: "history", group: "file", label: "history.title", keys: "" },
   { id: "daily_note", group: "file", label: "notes.dailyNote", keys: "Ctrl+Shift+D" },
   { id: "from_template", group: "file", label: "notes.fromTemplate", keys: "Ctrl+Shift+N" },
   { id: "export_html", group: "file", label: "menu.exportHtml", keys: "Ctrl+Shift+E" },

@@ -456,7 +456,7 @@
     "replacePlaceholder": "Reemplazar por…",
     "replaceAll": "Reemplazar todo",
     "replaceConfirm": "Sí, reemplazar",
-    "replaceWarning": "Cada «{query}» de la carpeta pasará a ser «{replacement}», sin distinguir mayúsculas. No se puede deshacer.",
+    "replaceWarning": "Cada «{query}» de la carpeta pasará a ser «{replacement}», sin distinguir mayúsculas. El texto anterior queda en el historial de versiones de cada documento.",
     "replaceDone": "Reemplazados: {count}, en {files} documentos.",
     "replaceNone": "No había nada que reemplazar.",
     "replaceBlocked": "Guarda primero tus cambios: al reemplazar se reescriben documentos en el disco.",
@@ -523,6 +523,22 @@
   },
   "editorSuggest": {
     "documents": "Documentos para enlazar"
+  },
+  "history": {
+    "title": "Historial de versiones",
+    "none": "Aún no hay versiones anteriores. A partir de ahora, cada guardado conserva el texto que reemplaza.",
+    "needFile": "Guarda primero el documento: se conserva una versión cada vez que cambia un documento guardado.",
+    "legend": "Al volver, las líneas verdes regresan y las rojas desaparecen.",
+    "same": "Esta versión es igual al documento actual.",
+    "changes": "Cambios",
+    "skipped": "{count} líneas sin cambios",
+    "restore": "Restaurar esta versión",
+    "restored": "La versión anterior ha vuelto.",
+    "hint": "El documento tal como está ahora también se conserva como versión.",
+    "delete": "Borrar historial",
+    "deleteConfirm": "Sí, borrar todas las versiones",
+    "saveFirst": "Guarda primero tus cambios.",
+    "failed": "No ha funcionado. {err}"
   },
   "quickOpen": {
     "title": "Ir al archivo",

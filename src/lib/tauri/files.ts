@@ -14,8 +14,13 @@ export async function readMarkdownFile(path: string): Promise<string> {
   return invoke<string>("read_markdown_file", { path });
 }
 
-export async function saveFile(path: string, content: string): Promise<void> {
-  await invoke("write_markdown_file", { path, content });
+/**
+ * Write a document. What it held before is kept in its version history;
+ * `merge` is for saves the user did not ask for, which come many in a row and
+ * become one version.
+ */
+export async function saveFile(path: string, content: string, merge = false): Promise<void> {
+  await invoke("write_markdown_file", { path, content, ...(merge ? { merge } : {}) });
 }
 
 export async function openFile(path: string): Promise<void> {

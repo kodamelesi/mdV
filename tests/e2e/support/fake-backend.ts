@@ -88,6 +88,18 @@ export function installFakeBackend(seed: FakeSeed): void {
     for (const handler of listeners.get(event) ?? []) runCallback(handler, { event, payload, id: handler });
   }
 
+  // --- earlier versions: like history.rs, without its limits ----------------
+  const versions = new Map<string, { id: string; written: number; text: string }[]>();
+  let versionClock = Date.UTC(2026, 0, 1, 9);
+  function keep(path: string, next: string, merge = false) {
+    const text = files.get(path);
+    if (text === undefined || text === next || !text.trim()) return;
+    const kept = versions.get(path) ?? [];
+    if (kept.length && (merge || kept[0].text === text)) return;
+    versionClock += 3_600_000;
+    versions.set(path, [{ id: `${versionClock}-${versionClock}`, written: versionClock, text }, ...kept]);
+  }
+
   // --- the backend ---------------------------------------------------------
   type Handler = (args: any) => unknown;
 
@@ -100,8 +112,9 @@ export function installFakeBackend(seed: FakeSeed): void {
       if (!files.has(path)) throw `File not found: ${path}`;
       return files.get(path);
     },
-    write_markdown_file: ({ path, content }) => {
+    write_markdown_file: ({ path, content, merge }) => {
       if (!allowed(path)) throw `Refusing to write a non-text file: ${path}`;
+      keep(path, content, !!merge);
       files.set(path, content);
       touch(path);
       return null;
@@ -191,6 +204,7 @@ export function installFakeBackend(seed: FakeSeed): void {
       if (files.has(next)) throw "exists";
       files.set(next, files.get(old) ?? "");
       files.delete(old);
+      if (versions.has(old)) { versions.set(next, versions.get(old)!); versions.delete(old); }
       const oldName = old.split("/").pop()!;
       const stem = (n: string) => n.replace(/\.[^.]+$/, "");
       const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -202,7 +216,7 @@ export function installFakeBackend(seed: FakeSeed): void {
         const text = (files.get(p) ?? "")
           .replace(new RegExp(`\\[\\[${escape(stem(oldName))}(?=[\\]|#])`, "g"), () => { n++; return `[[${stem(name)}`; })
           .replace(new RegExp(`\\]\\(((?:[^)]*/)?)${escape(encodeURI(oldName))}(?=[)#])`, "g"), (_m, d) => { n++; return `](${d}${encodeURI(name)}`; });
-        if (n) { files.set(p, text); touch(p); links += n; changed++; }
+        if (n) { keep(p, text); files.set(p, text); touch(p); links += n; changed++; }
       }
       return { path: next, links, files: changed };
     },
@@ -216,7 +230,7 @@ export function installFakeBackend(seed: FakeSeed): void {
         if (!p.startsWith(root) || !/\.(md|markdown|mdown|mkd|mdx)$/i.test(p)) continue;
         let n = 0;
         const text = (files.get(p) ?? "").replace(pattern, () => { n++; return String(replacement); });
-        if (n) { files.set(p, text); touch(p); done.replacements += n; done.files++; }
+        if (n) { keep(p, text); files.set(p, text); touch(p); done.replacements += n; done.files++; }
       }
       return done;
     },
@@ -226,6 +240,16 @@ export function installFakeBackend(seed: FakeSeed): void {
       files.set(path, contents);
       touch(path);
       return true;
+    },
+    list_versions: ({ path }) => (versions.get(path) ?? []).map(({ id, written, text }) => ({ id, written, size: text.length })),
+    read_version: ({ path, id }) => {
+      const found = versions.get(path)?.find((v) => v.id === id);
+      if (!found) throw "invalid";
+      return found.text;
+    },
+    delete_versions: ({ path }) => {
+      versions.delete(path);
+      return null;
     },
     quit_app: () => null,
     watch_file: ({ path }) => {

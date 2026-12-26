@@ -456,7 +456,7 @@
     "replacePlaceholder": "Şununla değiştir…",
     "replaceAll": "Tümünü değiştir",
     "replaceConfirm": "Evet, değiştir",
-    "replaceWarning": "Klasördeki her “{query}”, büyük-küçük harf ayırmadan “{replacement}” olacak. Bu geri alınamaz.",
+    "replaceWarning": "Klasördeki her “{query}”, büyük-küçük harf ayırmadan “{replacement}” olacak. Belgelerin eski hali sürüm geçmişinde kalır.",
     "replaceDone": "Değiştirilen: {count}, {files} belgede.",
     "replaceNone": "Değiştirilecek bir şey yoktu.",
     "replaceBlocked": "Önce değişikliklerinizi kaydedin: değiştirme, belgeleri diskte yeniden yazar.",
@@ -523,6 +523,22 @@
   },
   "editorSuggest": {
     "documents": "Bağlanacak belgeler"
+  },
+  "history": {
+    "title": "Sürüm Geçmişi",
+    "none": "Henüz eski sürüm yok. Bundan sonra her kayıtta, yerine yenisi yazılan metin burada saklanır.",
+    "needFile": "Önce belgeyi kaydedin: kayıtlı bir belge her değiştiğinde eski hali saklanır.",
+    "legend": "Geri dönünce yeşil satırlar geri gelir, kırmızılar çıkar.",
+    "same": "Bu sürüm belgenin şimdiki haliyle aynı.",
+    "changes": "Değişiklikler",
+    "skipped": "{count} değişmeyen satır",
+    "restore": "Bu sürüme dön",
+    "restored": "Eski sürüm geri geldi.",
+    "hint": "Belgenin şimdiki hali de bir sürüm olarak saklanır.",
+    "delete": "Geçmişi sil",
+    "deleteConfirm": "Evet, bütün sürümleri sil",
+    "saveFirst": "Önce değişikliklerinizi kaydedin.",
+    "failed": "Olmadı. {err}"
   },
   "quickOpen": {
     "title": "Dosyaya Git",

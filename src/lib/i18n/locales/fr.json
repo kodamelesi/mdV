@@ -456,7 +456,7 @@
     "replacePlaceholder": "Remplacer par…",
     "replaceAll": "Tout remplacer",
     "replaceConfirm": "Oui, remplacer",
-    "replaceWarning": "Chaque « {query} » du dossier deviendra « {replacement} », sans tenir compte de la casse. C’est irréversible.",
+    "replaceWarning": "Chaque « {query} » du dossier deviendra « {replacement} », sans tenir compte de la casse. L’ancien texte reste dans l’historique des versions de chaque document.",
     "replaceDone": "Remplacés : {count}, dans {files} documents.",
     "replaceNone": "Il n’y avait rien à remplacer.",
     "replaceBlocked": "Enregistrez d’abord vos modifications : remplacer réécrit des documents sur le disque.",
@@ -523,6 +523,22 @@
   },
   "editorSuggest": {
     "documents": "Documents à lier"
+  },
+  "history": {
+    "title": "Historique des versions",
+    "none": "Il n’y a pas encore de version antérieure. Désormais, chaque enregistrement conserve le texte qu’il remplace.",
+    "needFile": "Enregistrez d’abord le document : une version est conservée à chaque modification d’un document enregistré.",
+    "legend": "Revenir en arrière rétablit les lignes vertes et retire les rouges.",
+    "same": "Cette version est identique au document actuel.",
+    "changes": "Modifications",
+    "skipped": "{count} lignes inchangées",
+    "restore": "Rétablir cette version",
+    "restored": "La version antérieure est rétablie.",
+    "hint": "Le document actuel est lui aussi conservé comme version.",
+    "delete": "Supprimer l’historique",
+    "deleteConfirm": "Oui, supprimer toutes les versions",
+    "saveFirst": "Enregistrez d’abord vos modifications.",
+    "failed": "Cela n’a pas fonctionné. {err}"
   },
   "quickOpen": {
     "title": "Aller au fichier",

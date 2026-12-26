@@ -200,6 +200,7 @@ const MENU_KEYS = [
   "palette.title",
   "quickOpen.title",
   "rename.title",
+  "history.title",
   "notes.dailyNote",
   "notes.fromTemplate",
   "tags.title",

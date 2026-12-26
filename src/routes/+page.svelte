@@ -58,6 +58,7 @@
   import FolderSearch from "$lib/components/FolderSearch.svelte";
   import QuickPick, { type PickMode } from "$lib/components/QuickPick.svelte";
   import RenameDialog from "$lib/components/RenameDialog.svelte";
+  import HistoryDialog from "$lib/components/HistoryDialog.svelte";
   import { createDocument, renameDocument } from "$lib/tauri/links";
   import { dayName, fillTemplate, joinPath } from "$lib/utils/templates";
   import { clearDrafts, hashText, readDrafts, writeDrafts } from "$lib/utils/drafts";
@@ -104,6 +105,7 @@
   let shortcutsVisible = $state(false);
   let pickMode = $state<PickMode | null>(null);
   let renameVisible = $state(false);
+  let historyVisible = $state(false);
   let diagramVisible = $state(false);
   let diagramImage = $state<SvgImage | null>(null);
   let appVersion = $state("");
@@ -150,7 +152,7 @@
   // ESC handler. Each modal's own ESC handler also calls stopPropagation(); the
   // two together cover both focus-inside and focus-outside-modal cases.
   let anyModalVisible = $derived(
-    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || folderSearchVisible || shortcutsVisible || renameVisible || pickMode !== null || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
+    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || folderSearchVisible || shortcutsVisible || renameVisible || historyVisible || pickMode !== null || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
   );
 
   // Reading progress: debounced scroll save + restore guard
@@ -774,7 +776,7 @@
     if (next === null) return;
     taskToggleBusy = true;
     try {
-      await saveFile(tab.filePath, next);
+      await saveFile(tab.filePath, next, true);
       tabStore.updateEditContent(tab.id, next);
       await finishSave({ ...tab, editContent: next }, tab.filePath, tab.fileName);
     } catch (err) {
@@ -1371,6 +1373,11 @@
         if (activeTab && isFilePath(activeTab.filePath)) renameVisible = true;
         else if (activeTab) showToast(translate("rename.needFile"));
         break;
+      case "history":
+        if (anyModalVisible) break;
+        if (activeTab && isFilePath(activeTab.filePath)) historyVisible = true;
+        else if (activeTab) showToast(translate("history.needFile"));
+        break;
     }
   }
 
@@ -1395,7 +1402,7 @@
       for (const tab of get(tabs).filter(autoSavable)) {
         const text = tab.editContent;
         try {
-          await saveFile(tab.filePath, text);
+          await saveFile(tab.filePath, text, true);
           const result = renderFull(text, getBaseDir(tab.filePath));
           await allowAssets(result.assetPaths, tab.filePath);
           tabStore.markSavedAs(tab.id, text);
@@ -1503,6 +1510,24 @@
     } catch (err) {
       const code = String(err);
       return code === "exists" ? translate("rename.exists") : code === "invalid" ? translate("rename.invalid") : code;
+    }
+  }
+
+  /**
+   * Put an earlier version of the open document back. What is there now, saved
+   * or not, becomes a version itself. Answers with what went wrong.
+   */
+  async function restoreVersion(text: string): Promise<string> {
+    const tab = activeTab;
+    if (!tab) return "";
+    if (tab.dirty && !(await handleSave(tab))) return translate("history.saveFirst");
+    try {
+      await saveFile(tab.filePath, text);
+      await reloadFile(tab.filePath);
+      showToast(translate("history.restored"));
+      return "";
+    } catch (err) {
+      return translate("page.saveFailed", { err: String(err) });
     }
   }
 
@@ -1839,6 +1864,8 @@
   <QuickPick bind:mode={pickMode} currentPath={activeTab?.filePath ?? ""} templateFolder={$settings.templateFolder}
     onCommand={menuCommand} onOpen={(path) => openFile(path)} onTemplate={newFromTemplate} />
   <RenameDialog bind:visible={renameVisible} name={activeTab?.fileName ?? ""} onRename={renameActive} />
+  <HistoryDialog bind:visible={historyVisible} path={activeTab?.filePath ?? ""} name={activeTab?.fileName ?? ""}
+    text={activeTab ? (activeTab.isEditing ? activeTab.editContent : activeTab.content) : ""} onRestore={restoreVersion} />
   <FolderSearch bind:visible={folderSearchVisible} currentPath={activeTab?.filePath ?? ""} initialQuery={folderSearchQuery} onOpen={openAtLine}
     unsaved={$tabs.some((t) => t.dirty)} onReplaced={reloadOpenDocuments} />
   <DiagramViewer bind:visible={diagramVisible} image={diagramImage} name={activeTab?.fileName ?? ""} />

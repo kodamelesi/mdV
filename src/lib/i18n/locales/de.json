@@ -456,7 +456,7 @@
     "replacePlaceholder": "Ersetzen durch…",
     "replaceAll": "Alle ersetzen",
     "replaceConfirm": "Ja, ersetzen",
-    "replaceWarning": "Jedes „{query}“ im Ordner wird zu „{replacement}“, Groß- und Kleinschreibung egal. Das lässt sich nicht rückgängig machen.",
+    "replaceWarning": "Jedes „{query}“ im Ordner wird zu „{replacement}“, Groß- und Kleinschreibung egal. Der frühere Text bleibt im Versionsverlauf jedes Dokuments.",
     "replaceDone": "Ersetzt: {count}, in {files} Dokumenten.",
     "replaceNone": "Es gab nichts zu ersetzen.",
     "replaceBlocked": "Speichern Sie zuerst Ihre Änderungen: Beim Ersetzen werden Dokumente auf der Festplatte neu geschrieben.",
@@ -523,6 +523,22 @@
   },
   "editorSuggest": {
     "documents": "Dokumente zum Verlinken"
+  },
+  "history": {
+    "title": "Versionsverlauf",
+    "none": "Es gibt noch keine früheren Versionen. Ab jetzt behält jedes Speichern den Text, den es ersetzt.",
+    "needFile": "Speichern Sie das Dokument zuerst: Eine Version entsteht, wenn sich ein gespeichertes Dokument ändert.",
+    "legend": "Beim Zurückgehen kommen die grünen Zeilen wieder und die roten fallen weg.",
+    "same": "Diese Version ist gleich dem jetzigen Dokument.",
+    "changes": "Änderungen",
+    "skipped": "{count} unveränderte Zeilen",
+    "restore": "Diese Version wiederherstellen",
+    "restored": "Die frühere Version ist wieder da.",
+    "hint": "Auch das jetzige Dokument bleibt als Version erhalten.",
+    "delete": "Verlauf löschen",
+    "deleteConfirm": "Ja, alle Versionen löschen",
+    "saveFirst": "Speichern Sie zuerst Ihre Änderungen.",
+    "failed": "Das hat nicht geklappt. {err}"
   },
   "quickOpen": {
     "title": "Gehe zu Datei",

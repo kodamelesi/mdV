@@ -167,6 +167,7 @@ pub fn create_menu_with<R: Runtime>(
             // and moves the tab there.
             &item("save_as", "menu.saveAs", "Save As...")?,
             &item("rename", "rename.title", "Rename…")?,
+            &item("history", "history.title", "Version History")?,
             &item("export_html", "menu.exportHtml", "Export as HTML…")?,
             &separator()?,
             // Native print dialog for the rendered document (#89).

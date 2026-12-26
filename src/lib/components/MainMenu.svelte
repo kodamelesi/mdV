@@ -6,7 +6,7 @@
     FilePlus2, FolderOpen, Save, SaveAll, Printer, PanelTopClose, CopyX,
     ClipboardPaste, Undo2, Redo2, Scissors, Copy, Clipboard, Scan, Search,
     SunMoon, Focus, Maximize, Minimize, Minus, Square, FolderTree, ListTree,
-    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2, FileSearch, SquareTerminal, PencilLine, CalendarDays, LayoutTemplate, Hash, Table, AlignHorizontalSpaceAround
+    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2, FileSearch, SquareTerminal, PencilLine, History, CalendarDays, LayoutTemplate, Hash, Table, AlignHorizontalSpaceAround
   } from "@lucide/svelte";
   import { t, type MessageKey } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
@@ -86,6 +86,7 @@
       {label:"common.save",icon:Save,keys:$shortcuts.save,run:onSave,disabled:!dirty,divider:true},
       {label:"menu.saveAs",icon:SaveAll,keys:$shortcuts.save_as,run:command("save_as"),disabled:!hasDocument},
       {label:"rename.title",icon:PencilLine,keys:$shortcuts.rename,run:menu("rename"),disabled:!hasDocument},
+      {label:"history.title",icon:History,keys:$shortcuts.history,run:menu("history"),disabled:!hasDocument},
       {label:"menu.exportHtml",icon:FileCode2,keys:$shortcuts.export_html,run:command("export_html"),disabled:!hasDocument || isEditing},
       {label:"menu.print",icon:Printer,keys:$shortcuts.print,run:command("print"),disabled:!hasDocument || isEditing},
       {label:"menu.closeTab",icon:PanelTopClose,keys:$shortcuts.close_tab,run:command("close_tab"),disabled:!hasDocument,divider:true},

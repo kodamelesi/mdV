@@ -343,13 +343,18 @@ pub fn rename_document(path: String, new_name: String, folder: String) -> Result
     fs::rename(&old, &new).map_err(|e| e.to_string())?;
 
     let new_path = new.to_string_lossy().into_owned();
+    crate::history::moved(&path, &new_path);
     let (mut links, mut files) = (0, 0);
     for doc in &listed {
         let on_disk = if norm(&doc.path) == norm(&path) { new_path.as_str() } else { doc.path.as_str() };
         // Strictly UTF-8: a document that is not would be damaged by writing it back.
         let Ok(text) = fs::read_to_string(on_disk) else { continue };
         let (changed, count) = rewrite_links(&text, &mut |kind, target| retarget(kind, target, &doc.path, &path, &name, &listed));
-        if count > 0 && fs::write(on_disk, changed).is_ok() {
+        if count == 0 {
+            continue;
+        }
+        crate::history::keep(on_disk, &changed, false);
+        if fs::write(on_disk, changed).is_ok() {
             links += count;
             files += 1;
         }
@@ -402,6 +407,7 @@ pub fn replace_in_folder(folder: String, query: String, replacement: String) -> 
         let Ok(text) = fs::read_to_string(&doc.path) else { continue };
         let (changed, count) = replace_folded(&text, &needle, &replacement);
         if count > 0 {
+            crate::history::keep(&doc.path, &changed, false);
             fs::write(&doc.path, changed).map_err(|e| format!("{}: {e}", doc.name))?;
             done.replacements += count;
             done.files += 1;

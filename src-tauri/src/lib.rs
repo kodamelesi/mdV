@@ -1,4 +1,5 @@
 mod commands;
+mod history;
 mod notes;
 pub mod menu;
 mod print;
@@ -150,6 +151,9 @@ pub fn run() {
             notes::rename_document,
             notes::replace_in_folder,
             notes::create_document,
+            history::list_versions,
+            history::read_version,
+            history::delete_versions,
             commands::quit_app,
             watcher::watch_file,
             watcher::unwatch_file,
@@ -168,6 +172,11 @@ pub fn run() {
             // its relative paths are written against.
             #[cfg(windows)]
             commands::leave_launch_dir();
+
+            // Earlier versions of documents, beside the web view's own data.
+            if let Ok(dir) = app.path().app_local_data_dir() {
+                history::start(dir.join("history"));
+            }
 
             let handle = app.handle().clone();
             let menu = menu::create_menu(&handle)?;

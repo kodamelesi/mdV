@@ -454,7 +454,7 @@
     "replacePlaceholder": "替换为…",
     "replaceAll": "全部替换",
     "replaceConfirm": "是，替换",
-    "replaceWarning": "文件夹中的每个“{query}”都会变为“{replacement}”，不区分大小写。此操作无法撤销。",
+    "replaceWarning": "文件夹中的每个“{query}”都会变为“{replacement}”，不区分大小写。各文档的原文会保留在其版本历史中。",
     "replaceDone": "已替换 {count} 处，涉及 {files} 个文档。",
     "replaceNone": "没有可替换的内容。",
     "replaceBlocked": "请先保存更改：替换会改写磁盘上的文档。",
@@ -521,6 +521,22 @@
   },
   "editorSuggest": {
     "documents": "可链接的文档"
+  },
+  "history": {
+    "title": "版本历史",
+    "none": "还没有早期版本。从现在起，每次保存都会保留被替换的文本。",
+    "needFile": "请先保存文档：已保存的文档每次更改时都会保留一个版本。",
+    "legend": "恢复后，绿色的行会回来，红色的行会被移除。",
+    "same": "此版本与当前文档相同。",
+    "changes": "更改",
+    "skipped": "{count} 行未更改",
+    "restore": "恢复此版本",
+    "restored": "已恢复早期版本。",
+    "hint": "文档的当前内容也会保留为一个版本。",
+    "delete": "删除历史",
+    "deleteConfirm": "是，删除所有版本",
+    "saveFirst": "请先保存更改。",
+    "failed": "操作未成功。{err}"
   },
   "quickOpen": {
     "title": "转到文件",

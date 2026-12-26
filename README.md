@@ -136,6 +136,7 @@ Obsidian tarzı bağlantılar önizlemede çalışır ve ağda sayılır: `[[Not
 - **Tablolar:** düzenleyicide tablonun içinde Tab sonraki, Shift+Tab önceki hücreye gider; Enter bir alt satıra iner, son satırda yenisini açar. Sütunlar yol üstünde hizalanır. Tablo ekleme, satır ve sütun ekleme ve silme komut paletindedir.
 - **Otomatik kaydetme:** Ayarlar → Düzenleyici'den açılır; yazmayı bıraktıktan iki saniye sonra ve pencereden ayrılınca dosyaya yazar.
 - **Kurtarma:** kaydedilmemiş metin kenarda tutulur. Uygulama sormadan kapanırsa (çökme, elektrik kesintisi) sonraki açılışta geri gelir.
+- **Sürüm geçmişi:** her kayıtta belgenin önceki hali saklanır. Dosya menüsü → Sürüm Geçmişi eski halleri tarihleriyle listeler, dönünce neyin değişeceğini satır satır gösterir ve seçilene döndürür. Belge başına son 50 hal, en fazla 90 gün tutulur; otomatik kayıtlar beş dakikada bir tek sürümde birleşir.
 - **Uyarı kutuları:** `> [!note]`, `> [!tip]`, `> [!warning]` gibi Obsidian blokları renkli kutu olarak çizilir; `> [!note]-` katlanmış başlar.
 
 ## Notlarla çalışma
@@ -158,7 +159,7 @@ Obsidian tarzı bağlantılar önizlemede çalışır ve ağda sayılır: `[[Not
 
 ## Gizlilik
 
-MDViewer telemetri içermez: kullanım verisi, hata raporu ya da cihaz kimliği toplamaz ve göndermez. Hesap açmak gerekmez. Belgeleriniz, ayarlarınız, son dosyalar, okuma konumu ve kurtarma taslakları yalnızca bilgisayarınızda durur.
+MDViewer telemetri içermez: kullanım verisi, hata raporu ya da cihaz kimliği toplamaz ve göndermez. Hesap açmak gerekmez. Belgeleriniz, ayarlarınız, son dosyalar, okuma konumu ve kurtarma taslakları yalnızca bilgisayarınızda durur. Belgelerin eski halleri de uygulamanın kendi veri klasöründe, şifrelenmeden saklanır; bir belgeninkiler Sürüm Geçmişi penceresinden silinebilir.
 
 Uygulama yerel dosyaları çevrimdışı işler. İnternete yalnızca şu durumlarda çıkar:
 

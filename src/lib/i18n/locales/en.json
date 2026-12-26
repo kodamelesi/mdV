@@ -456,7 +456,7 @@
     "replacePlaceholder": "Replace with…",
     "replaceAll": "Replace all",
     "replaceConfirm": "Yes, replace",
-    "replaceWarning": "Every “{query}” in the folder becomes “{replacement}”, upper or lower case alike. This can’t be undone.",
+    "replaceWarning": "Every “{query}” in the folder becomes “{replacement}”, upper or lower case alike. Each document’s earlier text stays in its version history.",
     "replaceDone": "Replaced: {count}, in {files} documents.",
     "replaceNone": "There was nothing to replace.",
     "replaceBlocked": "Save your changes first: replacing rewrites documents on disk.",
@@ -523,6 +523,22 @@
   },
   "editorSuggest": {
     "documents": "Documents to link to"
+  },
+  "history": {
+    "title": "Version History",
+    "none": "There are no earlier versions yet. From now on, each save keeps the text it replaces.",
+    "needFile": "Save the document first: a version is kept each time a saved document changes.",
+    "legend": "Going back brings the green lines back and takes the red ones out.",
+    "same": "This version is the same as the document is now.",
+    "changes": "Changes",
+    "skipped": "{count} unchanged lines",
+    "restore": "Restore this version",
+    "restored": "The earlier version is back.",
+    "hint": "The document as it is now is kept as a version too.",
+    "delete": "Delete history",
+    "deleteConfirm": "Yes, delete all versions",
+    "saveFirst": "Save your changes first.",
+    "failed": "That didn’t work. {err}"
   },
   "quickOpen": {
     "title": "Go to File",
