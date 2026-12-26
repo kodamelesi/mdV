@@ -27,7 +27,7 @@ test("a #tag is a chip; clicking it searches the folder for the tag", async ({ p
 test("the graph lists the tags and lights the documents of one", async ({ page }) => {
   await launch(page, { files: FILES, openAtLaunch: [DOC] });
   await page.keyboard.press("ControlOrMeta+Shift+KeyG");
-  const dialog = page.getByRole("dialog", { name: "Document graph" });
+  const dialog = page.getByRole("region", { name: "Document graph" });
   const tag = dialog.locator(".tags .tag").first();
   await expect(tag).toContainText("#work");
   await expect(tag).toContainText("2");

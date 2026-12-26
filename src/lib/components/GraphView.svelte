@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { tick, untrack } from "svelte";
-  import { X, Search, Maximize2, RefreshCw } from "@lucide/svelte";
+  import { onMount, tick, untrack } from "svelte";
+  import { Search, Maximize2, RefreshCw } from "@lucide/svelte";
   import { t } from "$lib/i18n";
   import { graphRoot, scanDocumentLinks } from "$lib/tauri/links";
   import { key } from "$lib/stores/workspace";
@@ -10,8 +10,9 @@
     type Body, type DocumentGraph,
   } from "$lib/utils/doc-graph";
 
-  let { visible = $bindable(false), currentPath, onOpen }: {
-    visible: boolean;
+  // The document graph, as the page of its own tab: it is on screen for as
+  // long as that tab is in front, and reads the folder again each time.
+  let { currentPath, onOpen }: {
     /** The document on screen: marked in the graph, and it picks the folder. */
     currentPath: string;
     onOpen: (path: string) => void;
@@ -20,7 +21,9 @@
   /** Kept in step with MAX_GRAPH_FILES in src-tauri/src/commands.rs. */
   const MAX_FILES = 1500;
 
-  let dialog: HTMLDialogElement;
+  let page = $state<HTMLElement>();
+  /** False once the tab is left: what is still on its way is dropped. */
+  let alive = true;
   let stage = $state<HTMLDivElement>();
   let canvas = $state<HTMLCanvasElement>();
   let root = $state("");
@@ -53,15 +56,9 @@
   });
   const tags = $derived(tagCounts(graph.nodes).slice(0, 14));
 
-  $effect(() => {
-    if (visible) {
-      dialog.showModal();
-      untrack(() => void load());
-    } else {
-      dialog.close();
-      cancelAnimationFrame(frame);
-      query = "";
-    }
+  onMount(() => {
+    void load();
+    return () => { alive = false; cancelAnimationFrame(frame); };
   });
   // Redraw when what is highlighted changes.
   $effect(() => { void hovered; void matches; void current; untrack(draw); });
@@ -74,7 +71,7 @@
     status = "loading";
     try {
       const scan = await scanDocumentLinks(root);
-      if (!visible) return;
+      if (!alive) return;
       truncated = scan.truncated;
       graph = buildGraph(scan.files);
     } catch {
@@ -91,7 +88,7 @@
     const until = performance.now() + 250;
     while (alpha > 0.08 && performance.now() < until) advance();
     await tick();
-    dialog.querySelector("input")?.focus();
+    page?.querySelector("input")?.focus();
     resize();
     fit();
     run();
@@ -104,7 +101,7 @@
   function run() {
     cancelAnimationFrame(frame);
     const loop = () => {
-      if (!visible) return;
+      if (!alive) return;
       if (alpha > 0.01 || drag) {
         advance();
         if (drag && alpha < 0.25) alpha = 0.25;
@@ -291,9 +288,7 @@
   }
 
   function open(index: number) {
-    const path = graph.nodes[index].path;
-    visible = false;
-    onOpen(path);
+    onOpen(graph.nodes[index].path);
   }
   function searchKey(e: KeyboardEvent) {
     if (e.key !== "Enter" || !matches?.size) return;
@@ -305,11 +300,7 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<dialog class="md-modal graph" aria-label={$t("graph.title")} bind:this={dialog}
-  oncancel={() => visible = false} onkeydown={e => e.stopPropagation()}
-  onclick={e => { if (e.target === dialog) visible = false; }}>
-  {#if visible}
+<section class="graph" aria-label={$t("graph.title")} bind:this={page}>
     <header>
       <div class="heading">
         <h2>{$t("graph.title")}</h2>
@@ -334,7 +325,6 @@
       {#if root}
         <button class="tool" onclick={load} title={$t("graph.refresh")} aria-label={$t("graph.refresh")}><RefreshCw size={16}/></button>
       {/if}
-      <button class="modal-x" onclick={() => visible = false} aria-label={$t("common.close")}><X size={17}/></button>
     </header>
     <div class="stage" bind:this={stage}>
       {#if status === "ready"}
@@ -361,12 +351,10 @@
         {#if truncated}<span class="warn">{$t("graph.truncated", { max: MAX_FILES })}</span>{/if}
       </footer>
     {/if}
-  {/if}
-</dialog>
+</section>
 
 <style>
-  .graph {width:min(1100px,94vw);height:min(760px,88dvh);overflow:hidden}
-  .graph[open] {display:flex;flex-direction:column}
+  .graph {display:flex;flex-direction:column;height:calc(100dvh - var(--chrome-top));overflow:hidden;background:var(--paper);color:var(--ink)}
   header {display:flex;align-items:center;gap:8px;padding:14px 14px 12px 20px;border-bottom:1px solid var(--line)}
   .heading {flex:1;min-width:0}
   h2 {font:23px/1.2 Georgia,serif;margin:0}

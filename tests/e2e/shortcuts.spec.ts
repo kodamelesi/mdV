@@ -29,16 +29,16 @@ test("F1 lists the shortcuts, and a new one works at once while the old one stop
   await expect(dialog).toBeHidden();
 
   await page.keyboard.press("ControlOrMeta+Shift+KeyG");
-  await expect(page.getByRole("dialog", { name: "Document graph" })).toBeHidden();
+  await expect(page.getByRole("region", { name: "Document graph" })).toBeHidden();
   await page.keyboard.press("Alt+KeyG");
-  await expect(page.getByRole("dialog", { name: "Document graph" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Document graph" })).toBeVisible();
   await page.keyboard.press("Escape");
 
   // The main menu shows the new keys, and they outlive a restart.
   await page.reload();
   await expect(activeTab(page)).toHaveText("a.md");
   await page.keyboard.press("Alt+KeyG");
-  await expect(page.getByRole("dialog", { name: "Document graph" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Document graph" })).toBeVisible();
 });
 
 test("keys another command has are taken from it, and a reset gives them back", async ({ page }) => {

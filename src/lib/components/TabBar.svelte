@@ -1,8 +1,8 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { get } from "svelte/store";
-  import { FileText, ChevronRight, PanelLeft, PanelTop, Link2, FolderOpen, FolderPlus, FolderMinus, X, PanelsTopLeft, PanelRightClose, CopyX, Ungroup } from "@lucide/svelte";
-  import { tabStore, HOME_TAB_ID, type Tab } from "$lib/stores/tabs";
+  import { FileText, ChevronRight, PanelLeft, PanelTop, Link2, FolderOpen, FolderPlus, FolderMinus, X, PanelsTopLeft, PanelRightClose, CopyX, Ungroup, Waypoints } from "@lucide/svelte";
+  import { tabStore, HOME_TAB_ID, GRAPH_TAB_ID, type Tab } from "$lib/stores/tabs";
   import {
     settings,
     clampTabsWidth,
@@ -35,7 +35,7 @@
     onCloseTabs?: (ids: string[]) => void;
   } = $props();
 
-  const { tabs, activeTabId, groups } = tabStore;
+  const { tabs, activeTabId, groups, graphOpen } = tabStore;
   let dragIndex = $state(-1);
   let tabDrop = $state<TabDrop | null>(null);
   let contextMenuTab = $state<Tab | null>(null);
@@ -577,6 +577,23 @@
         {/if}
       {/each}
     </div>
+
+    <!-- The document graph's tab: one at most, after the documents. -->
+    {#if $graphOpen}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div class="tab graph-tab" class:active={$activeTabId === GRAPH_TAB_ID} role="tab" tabindex="0"
+        aria-selected={$activeTabId === GRAPH_TAB_ID}
+        onclick={() => tabStore.openGraph()}
+        onauxclick={(e) => { if (e.button === 1) tabStore.closeGraph(); }}
+        onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tabStore.openGraph(); } }}>
+        <Waypoints size={14} style="flex-shrink:0;opacity:.75" />
+        <span class="tab-label">{$t("graph.title")}</span>
+        <span role="button" tabindex="-1" class="tab-close" aria-label={$t("common.close")}
+          onclick={(e) => { e.stopPropagation(); tabStore.closeGraph(); }} onkeydown={() => {}}>
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="7.5" y2="7.5"/><line x1="7.5" y1="1.5" x2="1.5" y2="7.5"/></svg>
+        </span>
+      </div>
+    {/if}
 
     <!-- New tab button -->
     <button class="new-tab-btn" onclick={handleNewTab} title={$t('tabbar.newTab')}>
@@ -1400,9 +1417,15 @@
   .tabbar.top .tab.active::after { right: -8px; background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--paper) 8px); }
 
   .tabbar.top .home-tab { flex: none; min-width: 0; width: 38px; padding: 0; justify-content: center; background-image: none; margin-right: 6px; }
+  .tabbar.top .graph-tab { background-image: none; }
   /* The start page has a dark toolbar: its tab takes that colour. */
   .tabbar.top .home-tab.active,
-  :global(html.dark) .tabbar.top .home-tab.active { background-color: #153d37; color: #f9f6eb; }
+  .tabbar.top .graph-tab.active,
+  :global(html.dark) .tabbar.top .home-tab.active,
+  :global(html.dark) .tabbar.top .graph-tab.active { background-color: #153d37; color: #f9f6eb; }
+  .tabbar.top .graph-tab.active .tab-close { color: #f9f6eb; }
+  .tabbar.top .graph-tab.active::before { background: radial-gradient(circle at 0 0, transparent 7.5px, #153d37 8px); }
+  .tabbar.top .graph-tab.active::after { background: radial-gradient(circle at 100% 0, transparent 7.5px, #153d37 8px); }
   .tabbar.top .home-tab.active::before { background: radial-gradient(circle at 0 0, transparent 7.5px, #153d37 8px); }
   .tabbar.top .home-tab.active::after { background: radial-gradient(circle at 100% 0, transparent 7.5px, #153d37 8px); }
 

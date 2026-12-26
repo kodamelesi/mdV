@@ -21,7 +21,7 @@ test("the graph shows the folder's documents and links, and opens a document", a
   await launch(page, { files: FILES, openAtLaunch: [INDEX] });
   await page.keyboard.press("ControlOrMeta+Shift+KeyG");
 
-  const graph = page.getByRole("dialog", { name: "Document graph" });
+  const graph = page.getByRole("region", { name: "Document graph" });
   await expect(graph).toContainText("5 documents · 3 links");
   await expect(graph).toContainText("/vault");
   await expect(graph.locator("canvas")).toBeVisible();
@@ -30,14 +30,25 @@ test("the graph shows the folder's documents and links, and opens a document", a
   await page.keyboard.press("Enter");
   await expect(graph).toBeHidden();
   await expect(activeTab(page)).toHaveText("log.md");
+
+  // The graph keeps its tab, to go back to.
+  await page.locator(".graph-tab").click();
+  await expect(graph).toContainText("5 documents · 3 links");
 });
 
-test("the graph opens from the main menu and closes with Escape", async ({ page }) => {
+test("the graph is a tab: it opens from the main menu and closes like one", async ({ page }) => {
   await launch(page, { files: FILES, openAtLaunch: [INDEX] });
   await page.evaluate(() => (window as any).__mdhero_graph());
-  const graph = page.getByRole("dialog", { name: "Document graph" });
+  const graph = page.getByRole("region", { name: "Document graph" });
   await expect(graph).toContainText("5 documents");
-  await page.keyboard.press("Escape");
+  const tab = page.locator(".graph-tab");
+  await expect(tab).toHaveText("Document graph");
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+  // No window over the page: the document's tab is still there to go to.
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+
+  await tab.locator(".tab-close").click();
+  await expect(tab).toHaveCount(0);
   await expect(graph).toBeHidden();
   await expect(activeTab(page)).toHaveText("index.md");
 });
@@ -46,7 +57,7 @@ test("without a document or folder the graph says what it needs", async ({ page 
   await launch(page);
   await page.waitForFunction(() => typeof (window as any).__mdhero_graph === "function");
   await page.evaluate(() => (window as any).__mdhero_graph());
-  await expect(page.getByRole("dialog", { name: "Document graph" })).toContainText("Open a document or a folder first");
+  await expect(page.getByRole("region", { name: "Document graph" })).toContainText("Open a document or a folder first");
 });
 
 test("a wikilink opens the document beside it, or the one of that name deeper in the folder", async ({ page }) => {

@@ -3,7 +3,7 @@
   import { open as pickFolder } from "@tauri-apps/plugin-dialog";
   import { printPage } from "$lib/tauri/print";
   import { document as docStore } from "$lib/stores/document";
-  import { tabStore, HOME_TAB_ID, type Tab } from "$lib/stores/tabs";
+  import { tabStore, HOME_TAB_ID, GRAPH_TAB_ID, type Tab } from "$lib/stores/tabs";
   import { sourceOutline, initRenderer, renderFull, resolveLocalPath, isMarpDoc, setHardLineBreaks, stripFrontmatter } from "$lib/renderer/pipeline";
   import { readMarkdownFile,
     allowAssets,
@@ -107,7 +107,14 @@
   let diagramVisible = $state(false);
   let diagramImage = $state<SvgImage | null>(null);
   let appVersion = $state("");
-  let graphVisible = $state(false);
+  // The document the graph was asked for from: it is marked in the graph and
+  // picks the folder.
+  let graphFrom = $state("");
+  const graphOpen = tabStore.graphOpen;
+  function showGraph() {
+    if (activeTab) graphFrom = activeTab.filePath;
+    tabStore.openGraph();
+  }
   let customPromptVisible = $state(false);
   let customPromptSelection = $state("");
   // Zen mode lives in settings so it is remembered across launches and the
@@ -143,7 +150,7 @@
   // ESC handler. Each modal's own ESC handler also calls stopPropagation(); the
   // two together cover both focus-inside and focus-outside-modal cases.
   let anyModalVisible = $derived(
-    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || graphVisible || folderSearchVisible || shortcutsVisible || renameVisible || pickMode !== null || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
+    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || folderSearchVisible || shortcutsVisible || renameVisible || pickMode !== null || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
   );
 
   // Reading progress: debounced scroll save + restore guard
@@ -304,7 +311,7 @@
   // Same for the side tabs panel, and the height of the chrome above the
   // document, which loses the tab row when the tabs move to the side (see
   // utils/layout.ts). Zen mode hides the tabs, so it takes the panel away too.
-  const tabsRow = $derived($tabs.length > 0 && $settings.tabsPosition !== "side");
+  const tabsRow = $derived(($tabs.length > 0 || $graphOpen) && $settings.tabsPosition !== "side");
   $effect(() => {
     const width = zenMode ? 0 : sideTabsWidth($settings);
     const root = document.documentElement;
@@ -312,7 +319,7 @@
     root.style.setProperty("--ribbon-w", `${zenMode ? 0 : RIBBON_WIDTH}px`);
     // With no tab open there is no tab row either (the TabBar below is not
     // drawn), so Files on the start page begins right under the toolbar.
-    const chrome = width > 0 || !$tabs.length ? SIDE_TABS_CHROME : TOP_TABS_CHROME;
+    const chrome = tabsRow ? TOP_TABS_CHROME : SIDE_TABS_CHROME;
     root.style.setProperty("--chrome-top", `${chrome}px`);
     // Where an in-page link (#heading) should land: below the chrome, or at
     // the very top in zen mode, which removes the toolbar and tab row
@@ -935,6 +942,7 @@
     try {
       const t = tabStore.getActiveTab();
       if (t) await handleCloseTab(t.id);
+      else if ($activeTabId === GRAPH_TAB_ID) tabStore.closeGraph();
     } finally {
       closeInFlight = false;
     }
@@ -962,7 +970,9 @@
   // because the dirty-confirm dialog is — a cancelled discard must not quit.
   async function closeActiveTabOnEscape() {
     const tabsBeforeClose = $tabs.length;
-    if (activeTab && activeTab.id !== HOME_TAB_ID) {
+    if ($activeTabId === GRAPH_TAB_ID) {
+      tabStore.closeGraph();
+    } else if (activeTab && activeTab.id !== HOME_TAB_ID) {
       const closed = await handleCloseTab(activeTab.id);
       if (closed && tabsBeforeClose === 1) {
         closeDrafts();
@@ -1044,7 +1054,7 @@
       setZen(!zenMode);
     };
     (window as any).__mdhero_graph = () => {
-      graphVisible = true;
+      showGraph();
     };
     (window as any).__mdhero_folder_search = () => {
       folderSearchQuery = "";
@@ -1280,7 +1290,7 @@
   // ([Home, ...file tabs], less those folded away in a tab group), wrapping
   // around at both ends.
   function cycleTab(delta: number) {
-    const order = [HOME_TAB_ID, ...tabStore.shownTabs().map((t) => t.id)];
+    const order = [HOME_TAB_ID, ...tabStore.shownTabs().map((t) => t.id), ...($graphOpen ? [GRAPH_TAB_ID] : [])];
     if (order.length <= 1) return;
     const current = order.indexOf($activeTabId ?? HOME_TAB_ID);
     const base = current === -1 ? 0 : current;
@@ -1288,6 +1298,8 @@
     const nextId = order[next];
     if (nextId === HOME_TAB_ID) {
       tabStore.goHome();
+    } else if (nextId === GRAPH_TAB_ID) {
+      tabStore.openGraph();
     } else {
       tabStore.switchTab(nextId);
     }
@@ -1326,7 +1338,7 @@
       case "files": if (activeTab || $treeRoot) showTree(); break;
       case "open_folder": if (!anyModalVisible) void openFolder(); break;
       case "outline": if (activeTab && $outlineHasContent) showOutline(); break;
-      case "graph": if (!anyModalVisible) graphVisible = true; break;
+      case "graph": if (!anyModalVisible) showGraph(); break;
       case "toggle_theme": themeMode.update((m) => cycleTheme(m)); break;
       case "zen": setZen(!zenMode); break;
       case "zoom_in": settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, 1) })); break;
@@ -1701,7 +1713,7 @@
     // shows the previous tab's content (docStore.set happens below), so
     // getCurrentSourceLine reads the correct article elements. We flush the
     // debounce to ensure nothing is lost on rapid tab switches.
-    if (prevTabId && prevTabId !== HOME_TAB_ID) {
+    if (prevTabId && prevTabId !== HOME_TAB_ID && prevTabId !== GRAPH_TAB_ID) {
       const prevTab = allTabs.find((t) => t.id === prevTabId);
       if (prevTab && !prevTab.isEditing && !prevTab.filePath.startsWith("paste://")) {
         clearTimeout(scrollSaveTimer);
@@ -1714,7 +1726,7 @@
 
     prevTabId = id;
 
-    if (!id || id === HOME_TAB_ID) {
+    if (!id || id === HOME_TAB_ID || id === GRAPH_TAB_ID) {
       rawMode = false;
       presenting = false;
       splitMode = false;
@@ -1824,11 +1836,12 @@
   <FolderSearch bind:visible={folderSearchVisible} currentPath={activeTab?.filePath ?? ""} initialQuery={folderSearchQuery} onOpen={openAtLine}
     unsaved={$tabs.some((t) => t.dirty)} onReplaced={reloadOpenDocuments} />
   <DiagramViewer bind:visible={diagramVisible} image={diagramImage} name={activeTab?.fileName ?? ""} />
-  <GraphView bind:visible={graphVisible} currentPath={activeTab?.filePath ?? ""} onOpen={(path) => openFile(path)} />
   <CustomPromptModal bind:visible={customPromptVisible} selection={customPromptSelection} />
 
   <div class="doc-area">
-  {#if !rendererReady}
+  {#if $activeTabId === GRAPH_TAB_ID}
+    <GraphView currentPath={graphFrom} onOpen={(path) => openFile(path)} />
+  {:else if !rendererReady}
     <div class="state-center">
       <p class="state-text pulse">{$t('page.loadingRenderer')}</p>
     </div>

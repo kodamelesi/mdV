@@ -46,6 +46,9 @@ export interface Tab {
 }
 
 export const HOME_TAB_ID = "__home__";
+/** The document graph's tab. Like Home it is not a document: there is at most
+ *  one, it is not remembered between launches, and nothing is saved for it. */
+export const GRAPH_TAB_ID = "__graph__";
 
 /** A tab group as saved with the session: its look and the files it held. */
 export interface SavedGroup {
@@ -121,6 +124,10 @@ function createTabStore() {
   const tabs = writable<Tab[]>([]);
   const activeTabId = writable<string | null>(HOME_TAB_ID);
   const groups = writable<TabGroup[]>([]);
+  /** Whether the document graph has a tab. */
+  const graphOpen = writable(false);
+  /** The tab that was in front when the graph came up, to go back to. */
+  let beforeGraph: string | null = null;
 
   // Captured once, before the persistence subscription below overwrites the
   // key with this (empty) session. `restoreSession` reads it on launch.
@@ -223,6 +230,7 @@ function createTabStore() {
 
   function closeTab(id: string) {
     if (id === HOME_TAB_ID) return; // Can't close home tab
+    if (id === GRAPH_TAB_ID) { closeGraph(); return; }
     saveScrollPosition();
     const currentTabs = get(tabs);
     const idx = currentTabs.findIndex((t) => t.id === id);
@@ -243,6 +251,25 @@ function createTabStore() {
   function goHome() {
     saveScrollPosition();
     activeTabId.set(HOME_TAB_ID);
+  }
+
+  /** Brings the document graph's tab to the front, opening it if need be. */
+  function openGraph() {
+    const active = get(activeTabId);
+    if (active === GRAPH_TAB_ID) return;
+    saveScrollPosition();
+    beforeGraph = active;
+    graphOpen.set(true);
+    activeTabId.set(GRAPH_TAB_ID);
+  }
+
+  /** Closes the graph's tab; from it, goes back to where one came from. */
+  function closeGraph() {
+    graphOpen.set(false);
+    if (get(activeTabId) !== GRAPH_TAB_ID) return;
+    const back = get(tabs).find((t) => t.id === beforeGraph);
+    const next = back ?? nearestShownTab(get(tabs), collapsedGroupIds(get(groups)), get(tabs).length - 1);
+    activeTabId.set(next ? next.id : HOME_TAB_ID);
   }
 
   /**
@@ -510,6 +537,9 @@ function createTabStore() {
     reorderTabs,
     reorderGroup,
     goHome,
+    graphOpen,
+    openGraph,
+    closeGraph,
     setEditing,
     updateEditContent,
     markSaved,
