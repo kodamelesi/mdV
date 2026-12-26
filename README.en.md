@@ -151,6 +151,7 @@ Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[
 - **Tags:** `#tag` and `tags:` in the front matter are clickable; a click searches the folder for the tag. The document graph can be filtered by tag.
 - **Tasks:** clicking a checkbox in the preview changes the `- [ ]` line in the file.
 - **Pasting images:** an image pasted into the editor is saved to an `images/` folder beside the document and linked.
+- **Colour preview:** hovering a colour code such as `#1A1B26`, `rgb(26, 27, 38)` or `hsl(235, 19%, 13%)` shows the colour in a small card.
 - **Link preview:** hovering a link to another document shows the start of that document in a small card.
 - **Diagrams:** a Mermaid diagram opens in a viewer that zooms and pans, and saves as SVG or PNG.
 - **Export as HTML:** Ctrl+Shift+E writes the document, with its images and styles, to a single HTML file.

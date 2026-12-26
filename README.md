@@ -151,6 +151,7 @@ Obsidian tarzı bağlantılar önizlemede çalışır ve ağda sayılır: `[[Not
 - **Etiketler:** `#etiket` ve ön bilgideki `tags:` tıklanabilir; tıklamak o etiketi klasörde arar. Belge ağı etiketlere göre süzülebilir.
 - **Görevler:** önizlemedeki onay kutularına tıklamak dosyadaki `- [ ]` satırını değiştirir.
 - **Resim yapıştırma:** düzenleyiciye yapıştırılan resim belgenin yanındaki `images/` klasörüne kaydedilir ve bağlantısı eklenir.
+- **Renk önizlemesi:** `#1A1B26`, `rgb(26, 27, 38)` ya da `hsl(235, 19%, 13%)` gibi bir renk kodunun üzerine gelince renk küçük bir kartta görünür.
 - **Bağlantı önizlemesi:** başka bir belgeye giden bağlantının üzerinde durunca o belgenin başı küçük bir kartta görünür.
 - **Diyagramlar:** Mermaid diyagramı büyütülüp kaydırılabilen bir pencerede açılır, SVG ya da PNG olarak kaydedilir.
 - **HTML olarak dışa aktarma:** Ctrl+Shift+E belgeyi resimleri ve stilleriyle tek bir HTML dosyasına yazar.

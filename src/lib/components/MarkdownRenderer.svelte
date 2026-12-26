@@ -5,6 +5,7 @@
   import { t, translate } from "$lib/i18n";
   import mermaid from "mermaid";
   import DOMPurify from "dompurify";
+  import { colorAt, rgbToHex } from "$lib/utils/colors";
   import { MERMAID_SANITIZE_CONFIG } from "$lib/renderer/mermaid-sanitize";
 
   let {
@@ -95,6 +96,74 @@
   function hideTooltip() {
     previewHover++;
     if (tooltipEl) tooltipEl.style.display = "none";
+  }
+
+  /** The colour code under the pointer, shown as a swatch beside it. */
+  let color = $state<{ value: string; other: string; left: number; top: number } | null>(null);
+  let colorFrame = 0;
+
+  function hideColor() {
+    cancelAnimationFrame(colorFrame);
+    color = null;
+  }
+
+  function trackColor(e: MouseEvent) {
+    const { clientX, clientY } = e;
+    cancelAnimationFrame(colorFrame);
+    colorFrame = requestAnimationFrame(() => (color = colorUnder(clientX, clientY)));
+  }
+
+  function colorUnder(x: number, y: number): typeof color {
+    const target = document.elementFromPoint(x, y);
+    // A link has its own card.
+    if (!target || !articleEl?.contains(target) || target.closest("a[href], svg, .katex, button")) return null;
+    const caret = document.caretRangeFromPoint?.(x, y);
+    if (caret?.startContainer.nodeType !== Node.TEXT_NODE) return null;
+    // Highlighting splits `rgb(…)` over several elements: read the line around
+    // the pointer from the whole block.
+    const code = target.closest("pre, code");
+    const block = target.closest("pre") ?? code ?? target;
+    if (!block.contains(caret.startContainer)) return null;
+    const nodes: { node: Text; start: number }[] = [];
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    let text = "";
+    let offset = -1;
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text;
+      if (node === caret.startContainer) offset = text.length + caret.startOffset;
+      nodes.push({ node, start: text.length });
+      text += node.data;
+    }
+    if (offset < 0) return null;
+    const from = text.lastIndexOf("\n", offset - 1) + 1;
+    const lineEnd = text.indexOf("\n", offset);
+    const found = colorAt(text.slice(from, lineEnd < 0 ? undefined : lineEnd), offset - from, !!code);
+    if (!found || !CSS.supports("color", found.text)) return null;
+
+    // The caret is the nearest one, however far: the pointer has to be on the code itself.
+    const range = document.createRange();
+    const at = (position: number, end: boolean) => {
+      const place = nodes.findLast((n) => (end ? n.start < position : n.start <= position))!;
+      return [place.node, position - place.start] as const;
+    };
+    range.setStart(...at(from + found.start, false));
+    range.setEnd(...at(from + found.end, true));
+    const rect = [...range.getClientRects()].find((r) => x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 3 && y <= r.bottom + 3);
+    if (!rect) return null;
+
+    const probe = document.createElement("span");
+    probe.style.color = found.text;
+    articleEl.appendChild(probe);
+    const rgb = getComputedStyle(probe).color;
+    probe.remove();
+    const other = found.text[0] === "#" ? rgb : (rgbToHex(rgb) ?? "");
+    const [width, height] = [220, 72];
+    const below = rect.bottom + 6 + height <= window.innerHeight - 8;
+    return {
+      value: found.text, other,
+      left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
+      top: below ? rect.bottom + 6 : rect.top - height - 6,
+    };
   }
 
   function initMermaid() {
@@ -209,6 +278,7 @@
   onMount(() => {
     return () => {
       observer?.disconnect();
+      cancelAnimationFrame(colorFrame);
       // Remove the body-level tooltip so it can't outlive the component.
       tooltipEl?.remove();
       tooltipEl = undefined;
@@ -222,6 +292,7 @@
     // A re-render (e.g. opening a linked file in a new tab) replaces the
     // article, so a hover's mouseleave may never fire — clear any stuck tooltip.
     hideTooltip();
+    hideColor();
 
     tick().then(() => {
       if (!articleEl) return;
@@ -401,10 +472,14 @@
   }
 </script>
 
+<svelte:window onscrollcapture={hideColor} />
+
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article
   bind:this={articleEl}
   onclick={taskClick}
+  onmousemove={trackColor}
+  onmouseleave={hideColor}
   class:tasks-live={!!onTaskToggle}
   class:tags-live={!!onTag}
   class="md-content prose prose-slate dark:prose-invert max-w-none mx-auto px-8 py-8 transition-all"
@@ -418,6 +493,13 @@
 >
   {@html html}
 </article>
+
+{#if color}
+  <div class="color-card" style:left="{color.left}px" style:top="{color.top}px" aria-hidden="true">
+    <span class="swatch"><span style:background-color={color.value}></span></span>
+    <span class="codes"><b>{color.value}</b>{color.other}</span>
+  </div>
+{/if}
 
 <style>
   .md-content {
@@ -833,6 +915,43 @@
   :global(.link-preview-body p), :global(.link-preview-body ul), :global(.link-preview-body ol) { margin: 0 0 7px; }
   :global(.link-preview-body pre) { margin: 0 0 7px; font-size: 11.5px; }
   :global(.link-preview-body img) { max-height: 90px; margin: 0 0 7px; }
+
+  .color-card {
+    position: fixed;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 320px;
+    height: 72px;
+    padding: 9px 16px 9px 9px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px #08282026;
+    pointer-events: none;
+  }
+  /* The checks show through a colour that is not opaque. */
+  .swatch {
+    flex: none;
+    width: 76px;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 7px;
+    background: repeating-conic-gradient(#c4c4c4 0 25%, #fff 0 50%) 0 0 / 12px 12px;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .swatch span { display: block; height: 100%; }
+  .codes {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font: 11.5px/1.5 "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    color: var(--muted);
+  }
+  .codes b { font-size: 12.5px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+  @media print { .color-card { display: none; } }
 
   /* `#tag` in the text. */
   article :global(.md-tag) {
