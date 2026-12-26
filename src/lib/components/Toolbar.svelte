@@ -124,18 +124,19 @@
 <svelte:window onkeydown={(e)=>{if(e.key==="Escape" && (showMore || showReaderControls)){e.stopImmediatePropagation();closeAll()}}}/>
 <header class="toolbar" class:home={!$document.filePath} class:windows class:under data-tauri-drag-region={windows ? "deep" : "false"}>
   <div class="toolbar-left">
+    <!-- On Windows the app's mark opens the main menu; elsewhere the menu is
+         the system's, and the mark goes to the start page. -->
     {#if windows}
       <MainMenu {onOpen} {onUrl} {onPaste} {onSave} {onOpenSettings} {showTree} {showOutline}
-        closeOthers={closeAll} {dirty} {isEditing} hasDocument={!!$document.filePath}/>
-    {/if}
-    <button class="brand" onclick={() => tabStore.goHome()} title={$t("tabbar.home")}>
-      <img src={brandLogo} alt="MDViewer" width="30" height="30"/>
-      {#if !$document.filePath}<span>MDViewer</span>{/if}
-    </button>
-    {#if $document.filePath}
-      <button class="btn tree-toggle" class:active={$treeOpen} aria-expanded={$treeOpen} onclick={showTree} title={$t("workspace.files")}>
-        <FolderTree size={17}/><span>{$t('workspace.files')}</span>
+        closeOthers={closeAll} {dirty} {isEditing} hasDocument={!!$document.filePath} logo={brandLogo}/>
+      {#if !$document.filePath}<span class="brand"><span>MDViewer</span></span>{/if}
+    {:else}
+      <button class="brand" onclick={() => tabStore.goHome()} title={$t("tabbar.home")}>
+        <img src={brandLogo} alt="MDViewer" width="30" height="30"/>
+        {#if !$document.filePath}<span>MDViewer</span>{/if}
       </button>
+    {/if}
+    {#if $document.filePath}
       <button class="btn open" onclick={onOpen} title={$t('toolbar.openTitle',{keys:$shortcutText.open})}><FolderOpen size={17}/></button>
       {#if windows}<span class="filename" title={$document.fileName ?? ""}>{dirty ? "• " : ""}{$document.fileName}</span>{/if}
       {#if currentHeading}<span class="current-heading">{currentHeading}</span>{/if}

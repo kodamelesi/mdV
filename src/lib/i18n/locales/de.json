@@ -119,6 +119,7 @@
     }
   },
   "workspace": {
+    "ribbon": "Schnellzugriff",
     "help": "Hilfe",
     "exit": "Beenden",
     "exitFull": "Vollbild verlassen",

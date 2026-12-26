@@ -118,6 +118,7 @@
     }
   },
   "workspace": {
+    "ribbon": "快速访问",
     "help": "帮助",
     "exit": "退出",
     "exitFull": "退出全屏",

@@ -119,6 +119,7 @@
     }
   },
   "workspace": {
+    "ribbon": "Quick access",
     "help": "Help",
     "exit": "Quit",
     "exitFull": "Exit Full Screen",

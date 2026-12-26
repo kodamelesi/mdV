@@ -67,7 +67,7 @@ test("save through the message dialog retains edits", async ({page}) => {
 });
 
 test("recent file commands use the original file path", async ({page}) => {
-  await page.locator(".brand").click();
+  await page.locator(".home-tab").click();
   await page.locator(".item[data-file-path]").first().click({button:"right"});
   const menu = page.locator(".context-panel:visible");
   await expect(menu.getByText("Yolu kopyala")).toBeEnabled();

@@ -23,7 +23,9 @@
     keys?: string; disabled?: boolean; divider?: boolean; checked?: boolean;
   };
   let { onOpen, onUrl, onPaste, onSave, onOpenSettings, showTree, showOutline,
-    closeOthers, dirty, isEditing, hasDocument }: {
+    closeOthers, dirty, isEditing, hasDocument, logo = "" }: {
+    /** The app's mark, when it is the button that opens the menu. */
+    logo?: string;
     onOpen: Action; onUrl: Action; onPaste: Action; onSave: Action; onOpenSettings: Action;
     showTree: Action; showOutline: Action; closeOthers: Action;
     dirty: boolean; isEditing: boolean; hasDocument: boolean;
@@ -203,15 +205,19 @@
       window.removeEventListener("focusin",outside,true);
     };
   });
+  // The panel is as tall as its longest section needs, so that no section
+  // scrolls while the window has the room: 36px a command, 13px a divider,
+  // 20px of padding and the panel's own border.
+  const tallest = $derived(Math.max(...commands.map((list) => list.length * 36 + list.filter((item) => item.divider).length * 13)) + 22);
 </script>
 
 <svelte:window onblur={()=>dismiss()}/>
-<button bind:this={trigger} class="main-menu" class:opened={visible} title={$t("workspace.menu")}
+<button bind:this={trigger} class="main-menu" class:logo={!!logo} class:opened={visible} title={$t("workspace.menu")}
   aria-haspopup="dialog" aria-expanded={visible} onmousedown={e=>e.preventDefault()} onclick={toggle}>
-  {#if visible}<X size={18}/>{:else}<Menu size={18}/>{/if}
+  {#if logo}<img src={logo} alt="" width="30" height="30"/>{:else if visible}<X size={18}/>{:else}<Menu size={18}/>{/if}
 </button>
 {#if visible}
-  <div bind:this={panel} class="main-panel" class:keyboard role="dialog" aria-label={$t("workspace.menu")} data-tauri-drag-region="false">
+  <div bind:this={panel} class="main-panel" class:keyboard style:--menu-h={tallest+"px"} role="dialog" aria-label={$t("workspace.menu")} data-tauri-drag-region="false">
     <div class="rail">
       <div class="identity"><img src={mark} alt="" width="27" height="27"/> MDViewer</div>
       {#each groups as group,i}
@@ -241,8 +247,10 @@
   button {display:flex;align-items:center;gap:10px;padding:0 11px;min-height:35px;width:100%;border-radius:8px;color:inherit;font-weight:500;text-align:left;cursor:pointer;transition:background .12s}
   button :global(svg) {flex:none}
   .main-menu {justify-content:center;width:31px;min-height:31px;margin-right:2px;padding:0;flex:none}
+  .main-menu.logo {width:38px;min-height:36px;margin-right:4px}
+  .main-menu.logo img {-webkit-user-drag:none}
   .main-menu:hover,.main-menu.opened {background:color-mix(in srgb,currentColor 13%,transparent)}
-  .main-panel {position:absolute;top:calc(100% + 5px);left:8px;display:grid;grid-template-columns:145px minmax(0,1fr);width:min(466px,calc(100vw - 16px));height:min(372px,calc(100dvh - 60px));overflow:hidden;background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:16px;box-shadow:0 16px 48px #08282026,0 3px 9px #08282010;font:13px "Segoe UI",sans-serif;z-index:3}
+  .main-panel {position:absolute;top:calc(100% + 5px);left:8px;display:grid;grid-template-columns:145px minmax(0,1fr);width:min(466px,calc(100vw - 16px));height:min(max(372px,var(--menu-h)),calc(100dvh - 60px));overflow:hidden;background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:16px;box-shadow:0 16px 48px #08282026,0 3px 9px #08282010;font:13px "Segoe UI",sans-serif;z-index:3}
   :global(html.dark) .main-panel {box-shadow:0 18px 48px #0007}
   .main-panel:not(.keyboard) button:focus-visible {outline:none}
   .rail,.commands {overflow-y:auto;min-height:0;padding:10px}

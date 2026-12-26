@@ -17,6 +17,9 @@ export const SIDE_TABS_CHROME = 44;
  *  toolbar, which sticks right under it. */
 export const TOP_TABS_CHROME = 88;
 
+/** Width of the strip of icons down the left edge of the window. */
+export const RIBBON_WIDTH = 44;
+
 /** Width of the side tabs panel for these settings, 0 when tabs are on top. */
 export function sideTabsWidth(s: Pick<ReaderSettings, "tabsPosition" | "tabsWidth">): number {
   return s.tabsPosition === "side" ? s.tabsWidth : 0;

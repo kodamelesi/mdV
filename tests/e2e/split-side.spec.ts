@@ -28,8 +28,13 @@ async function chooseSide(page: Page, side: "Left" | "Right") {
   await page.locator(".dialog-close").click();
 }
 
-/** The preview and the editor each take one half, side by side, without overlapping. */
+/** Width of the ribbon, the strip of icons down the left edge of the window. */
+const RIBBON = 44;
+
+/** The preview and the editor each take one half, side by side, without overlapping.
+ *  `startX` is what stands left of them besides the ribbon. */
 async function expectHalves(page: Page, previewSide: "left" | "right", startX = 0) {
+  startX += RIBBON;
   const preview = await box(page, "main.split-preview");
   const editor = await box(page, ".editor-wrap.split");
   const [first, second] = previewSide === "left" ? [preview, editor] : [editor, preview];

@@ -87,7 +87,8 @@
   import { getCurrentSourceLine, scrollToSourceLine, type ViewMode } from "$lib/utils/scroll-sync";
   import { gutterHtml, gutterWidth, lineCount } from "$lib/utils/line-gutter";
   import { createWheelZoom } from "$lib/utils/wheel-zoom";
-  import { chromeTop, sideTabsWidth, SIDE_TABS_CHROME, TOP_TABS_CHROME } from "$lib/utils/layout";
+  import { chromeTop, sideTabsWidth, RIBBON_WIDTH, SIDE_TABS_CHROME, TOP_TABS_CHROME } from "$lib/utils/layout";
+  import Ribbon from "$lib/components/Ribbon.svelte";
   import { saveProgress, getProgress } from "$lib/stores/readingProgress";
 
   let rendererReady = $state(false);
@@ -251,7 +252,9 @@
   // (Open Folder), so that a folder can be the way into the app.
   const treeShown = $derived(!zenMode && !presenting && $treeOpen && (!!activeTab || !!$treeRoot));
   const tocShown = $derived(navigation && $tocVisible && $outlineHasContent);
-  const sideWidth = $derived(zenMode ? 0 : sideTabsWidth($settings));
+  // What stands left of Files and the document: the ribbon, then the side
+  // tabs panel when the tabs are there.
+  const sideWidth = $derived(zenMode ? 0 : RIBBON_WIDTH + sideTabsWidth($settings));
   const treeWidth = $derived(Math.max(198, Math.min(264, Math.round(viewport * .19))));
   const minPage = $derived(activeEditMode === "split" ? 600 : 380);
   const treeOverlay = $derived(viewport - sideWidth - treeWidth < minPage);
@@ -306,6 +309,7 @@
     const width = zenMode ? 0 : sideTabsWidth($settings);
     const root = document.documentElement;
     root.style.setProperty("--tabs-w", `${width}px`);
+    root.style.setProperty("--ribbon-w", `${zenMode ? 0 : RIBBON_WIDTH}px`);
     // With no tab open there is no tab row either (the TabBar below is not
     // drawn), so Files on the start page begins right under the toolbar.
     const chrome = width > 0 || !$tabs.length ? SIDE_TABS_CHROME : TOP_TABS_CHROME;
@@ -1767,8 +1771,8 @@
 <svelte:window bind:innerWidth={viewport}/>
 <div class="min-h-screen transition-colors page-root"
   style:--tree-width={treeWidth+"px"}
-  style:--tree-start={treeOverlay ? "0px" : "var(--tabs-w)"}
-  style:--doc-left={treeShown && !treeOverlay ? "calc(var(--tabs-w) + var(--tree-width))" : "var(--tabs-w)"}
+  style:--tree-start={treeOverlay ? "var(--ribbon-w)" : "calc(var(--ribbon-w) + var(--tabs-w))"}
+  style:--doc-left={treeShown && !treeOverlay ? "calc(var(--ribbon-w) + var(--tabs-w) + var(--tree-width))" : "calc(var(--ribbon-w) + var(--tabs-w))"}
   style:--doc-right={tocShown && !tocOverlay ? "var(--toc-w)" : "0px"}>
   {#if !zenMode}
     <ProgressBar />
@@ -1797,6 +1801,7 @@
     {#if $settings.tabsPosition === "side"}<TabBar onCloseTab={handleCloseTab} onCloseTabs={closeTabs} />{/if}
   {/if}
   <DropZone />
+  {#if !zenMode && !presenting}<Ribbon canFiles={!!activeTab || !!$treeRoot} filesShown={treeShown}/>{/if}
   {#if treeShown}
     <FileTree path={activeTab?.filePath ?? ""} overlay={treeOverlay}/>
   {/if}

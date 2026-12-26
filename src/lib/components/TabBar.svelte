@@ -610,7 +610,7 @@
     cssVar="--tabs-w"
     resizingClass="tabs-resizing"
     label={$t('tabbar.resize')}
-    left="calc(var(--tabs-w, 220px) - 3px)"
+    left="calc(var(--ribbon-w, 0px) + var(--tabs-w, 220px) - 3px)"
     top="var(--chrome-top, 44px)"
     zIndex={15}
     onCommit={(width) => settings.update((s) => ({ ...s, tabsWidth: width }))}
@@ -926,7 +926,7 @@
   .tabbar.side {
     position: fixed;
     top: var(--chrome-top, 44px);
-    left: 0;
+    left: var(--ribbon-w, 0px);
     bottom: 0;
     width: var(--tabs-w, 220px);
     padding: 4px 6px 12px;

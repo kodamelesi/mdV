@@ -9,7 +9,7 @@ test("Turkish workspace creates an editable template and keeps it open when navi
   await page.locator(".template").first().click();
   await expect(page.locator("textarea.editor")).toHaveValue(/# Toplantı notları/);
   await expect(page.locator(".save-btn")).toBeEnabled();
-  await page.locator(".brand").click();
+  await page.locator(".home-tab").click();
   await expect(page.locator(".panorama")).toBeVisible();
   await page.locator(".tab[data-index]").first().click();
   await expect(page.locator("textarea.editor")).toHaveValue(/# Toplantı notları/);

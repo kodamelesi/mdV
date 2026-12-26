@@ -119,6 +119,7 @@
     }
   },
   "workspace": {
+    "ribbon": "Hızlı erişim",
     "help": "Yardım",
     "exit": "Çıkış",
     "exitFull": "Tam ekrandan çık",
