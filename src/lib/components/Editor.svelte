@@ -12,6 +12,9 @@
   import { formatForShortcut, type FormatEdit } from "$lib/utils/markdown-format";
   import { insertTable, tableEdit, type TableAction } from "$lib/utils/markdown-table";
   import { isMac } from "$lib/utils/platform";
+  import { completionEdit, completionSpot, suggestionsFor, type CompletionSpot, type Suggestion } from "$lib/utils/link-complete";
+  import type { ScannedFile } from "$lib/utils/doc-graph";
+  import EditorSuggest from "./EditorSuggest.svelte";
 
   let {
     value,
@@ -26,6 +29,8 @@
     split = false,
     previewLeft = false,
     onPasteImage,
+    documentPath = "",
+    onScanFolder,
   }: {
     value: string;
     onChange: (newValue: string) => void;
@@ -46,6 +51,10 @@
      * cursor, or null to put nothing. Without it, pasting an image does nothing.
      */
     onPasteImage?: (image: File) => Promise<string | null>;
+    /** The document being edited: it is not offered as a link to itself. */
+    documentPath?: string;
+    /** The documents and tags to offer after `[[` and `#`. Without it nothing is offered. */
+    onScanFolder?: () => Promise<ScannedFile[]>;
   } = $props();
 
   /** A pasted image becomes a link to the saved file, as one undoable edit. */
@@ -349,10 +358,116 @@
       editHistory.record(textareaEl!.value, selectionBefore, currentSelection(), editKind(ie.inputType));
     }
     afterChange();
+    if (ie.isComposing) return;
+    // Deleting narrows an open list but does not open one.
+    if (ie.inputType === "insertText" || (spot && ie.inputType?.startsWith("delete"))) updateSuggestions();
+    else closeSuggestions();
   }
 
   function handleCompositionEnd() {
     editHistory.record(textareaEl!.value, selectionBefore, currentSelection(), "type");
+    updateSuggestions();
+  }
+
+  // --- Suggestions after `[[` and `#` -------------------------------------------
+  // Opened by typing only, never by moving the cursor into a link. The folder
+  // is read anew each time a list opens; until that is done the last reading
+  // serves.
+  let spot = $state<CompletionSpot | null>(null);
+  let suggestions = $state<Suggestion[]>([]);
+  let chosen = $state(0);
+  let suggestAt = $state({ x: 0, y: 0, up: false });
+  let scanned: ScannedFile[] = [];
+  /** Where Escape closed the list: it stays closed for that link or tag. */
+  let dismissed = -1;
+  const suggesting = $derived(!!spot && suggestions.length > 0);
+
+  function closeSuggestions() {
+    spot = null;
+    suggestions = [];
+  }
+
+  /** Where the character at `offset` is drawn, in the editor's own box. */
+  function caretBox(offset: number): { x: number; y: number; height: number } | null {
+    const layer = backdropEl?.cloneNode(false) as HTMLElement | undefined;
+    if (!layer || !backdropEl?.parentElement || !textareaEl) return null;
+    const mark = document.createElement("span");
+    // A character of its own: an empty span has no place in the line.
+    mark.textContent = localValue[offset] && localValue[offset] !== "\n" ? localValue[offset] : "\u200b";
+    layer.append(localValue.slice(0, offset), mark, localValue.slice(offset + 1));
+    backdropEl.parentElement.append(layer);
+    const box = { x: mark.offsetLeft, y: mark.offsetTop - textareaEl.scrollTop, height: mark.offsetHeight };
+    layer.remove();
+    return box;
+  }
+
+  function placeSuggestions() {
+    const box = spot && textareaEl ? caretBox(spot.from) : null;
+    if (!box || !textareaEl) return;
+    const { clientWidth, clientHeight } = textareaEl;
+    const width = Math.min(340, clientWidth - 16);
+    const below = clientHeight - box.y - box.height;
+    const up = below < 260 && box.y > below;
+    suggestAt = {
+      x: Math.max(8, Math.min(box.x - 14, clientWidth - width - 8)),
+      y: up ? clientHeight - box.y + 4 : box.y + box.height + 4,
+      up,
+    };
+  }
+
+  function listSuggestions() {
+    if (!spot) return;
+    suggestions = suggestionsFor(spot, scanned, documentPath);
+    chosen = 0;
+    if (suggestions.length) placeSuggestions();
+  }
+
+  /** After typing: open the list, narrow it down or close it. */
+  function updateSuggestions() {
+    const ta = textareaEl;
+    if (!ta || !onScanFolder) return;
+    const next = ta.selectionStart === ta.selectionEnd ? completionSpot(ta.value, ta.selectionStart) : null;
+    if (next?.from !== dismissed) dismissed = -1;
+    if (!next || next.from === dismissed) return closeSuggestions();
+    const opened = spot?.from !== next.from || spot.kind !== next.kind;
+    spot = next;
+    listSuggestions();
+    if (!opened) return;
+    onScanFolder().then((files) => {
+      scanned = files;
+      if (spot?.from === next.from) listSuggestions();
+    }, () => {});
+  }
+
+  /** The cursor went somewhere else without typing. */
+  function checkSuggestions() {
+    if (!spot || !textareaEl) return;
+    const { start, end } = currentSelection();
+    if (start !== end || start !== spot.from + spot.query.length) closeSuggestions();
+  }
+
+  function choose(item: Suggestion) {
+    const ta = textareaEl;
+    if (!ta || !spot) return;
+    const edit = completionEdit(ta.value, spot, currentSelection().start, item.insert);
+    closeSuggestions();
+    applyFormat(ta, { start: edit.start, end: edit.end, text: edit.text, selection: { start: edit.caret, end: edit.caret } });
+  }
+
+  /** The keys the open list takes; true when it took this one. */
+  function suggestionKey(e: KeyboardEvent): boolean {
+    if (!suggesting || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return false;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      chosen = (chosen + (e.key === "ArrowDown" ? 1 : -1) + suggestions.length) % suggestions.length;
+    } else if (e.key === "Enter" || e.key === "Tab") {
+      choose(suggestions[chosen]);
+    } else if (e.key === "Escape") {
+      dismissed = spot!.from;
+      closeSuggestions();
+    } else return false;
+    e.preventDefault();
+    e.stopPropagation();
+    return true;
   }
 
   /** The letter a shortcut was typed with, by layout or, on non-Latin layouts, by key position. */
@@ -372,6 +487,7 @@
   }
 
   function handleKeydown(e: KeyboardEvent) {
+    if (suggestionKey(e)) return;
     const t = e.target as HTMLTextAreaElement;
     if ((e.metaKey || e.ctrlKey) && !e.altKey) {
       const letter = shortcutLetter(e);
@@ -453,12 +569,12 @@
       oncompositionend={handleCompositionEnd}
       onkeydown={handleKeydown}
       onpaste={handlePaste}
-      onselect={updateActiveLine}
-      onkeyup={updateActiveLine}
-      onclick={updateActiveLine}
+      onselect={() => { updateActiveLine(); checkSuggestions(); }}
+      onkeyup={() => { updateActiveLine(); checkSuggestions(); }}
+      onclick={() => { updateActiveLine(); checkSuggestions(); }}
       onfocus={handleFocus}
-      onblur={() => (leftAt = currentSelection())}
-      onscroll={syncBackdropScroll}
+      onblur={() => { leftAt = currentSelection(); closeSuggestions(); }}
+      onscroll={() => { syncBackdropScroll(); if (suggesting) placeSuggestions(); }}
       class="editor"
       class:with-gutter={showLineNumbers}
       class:highlighted={syntaxHighlighting}
@@ -466,7 +582,14 @@
       spellcheck="false"
       autocomplete="off"
       autocapitalize="off"
+      aria-autocomplete="list"
+      aria-controls={suggesting ? "editor-suggest" : undefined}
+      aria-activedescendant={suggesting ? `editor-suggest-${chosen}` : undefined}
     ></textarea>
+    {#if suggesting}
+      <EditorSuggest items={suggestions} selected={chosen} x={suggestAt.x} y={suggestAt.y} up={suggestAt.up}
+        onChoose={choose} onHover={(index) => (chosen = index)}/>
+    {/if}
   </div>
   {#if !$readerSettings.zenMode}
     <div class="editor-info">

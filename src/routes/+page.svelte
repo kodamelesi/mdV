@@ -621,6 +621,12 @@
     }
   }
 
+  /** The documents and tags the editor offers after `[[` and `#`. */
+  async function scanForSuggestions() {
+    const root = graphRoot(activeTab?.filePath ?? "");
+    return root ? (await scanDocumentLinks(root)).files : [];
+  }
+
   /**
    * Open a document at a line: a result of the folder search. The block the
    * line is in is scrolled to and marked for a moment.
@@ -1889,6 +1895,8 @@
           split
           previewLeft={$settings.splitPreviewSide === "left"}
           onPasteImage={pasteImage}
+          documentPath={activeTab.filePath}
+          onScanFolder={scanForSuggestions}
         />
       {/key}
       <main class="split-preview" class:left={$settings.splitPreviewSide === "left"}>
@@ -1914,6 +1922,8 @@
           showLineNumbers={$settings.showLineNumbers}
           syntaxHighlighting={$settings.syntaxHighlighting}
           onPasteImage={pasteImage}
+          documentPath={activeTab.filePath}
+          onScanFolder={scanForSuggestions}
         />
       {/key}
     {:else if rawMode}

@@ -521,6 +521,9 @@
     "title": "Befehlspalette",
     "placeholder": "Befehl eingeben…"
   },
+  "editorSuggest": {
+    "documents": "Dokumente zum Verlinken"
+  },
   "quickOpen": {
     "title": "Gehe zu Datei",
     "placeholder": "Dateinamen eingeben…",

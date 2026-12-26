@@ -132,6 +132,7 @@ Obsidian tarzı bağlantılar önizlemede çalışır ve ağda sayılır: `[[Not
 
 - **Komut paleti:** Ctrl+Shift+P uygulamadaki her komutu yazarak bulup çalıştırır.
 - **Dosyaya git:** Ctrl+G klasördeki bir belgeyi adının birkaç harfiyle açar.
+- **Bağlantı ve etiket önerisi:** düzenleyicide `[[` yazınca klasördeki belgeler, `#` ve bir harf yazınca etiketler listelenir. Oklarla gezilir, Enter ya da Tab seçer, Esc kapatır.
 - **Tablolar:** düzenleyicide tablonun içinde Tab sonraki, Shift+Tab önceki hücreye gider; Enter bir alt satıra iner, son satırda yenisini açar. Sütunlar yol üstünde hizalanır. Tablo ekleme, satır ve sütun ekleme ve silme komut paletindedir.
 - **Otomatik kaydetme:** Ayarlar → Düzenleyici'den açılır; yazmayı bıraktıktan iki saniye sonra ve pencereden ayrılınca dosyaya yazar.
 - **Kurtarma:** kaydedilmemiş metin kenarda tutulur. Uygulama sormadan kapanırsa (çökme, elektrik kesintisi) sonraki açılışta geri gelir.

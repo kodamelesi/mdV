@@ -521,6 +521,9 @@
     "title": "Paleta de comandos",
     "placeholder": "Escribe un comando…"
   },
+  "editorSuggest": {
+    "documents": "Documentos para enlazar"
+  },
   "quickOpen": {
     "title": "Ir al archivo",
     "placeholder": "Escribe un nombre de archivo…",

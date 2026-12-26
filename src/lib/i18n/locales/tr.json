@@ -521,6 +521,9 @@
     "title": "Komut Paleti",
     "placeholder": "Bir komut yazın…"
   },
+  "editorSuggest": {
+    "documents": "Bağlanacak belgeler"
+  },
   "quickOpen": {
     "title": "Dosyaya Git",
     "placeholder": "Dosya adı yazın…",

@@ -521,6 +521,9 @@
     "title": "Palette de commandes",
     "placeholder": "Saisissez une commande…"
   },
+  "editorSuggest": {
+    "documents": "Documents à lier"
+  },
   "quickOpen": {
     "title": "Aller au fichier",
     "placeholder": "Saisissez un nom de fichier…",

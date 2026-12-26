@@ -519,6 +519,9 @@
     "title": "命令面板",
     "placeholder": "输入命令…"
   },
+  "editorSuggest": {
+    "documents": "可链接的文档"
+  },
   "quickOpen": {
     "title": "转到文件",
     "placeholder": "输入文件名…",

@@ -521,6 +521,9 @@
     "title": "Command Palette",
     "placeholder": "Type a command…"
   },
+  "editorSuggest": {
+    "documents": "Documents to link to"
+  },
   "quickOpen": {
     "title": "Go to File",
     "placeholder": "Type a file name…",

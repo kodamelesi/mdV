@@ -132,6 +132,7 @@ Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[
 
 - **Command palette:** Ctrl+Shift+P finds and runs any command of the app as you type.
 - **Go to file:** Ctrl+G opens a document of the folder from a few letters of its name.
+- **Link and tag suggestions:** in the editor, `[[` lists the documents of the folder, and `#` with a letter lists its tags. The arrows move, Enter or Tab chooses, Esc closes the list.
 - **Tables:** in the editor, Tab goes to the next cell of a table and Shift+Tab to the previous one; Enter goes down a row and adds one after the last. The columns are lined up on the way. Inserting a table and adding or deleting rows and columns are in the command palette.
 - **Saving automatically:** turned on under Settings → Editor; it writes to the file two seconds after you stop typing and when you leave the window.
 - **Recovery:** unsaved text is kept aside. If the app ends without asking (a crash, a power cut), it comes back at the next start.
