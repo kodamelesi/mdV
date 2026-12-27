@@ -157,15 +157,15 @@
     </span>
 
     <div class="search-nav">
-      <button onclick={prevMatch} disabled={$searchTotal === 0} class="search-nav-btn" title={$t('search.prevTitle')}>
+      <button onclick={prevMatch} disabled={$searchTotal === 0} class="search-nav-btn" data-tip={$t('search.prevTitle')} aria-label={$t('search.prevTitle')}>
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="2,8 6,4 10,8"/></svg>
       </button>
-      <button onclick={nextMatch} disabled={$searchTotal === 0} class="search-nav-btn" title={$t('search.nextTitle')}>
+      <button onclick={nextMatch} disabled={$searchTotal === 0} class="search-nav-btn" data-tip={$t('search.nextTitle')} aria-label={$t('search.nextTitle')}>
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="2,4 6,8 10,4"/></svg>
       </button>
     </div>
 
-    <button onclick={close} class="search-close" title={$t('search.closeTitle')}>
+    <button onclick={close} class="search-close" data-tip={$t('search.closeTitle')} aria-label={$t('search.closeTitle')}>
       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/></svg>
     </button>
   </div>

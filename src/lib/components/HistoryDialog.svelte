@@ -112,7 +112,7 @@
   onclick={e => { if (e.target === dialog) visible = false; }}>
   {#if visible}
     <header>
-      <div class="heading"><h2>{$t("history.title")}</h2><p title={path}>{name}</p></div>
+      <div class="heading"><h2>{$t("history.title")}</h2><p data-tip={path}>{name}</p></div>
       <button type="button" class="modal-x" onclick={() => visible = false} aria-label={$t("common.close")}><X size={17}/></button>
     </header>
     {#if status !== "ready" || !versions.length}

@@ -90,7 +90,7 @@
             <div class="row" class:recording={recording === command.id}>
               <span class="name">{name(command.id)}</span>
               <button class="keys" onclick={() => record(command.id)} aria-label={$t("shortcuts.change", { name: name(command.id) })}
-                title={$t("shortcuts.clickToChange")}>
+                data-tip={$t("shortcuts.clickToChange")}>
                 {#if recording === command.id}
                   <span class="waiting">{$t("shortcuts.press")}</span>
                 {:else if keys}
@@ -101,7 +101,7 @@
               </button>
               <button class="undo" disabled={$shortcutOverrides[command.id] === undefined}
                 onclick={() => { recording = null; apply(reset($shortcutOverrides, command.id), command.id); }}
-                title={$t("shortcuts.reset")} aria-label={$t("shortcuts.resetOne", { name: name(command.id) })}><RotateCcw size={14}/></button>
+                data-tip={$t("shortcuts.reset")} aria-label={$t("shortcuts.resetOne", { name: name(command.id) })}><RotateCcw size={14}/></button>
             </div>
           {/each}
         </section>

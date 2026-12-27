@@ -110,7 +110,7 @@
     </div>
   </section>
   {#snippet fileRow(name: string, path: string, time: string, onClick: () => void, variant: 'file' | 'plan', fullPath: string)}
-    <button class="item" data-file-path={fullPath} onclick={onClick} title={path || name}>
+    <button class="item" data-file-path={fullPath} onclick={onClick} data-tip={path || name}>
       <span class="tile">{#if variant==='plan'}<ListChecks size={18}/>{:else}<FileText size={18}/>{/if}</span>
       <span class="info"><strong>{name}</strong>{#if path}<small>{path}</small>{/if}</span>
       <time>{time}</time>
@@ -152,7 +152,7 @@
               {$t('empty.claudePlans')}
             </h2>
             <span class="section-count">{plans.length}</span>
-            <button class="section-close" onclick={hidePlans} title={$t('empty.hidePlans')}>
+            <button class="section-close" onclick={hidePlans} data-tip={$t('empty.hidePlans')} aria-label={$t('empty.hidePlans')}>
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg>
             </button>
           </div>
@@ -172,7 +172,7 @@
               {basename(folder)}
             </h2>
             <span class="section-count">{folderFiles[folder]?.length ?? '...'}</span>
-            <button class="section-action unpin" onclick={(e) => removePinnedFolder(e, folder)} title={$t('empty.unpin')}>
+            <button class="section-action unpin" onclick={(e) => removePinnedFolder(e, folder)} data-tip={$t('empty.unpin')} aria-label={$t('empty.unpin')}>
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg>
             </button>
           </div>
@@ -205,9 +205,9 @@
   <div class="footer-row">
     <span><kbd>{$shortcutText.open}</kbd> {$t('empty.footerBrowse')}　 <kbd>{$shortcutText.new_document}</kbd> {$t('empty.footerNewTab')}</span>
     <div class="zoom-controls">
-      <button onclick={() => settings.update(s => ({...s,fontSize:stepFontSize(s.fontSize,-1)}))} title={$t('empty.zoomOut')}><Minus size={14}/></button>
+      <button onclick={() => settings.update(s => ({...s,fontSize:stepFontSize(s.fontSize,-1)}))} data-tip={$t('empty.zoomOut')} aria-label={$t('empty.zoomOut')}><Minus size={14}/></button>
       <button onclick={() => settings.update(s => ({...s,fontSize:DEFAULT_FONT_SIZE}))}>{Math.round(scale*100)}%</button>
-      <button onclick={() => settings.update(s => ({...s,fontSize:stepFontSize(s.fontSize,1)}))} title={$t('empty.zoomIn')}><Plus size={14}/></button>
+      <button onclick={() => settings.update(s => ({...s,fontSize:stepFontSize(s.fontSize,1)}))} data-tip={$t('empty.zoomIn')} aria-label={$t('empty.zoomIn')}><Plus size={14}/></button>
     </div>
   </div>
 </div>

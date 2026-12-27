@@ -40,11 +40,11 @@
         </span>
       {:else if $updateError}
         <span class="banner-title">{$t('update.failed')}</span>
-        <span class="banner-notes" title={$updateError}>{$updateError}</span>
+        <span class="banner-notes" data-tip={$updateError}>{$updateError}</span>
       {:else}
         <span class="banner-title">{$t('update.available')}<strong>v{$updateAvailable.version}</strong></span>
         {#if $updateAvailable.notes}
-          <span class="banner-notes" title={$updateAvailable.notes}>{$updateAvailable.notes}</span>
+          <span class="banner-notes" data-tip={$updateAvailable.notes}>{$updateAvailable.notes}</span>
         {/if}
       {/if}
     </div>
@@ -59,7 +59,7 @@
           <button class="banner-btn link" onclick={openReleaseNotes}>{$t('update.releaseNotes')}</button>
         {/if}
         <button class="banner-btn primary" onclick={installUpdate}>{$t('update.updateNow')}</button>
-        <button class="banner-btn dismiss" onclick={dismissUpdate} title={$t('update.dismiss')}>{$t('update.later')}</button>
+        <button class="banner-btn dismiss" onclick={dismissUpdate} data-tip={$t('update.dismiss')}>{$t('update.later')}</button>
       {/if}
     </div>
   </div>

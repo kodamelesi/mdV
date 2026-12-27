@@ -171,7 +171,7 @@
   {#if mode}
     <label class="search">
       {#if mode === "commands"}<ChevronRight size={18}/>{:else if mode === "tags"}<Hash size={17}/>{:else if mode === "templates"}<LayoutTemplate size={17}/>{:else}<Search size={17}/>{/if}
-      {#if tag}<button type="button" class="chip" onclick={() => tag = ""} title={$t("tags.title")}>{tag}</button>{/if}
+      {#if tag}<button type="button" class="chip" onclick={() => tag = ""} data-tip={$t("tags.title")}>{tag}</button>{/if}
       <!-- svelte-ignore a11y_autofocus -->
       <input type="text" bind:value={query} onkeydown={key} autofocus spellcheck="false" autocomplete="off"
         placeholder={$t(placeholder, { tag })} aria-label={$t(title)}/>

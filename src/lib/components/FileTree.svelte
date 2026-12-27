@@ -100,7 +100,7 @@
   {#if Array.isArray(entries)}
     {#each entries as entry (entry.path)}
       {@const opened=expanded[entry.path] ?? false}
-      <button class="entry" data-file-path={entry.path} class:selected={key(entry.path)===key(path)} title={stripVerbatimPrefix(entry.path)}
+      <button class="entry" data-file-path={entry.path} class:selected={key(entry.path)===key(path)} data-tip={stripVerbatimPrefix(entry.path)}
         aria-expanded={entry.directory ? opened : undefined} onclick={()=>select(entry)}>
         {#if entry.directory}
           <ChevronRight size={13} style={opened ? "transform:rotate(90deg)" : ""}/>
@@ -122,14 +122,14 @@
 <aside class="file-tree" aria-label={$t("workspace.files")}>
   <div class="tree-head">
     <strong>{$t("workspace.files")}</strong>
-    <button title={$t("workspace.folder")} onclick={choose}><FolderPlus size={16}/></button>
-    <button title={$t("workspace.refresh")} onclick={refresh}><RefreshCw size={14}/></button>
-    <button title={$t("common.close")} onclick={toggleTree}><X size={16}/></button>
+    <button data-tip={$t("workspace.folder")} aria-label={$t("workspace.folder")} onclick={choose}><FolderPlus size={16}/></button>
+    <button data-tip={$t("workspace.refresh")} aria-label={$t("workspace.refresh")} onclick={refresh}><RefreshCw size={14}/></button>
+    <button data-tip={$t("common.close")} aria-label={$t("common.close")} onclick={toggleTree}><X size={16}/></button>
   </div>
   {#if $treeRoot}
     <div class="root">
-      <button title={$t("workspace.parent")} disabled={parentFolder($treeRoot)===$treeRoot} onclick={()=>changeRoot(parentFolder($treeRoot),path)}><ArrowUp size={14}/></button>
-      <span title={stripVerbatimPrefix($treeRoot)}>{basename($treeRoot)}</span>
+      <button data-tip={$t("workspace.parent")} aria-label={$t("workspace.parent")} disabled={parentFolder($treeRoot)===$treeRoot} onclick={()=>changeRoot(parentFolder($treeRoot),path)}><ArrowUp size={14}/></button>
+      <span data-tip={stripVerbatimPrefix($treeRoot)}>{basename($treeRoot)}</span>
     </div>
     <div class="branches">{@render children($treeRoot)}</div>
   {:else}

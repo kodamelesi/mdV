@@ -79,9 +79,9 @@
   {#if visible}
     <header>
       <h2 aria-live="polite">{title}</h2>
-      <button type="button" class="modal-x" onclick={() => focus = monthsOn(-1)} aria-label={$t("calendar.previous")} title={$t("calendar.previous")}><ChevronLeft size={18}/></button>
+      <button type="button" class="modal-x" onclick={() => focus = monthsOn(-1)} aria-label={$t("calendar.previous")} data-tip={$t("calendar.previous")}><ChevronLeft size={18}/></button>
       <button type="button" class="now" onclick={() => go(new Date())}>{$t("calendar.today")}</button>
-      <button type="button" class="modal-x" onclick={() => focus = monthsOn(1)} aria-label={$t("calendar.next")} title={$t("calendar.next")}><ChevronRight size={18}/></button>
+      <button type="button" class="modal-x" onclick={() => focus = monthsOn(1)} aria-label={$t("calendar.next")} data-tip={$t("calendar.next")}><ChevronRight size={18}/></button>
       <button type="button" class="modal-x" onclick={() => visible = false} aria-label={$t("common.close")}><X size={17}/></button>
     </header>
     <div class="week" aria-hidden="true">{#each weekdays as name}<span>{name}</span>{/each}</div>

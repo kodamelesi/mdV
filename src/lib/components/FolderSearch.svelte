@@ -133,7 +133,7 @@
     <header>
       <div class="heading">
         <h2>{$t("folderSearch.title")}</h2>
-        {#if root}<p title={stripVerbatimPrefix(root)}>{stripVerbatimPrefix(root)}</p>{/if}
+        {#if root}<p data-tip={stripVerbatimPrefix(root)}>{stripVerbatimPrefix(root)}</p>{/if}
       </div>
       <button class="modal-x" onclick={() => visible = false} aria-label={$t("common.close")}><X size={17}/></button>
     </header>
@@ -143,7 +143,7 @@
         <!-- svelte-ignore a11y_autofocus -->
         <input type="search" bind:value={query} onkeydown={key} placeholder={$t("folderSearch.placeholder")}
           aria-label={$t("folderSearch.placeholder")} autofocus spellcheck="false"/>
-        <button type="button" class="toggle" class:on={replacing} title={$t("folderSearch.replaceToggle")} aria-label={$t("folderSearch.replaceToggle")}
+        <button type="button" class="toggle" class:on={replacing} data-tip={$t("folderSearch.replaceToggle")} aria-label={$t("folderSearch.replaceToggle")}
           aria-pressed={replacing} onclick={() => { replacing = !replacing; step = "idle"; report = ""; }}><Replace size={16}/></button>
       </label>
       {#if replacing}
@@ -174,7 +174,7 @@
       {:else}
         {#each groups as group (group.path)}
           <section>
-            <h3 title={group.path}>
+            <h3 data-tip={group.path}>
               <FileText size={14}/><span class="name">{group.name}</span>
               {#if group.folder}<span class="where">{group.folder}</span>{/if}
               <span class="n">{group.matches.length}</span>

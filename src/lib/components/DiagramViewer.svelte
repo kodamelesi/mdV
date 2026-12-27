@@ -89,9 +89,9 @@
     <header>
       <h2>{$t("diagram.title")}</h2>
       <span class="percent">{Math.round(view.k * 100)}%</span>
-      <button class="tool" onclick={() => zoom(0.8)} title={$t("diagram.zoomOut")} aria-label={$t("diagram.zoomOut")}><ZoomOut size={16}/></button>
-      <button class="tool" onclick={() => zoom(1.25)} title={$t("diagram.zoomIn")} aria-label={$t("diagram.zoomIn")}><ZoomIn size={16}/></button>
-      <button class="tool" onclick={fit} title={$t("graph.fit")} aria-label={$t("graph.fit")}><Maximize2 size={16}/></button>
+      <button class="tool" onclick={() => zoom(0.8)} data-tip={$t("diagram.zoomOut")} aria-label={$t("diagram.zoomOut")}><ZoomOut size={16}/></button>
+      <button class="tool" onclick={() => zoom(1.25)} data-tip={$t("diagram.zoomIn")} aria-label={$t("diagram.zoomIn")}><ZoomIn size={16}/></button>
+      <button class="tool" onclick={fit} data-tip={$t("graph.fit")} aria-label={$t("graph.fit")}><Maximize2 size={16}/></button>
       <button class="save" disabled={busy} onclick={() => saveAs("svg")}><Download size={14}/>SVG</button>
       <button class="save" disabled={busy} onclick={() => saveAs("png")}><Download size={14}/>PNG</button>
       <button class="modal-x" onclick={() => visible = false} aria-label={$t("common.close")}><X size={17}/></button>

@@ -305,7 +305,7 @@
       <div class="heading">
         <h2>{$t("graph.title")}</h2>
         {#if root}
-          <p title={stripVerbatimPrefix(root)}>
+          <p data-tip={stripVerbatimPrefix(root)}>
             <span class="folder">{stripVerbatimPrefix(root)}</span>
             {#if status === "ready"}
               <span class="count">{$t("graph.count", { docs: graph.nodes.length, links: graph.edges.length })}</span>
@@ -320,10 +320,10 @@
           <input type="search" bind:value={query} onkeydown={searchKey} placeholder={$t("graph.filter")}
             aria-label={$t("graph.filter")} autofocus spellcheck="false"/>
         </label>
-        <button class="tool" onclick={() => { touched = false; fit(); }} title={$t("graph.fit")} aria-label={$t("graph.fit")}><Maximize2 size={16}/></button>
+        <button class="tool" onclick={() => { touched = false; fit(); }} data-tip={$t("graph.fit")} aria-label={$t("graph.fit")}><Maximize2 size={16}/></button>
       {/if}
       {#if root}
-        <button class="tool" onclick={load} title={$t("graph.refresh")} aria-label={$t("graph.refresh")}><RefreshCw size={16}/></button>
+        <button class="tool" onclick={load} data-tip={$t("graph.refresh")} aria-label={$t("graph.refresh")}><RefreshCw size={16}/></button>
       {/if}
     </header>
     <div class="stage" bind:this={stage}>

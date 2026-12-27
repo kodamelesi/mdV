@@ -219,7 +219,7 @@
   aria-valuemin={min}
   aria-valuemax={ceiling}
   tabindex="0"
-  title={$t('common.resizeHint')}
+  data-tip={$t('common.resizeHint')}
   onpointerdown={startResize}
   onkeydown={handleKeydown}
   onkeyup={handleKeyup}

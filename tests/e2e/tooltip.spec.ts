@@ -65,6 +65,28 @@ test("the top bar and the tabs have the same tooltips, inside the window", async
   // Tabs at the side say where their file is.
   await page.locator(".layout-btn").click();
   await hovers(".tab:has-text('Guide.md')", A);
-  // No system tooltips are left there.
-  await expect(page.locator(":is(.ribbon,.toolbar,.tabbar) [title]")).toHaveCount(0);
+});
+
+test("panels and windows have them too, also over a window", async ({ page }) => {
+  await launch(page, { files: FILES, openAtLaunch: [A] });
+  await page.locator(".ribbon").getByRole("button", { name: "Files" }).click();
+  await page.locator(".file-tree").getByRole("button", { name: "Guide.md" }).hover();
+  await expect(tip(page)).toHaveText(A);
+  await expect(tip(page)).toBeVisible();
+
+  // A divider is as tall as the window: the tooltip is by the pointer.
+  await page.locator(".layout-btn").click();
+  const divider = (await page.locator(".panel-resizer").first().boundingBox())!;
+  await page.mouse.move(divider.x + 1, 400);
+  await expect(tip(page)).toBeVisible();
+  await expect(tip(page)).toContainText("resize");
+  expect(Math.abs((await tip(page).boundingBox())!.y - 400)).toBeLessThan(60);
+
+  await page.locator(".ribbon").getByRole("button", { name: "Daily Note Calendar" }).click();
+  const next = page.locator("dialog[open]").getByRole("button", { name: "Next month" });
+  await next.hover();
+  await expect(tip(page)).toHaveText("Next month");
+  // On top of the window, not under it.
+  await expect(tip(page)).toBeVisible();
+  await expect(page.locator("[title]")).toHaveCount(0);
 });

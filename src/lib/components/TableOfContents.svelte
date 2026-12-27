@@ -76,7 +76,7 @@
   <aside class="toc-sidebar">
     <div class="toc-header">
       <ListTree size={16}/><span>{$t("workspace.outline")}</span>
-      <button title={$t("common.close")} onclick={toggleToc}><X size={16}/></button>
+      <button data-tip={$t("common.close")} aria-label={$t("common.close")} onclick={toggleToc}><X size={16}/></button>
     </div>
     {#if $tocEntries.length > 1}
       <label class="toc-search">
@@ -89,7 +89,7 @@
       {#each shown as entry (entry.id)}
         <button
           onclick={() => scrollToHeading(entry)}
-          class="toc-item" title={entry.text} aria-current={$activeHeadingId === entry.id ? "location" : undefined}
+          class="toc-item" data-tip={entry.text} aria-current={$activeHeadingId === entry.id ? "location" : undefined}
           class:active={$activeHeadingId === entry.id}
           style="padding-left: calc(12px + {query.trim() ? "0px" : getIndent(entry.level)})"
         >
@@ -103,7 +103,7 @@
       </div>
       <nav class="toc-nav" aria-label={$t("workspace.backlinks")}>
         {#each $backlinks as link (link.path)}
-          <button class="toc-item backlink" title={link.path}
+          <button class="toc-item backlink" data-tip={link.path}
             onclick={() => { if (overlay) toggleToc(); onOpen?.(link.path); }}>
             {link.label}{#if link.folder}<small>{link.folder}</small>{/if}
           </button>

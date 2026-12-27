@@ -234,7 +234,7 @@
         <div class="actions">
           <button
             class="icon-btn"
-            title={$t('aiLookup.editProvider')}
+            data-tip={$t('aiLookup.editProvider')}
             aria-label={$t('aiLookup.editProvider')}
             onclick={(e) => { e.stopPropagation(); startEditProvider(p); }}
           >
@@ -242,7 +242,7 @@
           </button>
           <button
             class="icon-btn icon-btn-danger"
-            title={$t('aiLookup.deleteProvider')}
+            data-tip={$t('aiLookup.deleteProvider')}
             aria-label={$t('aiLookup.deleteProvider')}
             onclick={(e) => { e.stopPropagation(); handleRemoveProvider(p); }}
           >
@@ -278,12 +278,12 @@
                 </div>
               </div>
             {:else}
-              <div class="prompt-row" title={pr.template}>
+              <div class="prompt-row" data-tip={pr.template}>
                 <span class="prompt-name">{pr.name}</span>
                 <div class="actions">
                   <button
                     class="icon-btn"
-                    title={$t('aiLookup.editPrompt')}
+                    data-tip={$t('aiLookup.editPrompt')}
                     aria-label={$t('aiLookup.editPrompt')}
                     onclick={() => startEditPrompt(p.id, pr)}
                   >
@@ -291,7 +291,7 @@
                   </button>
                   <button
                     class="icon-btn icon-btn-danger"
-                    title={$t('aiLookup.deletePrompt')}
+                    data-tip={$t('aiLookup.deletePrompt')}
                     aria-label={$t('aiLookup.deletePrompt')}
                     onclick={() => handleRemovePrompt(p.id, pr)}
                   >
@@ -347,7 +347,7 @@
       {/if}
       <button
         class="reset-icon-btn"
-        title={$t('aiLookup.resetToDefaults')}
+        data-tip={$t('aiLookup.resetToDefaults')}
         aria-label={$t('aiLookup.resetAria')}
         onclick={handleResetDefaults}
       >

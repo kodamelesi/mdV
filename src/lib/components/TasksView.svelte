@@ -88,7 +88,7 @@
     <div class="heading">
       <h2>{$t("tasks.title")}</h2>
       {#if root}
-        <p title={stripVerbatimPrefix(root)}>
+        <p data-tip={stripVerbatimPrefix(root)}>
           <span class="folder">{stripVerbatimPrefix(root)}</span>
           {#if status === "ready"}<span class="count">{$t("tasks.count", { open, done: tasks.length - open })}</span>{/if}
         </p>
@@ -102,14 +102,14 @@
       </label>
     {/if}
     {#if root}
-      <button class="tool" onclick={load} title={$t("graph.refresh")} aria-label={$t("graph.refresh")}><RefreshCw size={16}/></button>
+      <button class="tool" onclick={load} data-tip={$t("graph.refresh")} aria-label={$t("graph.refresh")}><RefreshCw size={16}/></button>
     {/if}
   </header>
   <div class="list">
     {#if groups.length}
       {#each groups as group (group[0].path)}
         <section>
-          <h3 title={stripVerbatimPrefix(group[0].path)}>
+          <h3 data-tip={stripVerbatimPrefix(group[0].path)}>
             <FileText size={14}/><button onclick={() => onOpen(group[0].path, 0)}>{group[0].name.replace(/\.[^.]+$/, "")}</button>
             <span class="where">{folderOf(group[0])}</span><span class="n">{group.length}</span>
           </h3>

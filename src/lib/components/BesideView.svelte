@@ -29,9 +29,9 @@
 <section class="beside" aria-label={$t("beside.title")}>
   <header>
     <FileText size={14}/>
-    <span class="name" title={name}>{name}{dirty ? " •" : ""}</span>
-    <button onclick={onSwap} title={$t("beside.swap")} aria-label={$t("beside.swap")}><ArrowLeftRight size={15}/></button>
-    <button onclick={onClose} title={$t("common.close")} aria-label={$t("common.close")}><X size={15}/></button>
+    <span class="name" data-tip={name}>{name}{dirty ? " •" : ""}</span>
+    <button onclick={onSwap} data-tip={$t("beside.swap")} aria-label={$t("beside.swap")}><ArrowLeftRight size={15}/></button>
+    <button onclick={onClose} data-tip={$t("common.close")} aria-label={$t("common.close")}><X size={15}/></button>
   </header>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="page" bind:this={pane} onclickcapture={anchor}>{@render children()}</div>
