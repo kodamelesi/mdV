@@ -570,12 +570,14 @@ function buildRenderer(): MarkdownIt {
 }
 
 const WIKI_IMAGE = /\.(png|jpe?g|gif|svg|webp|bmp|avif)$/i;
+const WIKI_NOTE = /\.(md|markdown|mdown|mkd|mdx)$/i;
 const WIKI_FILE = /\.(md|markdown|mdown|mkd|mdx|txt|text|pdf|png|jpe?g|gif|svg|webp|bmp|avif)$/i;
 
 /**
  * Obsidian-style links: `[[Note]]`, `[[Note|shown text]]`, `[[Note#Heading]]`
- * and `[[#Heading]]`. `![[picture.png]]` embeds the picture; any other embed
- * is shown as a link.
+ * and `[[#Heading]]`. `![[picture.png]]` embeds the picture. `![[Note]]` and
+ * `![[Note#Heading]]` are links marked `wiki-embed`, which the page replaces
+ * with the note (MarkdownRenderer); any other embed is shown as a link.
  *
  * The link carries the name as written in `data-wikilink`. A click first
  * looks beside the document (the `href`), then for that name anywhere in the
@@ -618,6 +620,10 @@ function addWikilinks(instance: MarkdownIt): void {
         const open = state.push("link_open", "a", 1);
         open.attrs = [["href", href], ["class", "wikilink"]];
         if (file) open.attrs.push(["data-wikilink", file]);
+        if (embed && file && (WIKI_NOTE.test(file) || !WIKI_FILE.test(file)) && !heading.startsWith("^")) {
+          open.attrs[1][1] += " wiki-embed";
+          if (heading) open.attrs.push(["data-heading", heading]);
+        }
         state.push("text", "", 0).content = label;
         state.push("link_close", "a", -1);
       }
@@ -653,6 +659,22 @@ export function sourceOutline(markdown: string) {
     const line = token.map[0]+offset;
     return [{text, line, level:Number(token.tag[1]), id: token.attrGet("id") || "line-"+line}];
   });
+}
+
+/**
+ * The part of a document under `heading`, up to the next heading of its level
+ * or above; the whole text for "". Null when there is no such heading.
+ */
+export function sectionOf(markdown: string, heading: string): string | null {
+  const text = stripFrontmatter(markdown);
+  if (!heading) return text;
+  // `Note#Chapter#Part`: the last one is meant.
+  const wanted = slugifyHeading(heading.split("#").pop()!.trim());
+  const outline = sourceOutline(text);
+  const at = outline.findIndex((h) => slugifyHeading(h.text) === wanted);
+  if (at < 0) return null;
+  const end = outline.slice(at + 1).find((h) => h.level <= outline[at].level);
+  return text.split("\n").slice(outline[at].line, end?.line).join("\n");
 }
 
 export function renderFull(markdown: string, baseDir?: string): RenderResult {

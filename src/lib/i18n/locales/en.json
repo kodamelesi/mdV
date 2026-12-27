@@ -281,6 +281,8 @@
     "lineNumbersHint": "Show a line-number gutter in the editor.",
     "syntaxHighlighting": "Syntax highlighting",
     "syntaxHighlightingHint": "Color headings, links, emphasis, lists and code in the editor.",
+    "spellcheck": "Check spelling",
+    "spellcheckHint": "Underlines words the system’s spelling checker does not know, where you write or edit. It usually knows the system’s language only. Shift+right-click a word for suggestions.",
     "splitPreviewSide": "Preview side in Split",
     "splitPreviewSideHint": "Which half of the window the live preview takes in Split mode. The editor takes the other half.",
     "splitPreviewRight": "Right",
@@ -423,6 +425,7 @@
     "fullscreen": "Enter Full Screen",
     "minimize": "Minimize",
     "maximize": "Maximize",
+    "exportDocx": "Export to Word…",
     "exportHtml": "Export as HTML…"
   },
   "files": {
@@ -539,6 +542,32 @@
     "deleteConfirm": "Yes, delete all versions",
     "saveFirst": "Save your changes first.",
     "failed": "That didn’t work. {err}"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "count": "{open} open · {done} done",
+    "showDone": "Show done",
+    "filter": "Filter tasks",
+    "doing": "Under way",
+    "none": "No tasks in this folder yet. A line that starts with - [ ] is a task.",
+    "allDone": "Everything is done.",
+    "changed": "The document has changed. The list was read again."
+  },
+  "calendar": {
+    "title": "Daily Note Calendar",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "hasNote": "has a note",
+    "hint": "Days with a dot have a note. Choosing another day makes one."
+  },
+  "beside": {
+    "title": "Show a Document Beside…",
+    "placeholder": "Document to show beside this one",
+    "swap": "Bring to the front",
+    "same": "That document is the one in front.",
+    "show": "Show beside",
+    "hide": "Close the Document Beside"
   },
   "quickOpen": {
     "title": "Go to File",

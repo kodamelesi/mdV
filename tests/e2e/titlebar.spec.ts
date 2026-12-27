@@ -21,8 +21,8 @@ test("Windows title bar keeps all controls inside the window and invokes the mai
   await page.keyboard.press("Escape");
   await expect(page.locator(".main-panel")).toBeHidden();
   await expect(page.locator("article h1")).toBeVisible();
-  await page.getByTitle("Minimize",{exact:true}).click();
-  await page.getByTitle("Maximize",{exact:true}).click();
+  await page.getByRole("button",{name:"Minimize",exact:true}).click();
+  await page.getByRole("button",{name:"Maximize",exact:true}).click();
   await page.locator(".caption .close").click();
   for(const command of ["minimize","toggle_maximize","close"])expect(await fake.callsTo(page,"plugin:window|"+command)).toHaveLength(1);
 });

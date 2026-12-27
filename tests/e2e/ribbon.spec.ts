@@ -34,6 +34,15 @@ test("the ribbon stands left of the document and its buttons run their commands"
   await expect(page.locator("dialog[open]")).toBeVisible();
 });
 
+test("each button's tooltip is its name, with its keys only when it has any", async ({ page }) => {
+  await launch(page, { files: FILES, openAtLaunch: [A] });
+  const tips = await page.locator(".ribbon button").evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.tip));
+  expect(tips).toEqual([
+    "Files (Ctrl+Shift+B)", "Search in folder (Ctrl+Shift+H)", "Document graph (Ctrl+Shift+G)", "Tags (Ctrl+Shift+L)",
+    "Tasks (Ctrl+Shift+K)", "Daily Note (Ctrl+Shift+D)", "Daily Note Calendar", "Settings (Ctrl+,)",
+  ]);
+});
+
 test("the start page has the ribbon, with Files off", async ({ page }) => {
   await launch(page, { files: FILES });
   const ribbon = page.locator(".ribbon");

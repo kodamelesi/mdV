@@ -281,6 +281,8 @@
     "lineNumbersHint": "Zeilennummernleiste im Editor anzeigen.",
     "syntaxHighlighting": "Syntaxhervorhebung",
     "syntaxHighlightingHint": "Überschriften, Links, Hervorhebungen, Listen und Code im Editor einfärben.",
+    "spellcheck": "Rechtschreibung prüfen",
+    "spellcheckHint": "Unterstreicht dort, wo Sie schreiben oder ändern, Wörter, die die Rechtschreibprüfung des Systems nicht kennt. Sie kennt meist nur die Sprache des Systems. Umschalt+Rechtsklick auf ein Wort zeigt Vorschläge.",
     "splitPreviewSide": "Vorschau-Seite beim Teilen",
     "splitPreviewSideHint": "Welche Fensterhälfte die Live-Vorschau im Modus Teilen einnimmt. Der Editor nimmt die andere Hälfte.",
     "splitPreviewRight": "Rechts",
@@ -423,6 +425,7 @@
     "fullscreen": "Vollbild",
     "minimize": "Minimieren",
     "maximize": "Maximieren",
+    "exportDocx": "Als Word exportieren…",
     "exportHtml": "Als HTML exportieren…"
   },
   "files": {
@@ -539,6 +542,32 @@
     "deleteConfirm": "Ja, alle Versionen löschen",
     "saveFirst": "Speichern Sie zuerst Ihre Änderungen.",
     "failed": "Das hat nicht geklappt. {err}"
+  },
+  "tasks": {
+    "title": "Aufgaben",
+    "count": "{open} offen · {done} erledigt",
+    "showDone": "Erledigte zeigen",
+    "filter": "Aufgaben filtern",
+    "doing": "In Arbeit",
+    "none": "In diesem Ordner gibt es noch keine Aufgaben. Eine Zeile, die mit - [ ] beginnt, ist eine Aufgabe.",
+    "allDone": "Alles ist erledigt.",
+    "changed": "Das Dokument hat sich geändert. Die Liste wurde neu gelesen."
+  },
+  "calendar": {
+    "title": "Kalender der Tagesnotizen",
+    "previous": "Vorheriger Monat",
+    "next": "Nächster Monat",
+    "today": "Heute",
+    "hasNote": "hat eine Notiz",
+    "hint": "Tage mit Punkt haben eine Notiz. Für einen anderen Tag wird eine angelegt."
+  },
+  "beside": {
+    "title": "Dokument daneben anzeigen…",
+    "placeholder": "Dokument, das daneben erscheinen soll",
+    "swap": "Nach vorn holen",
+    "same": "Dieses Dokument ist bereits vorn.",
+    "show": "Daneben anzeigen",
+    "hide": "Dokument daneben schließen"
   },
   "quickOpen": {
     "title": "Gehe zu Datei",

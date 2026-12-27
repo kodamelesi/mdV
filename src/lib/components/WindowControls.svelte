@@ -17,11 +17,11 @@
 </script>
 
 <div class="caption" data-tauri-drag-region="false">
-  <button title={$t("menu.minimize")} onclick={()=>appWindow.minimize()}><Minus size={16}/></button>
-  <button title={$t(maximized ? "workspace.restore" : "menu.maximize")} onclick={()=>appWindow.toggleMaximize()}>
+  <button data-tip={$t("menu.minimize")} aria-label={$t("menu.minimize")} onclick={()=>appWindow.minimize()}><Minus size={16}/></button>
+  <button data-tip={$t(maximized ? "workspace.restore" : "menu.maximize")} aria-label={$t(maximized ? "workspace.restore" : "menu.maximize")} onclick={()=>appWindow.toggleMaximize()}>
     {#if maximized}<Copy size={13}/>{:else}<Square size={12}/>{/if}
   </button>
-  <button class="close" title={$t("common.close")} onclick={()=>appWindow.close()}><X size={17}/></button>
+  <button class="close" data-tip={$t("common.close")} aria-label={$t("common.close")} onclick={()=>appWindow.close()}><X size={17}/></button>
 </div>
 
 <style>

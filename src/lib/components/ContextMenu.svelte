@@ -1,21 +1,30 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { Copy, Scissors, Clipboard, Scan, Search, Undo2, Redo2, FileText, Link2,
-    FolderOpen, FilePlus2, ClipboardPaste, Sparkles, ChevronRight, ArrowLeft, MessageSquare, Globe } from "@lucide/svelte";
+    FolderOpen, FilePlus2, ClipboardPaste, Sparkles, ChevronRight, ArrowLeft, MessageSquare, Globe, Columns2 } from "@lucide/svelte";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { t } from "$lib/i18n";
+  import { shortcuts, shortcutText } from "$lib/shortcuts";
   import { aiLookup, assembleUrlByIds, type Provider } from "$lib/stores/aiLookup";
   import { showToast } from "$lib/stores/toast";
   import { copyFileName, copyPath } from "$lib/utils/clipboard";
   import { basename } from "$lib/utils/path";
   import { newDocument, revealInFileManager } from "$lib/tauri/files";
 
-  let { onCustom }: { onCustom: (selection: string) => void } = $props();
+  let { onCustom, canBeside = false, besideShown = false }: {
+    onCustom: (selection: string) => void;
+    /** A document is in front that another one can stand beside. */
+    canBeside?: boolean;
+    /** One stands beside it now. */
+    besideShown?: boolean;
+  } = $props();
   let panel: HTMLDivElement;
   let field = $state<HTMLInputElement | HTMLTextAreaElement | null>(null);
   let article = $state<HTMLElement | null>(null);
   let entry = $state<HTMLElement | null>(null);
   let path = $state("");
+  /** The click was on the document, or on the empty space around it. */
+  let onPage = $state(false);
   let selected = $state("");
   let provider = $state<Provider | null>(null);
   let previous: HTMLElement | null;
@@ -39,6 +48,8 @@
 
   async function openMenu(e: MouseEvent) {
     if (e.defaultPrevented || !(e.target instanceof Element)) return;
+    // The system's own menu has the spelling suggestions.
+    if (e.shiftKey && e.target instanceof HTMLTextAreaElement && e.target.spellcheck) return;
     e.preventDefault();
     if (panel.contains(e.target)) return;
     close();
@@ -48,6 +59,7 @@
     path = entry?.dataset.filePath ?? "";
     article = e.target.closest(".md-content,.raw-source,.message-text,details");
     if (!article && !field && !entry && e.target.closest("dialog,.dialog,.modal,.context-panel,.main-panel")) return;
+    onPage = !!e.target.closest(".content-main,.beside");
     provider = null;
     start = field?.selectionStart ?? 0;
     end = field?.selectionEnd ?? 0;
@@ -114,6 +126,13 @@
   </button>
 {/snippet}
 
+{#snippet beside()}
+  {#if canBeside && onPage}
+    <div class="dropdown-separator"></div>
+    {@render item(Columns2,$t(besideShown ? "beside.hide" : "beside.title"),() => (window as any).__mdhero_menu("beside"),$shortcuts.beside ? $shortcutText.beside : "")}
+  {/if}
+{/snippet}
+
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div popover="manual" class="context-panel" bind:this={panel} onmousedown={e => e.preventDefault()}>
   {#if provider}
@@ -146,6 +165,7 @@
     {@render item(Scan,$t("menu.selectAll"),selectAll,"Ctrl+A")}
     {#if article?.matches(".md-content,.raw-source")}
       {@render item(Search,$t("menu.find"),() => hook("find"),"Ctrl+F")}
+      {@render beside()}
       <div class="dropdown-separator"></div>
       {@render item(Globe,$t("contextMenu.searchGoogle"),() => openUrl("https://www.google.com/search?q="+encodeURIComponent(selected)),"",!selected.trim())}
       {#each $aiLookup.providers as p}
@@ -159,5 +179,6 @@
     {@render item(FilePlus2,$t("empty.newDocument"),() => newDocument(),"Ctrl+T")}
     {@render item(FolderOpen,$t("menu.open"),() => hook("open_file"),"Ctrl+O")}
     {@render item(ClipboardPaste,$t("menu.pasteMarkdown"),() => hook("paste"),"Ctrl+Shift+V")}
+    {@render beside()}
   {/if}
 </div>

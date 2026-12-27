@@ -1,3 +1,8 @@
+<script lang="ts" module>
+  /** The body-level tooltips of the renderers on screen; there can be two. */
+  const tooltips = new Set<HTMLElement>();
+</script>
+
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { settings, fontFamilyMap, getContentMaxWidth } from "$lib/stores/settings";
@@ -6,6 +11,9 @@
   import mermaid from "mermaid";
   import DOMPurify from "dompurify";
   import { colorAt, rgbToHex } from "$lib/utils/colors";
+  import { resolveLocalPath } from "$lib/renderer/pipeline";
+  import { getBaseDir } from "$lib/tauri/files";
+  import type { Embed } from "$lib/utils/embed";
   import { MERMAID_SANITIZE_CONFIG } from "$lib/renderer/mermaid-sanitize";
 
   let {
@@ -16,7 +24,19 @@
     onDiagram,
     onTag,
     onLinkPreview,
+    onEmbed,
+    documentPath = "",
+    companion = false,
   }: {
+    /**
+     * The note an embed (`![[Note]]`) stands for, read from the document at
+     * `from`. Null when there is none: the embed then stays a link.
+     */
+    onEmbed?: (name: string, heading: string, from: string) => Promise<Embed | null>;
+    /** The document shown; embeds are looked for from here. */
+    documentPath?: string;
+    /** A second document beside the main one: it leaves the outline alone. */
+    companion?: boolean;
     html: string;
     onImageClick?: (src: string, allImages: string[], index: number) => void;
     /**
@@ -85,6 +105,8 @@
     return /^(?!file:)[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//");
   }
 
+  // Source lines are for finding a place in the main document only.
+  const shownHtml = $derived(companion ? html.replace(/ data-source-line="\d+"/g, "") : html);
   let articleEl: HTMLElement | undefined = $state();
   let observer: IntersectionObserver | undefined;
   let lastMermaidTheme = "";
@@ -166,6 +188,90 @@
     };
   }
 
+  /** How deep embeds go into one another. */
+  const MAX_EMBED_DEPTH = 3;
+  /** What each embed showed last, put back at once when the document is rendered again. */
+  let embeds = new Map<string, Embed>();
+  let embedsOf = "";
+  let embedRun = 0;
+
+  /** Put the notes that `![[Note]]` stands for in place of their links, in `scope`. */
+  async function renderEmbeds(scope: HTMLElement, from: string, chain: string[], run: number): Promise<void> {
+    if (!onEmbed || !from) return;
+    const find = onEmbed;
+    await Promise.all([...scope.querySelectorAll<HTMLElement>("a.wiki-embed")].map(async (link) => {
+      const name = link.dataset.wikilink ?? "";
+      const heading = link.dataset.heading ?? "";
+      const key = `${from}\n${name}\n${heading}`;
+      const fits = (note: Embed) => !chain.includes(note.path.toLowerCase());
+      let box: HTMLElement | null = null;
+      const known = embeds.get(key);
+      if (known && fits(known)) box = place(link, known, run, chain);
+      const note = await find(name, heading, from).catch(() => null);
+      if (run !== embedRun) return;
+      if (note) embeds.set(key, note);
+      else embeds.delete(key);
+      if (!note || !fits(note)) { box?.replaceWith(link); return; }
+      if (box && known && known.html === note.html && known.path === note.path) return;
+      place(box ?? link, note, run, chain);
+    }));
+  }
+
+  function place(at: HTMLElement, note: Embed, run: number, chain: string[]): HTMLElement {
+    const box = document.createElement("div");
+    box.className = "embed";
+    box.dataset.embedPath = note.path;
+    const title = document.createElement("a");
+    title.className = "embed-title";
+    title.href = encodeURI(note.path);
+    title.textContent = note.title;
+    const body = document.createElement("div");
+    body.className = "embed-body";
+    // Rendered by the same pipeline as the document, so sanitised.
+    body.innerHTML = note.html;
+    // Line numbers and ids are the other document's: here they would point
+    // scrolling, the outline and a click on a task at the wrong place.
+    body.querySelectorAll("[id], [data-source-line], [data-task-line]").forEach((el) => {
+      el.removeAttribute("id");
+      el.removeAttribute("data-source-line");
+      el.removeAttribute("data-task-line");
+    });
+    body.querySelectorAll("input").forEach((box) => (box.disabled = true));
+    body.querySelectorAll('a[href^="#"]').forEach((link) => link.removeAttribute("href"));
+    box.append(title, body);
+    // An embed on a line of its own takes the place of its paragraph.
+    const paragraph = at.parentElement;
+    if (paragraph?.tagName === "P" && paragraph.childNodes.length === 1) {
+      const line = paragraph.getAttribute("data-source-line");
+      if (line) box.setAttribute("data-source-line", line);
+      paragraph.replaceWith(box);
+    } else {
+      const line = at.getAttribute("data-source-line");
+      if (line) box.setAttribute("data-source-line", line);
+      at.replaceWith(box);
+    }
+    dress();
+    if (chain.length < MAX_EMBED_DEPTH) void renderEmbeds(body, note.path, [...chain, note.path.toLowerCase()], run);
+    return box;
+  }
+
+  /** Give what is in the article its buttons, tooltips and click handlers; twice does nothing. */
+  function dress() {
+    addCodeCopyButtons();
+    addImageClickHandlers();
+    addLinkTooltips();
+    addLinkHandlers();
+    void renderMermaidBlocks();
+  }
+
+  /** A link's address; inside an embedded note, a relative one starts from that note's folder. */
+  function hrefOf(link: Element): string {
+    const href = link.getAttribute("href") ?? "";
+    const note = link.closest<HTMLElement>("[data-embed-path]")?.dataset.embedPath;
+    if (!note || !href || href.startsWith("#") || link.classList.contains("embed-title") || isUrlHref(href)) return href;
+    return encodeURI(resolveLocalPath(href.replace(/[?#].*$/, ""), getBaseDir(note)));
+  }
+
   function initMermaid() {
     const isDark = document.documentElement.classList.contains("dark");
     const theme = isDark ? "dark" : "default";
@@ -216,6 +322,8 @@
       const pre = block.parentElement;
       if (!pre || pre.tagName !== "PRE") continue;
       if (pre.dataset.mermaidRendered) continue;
+      // An embedded note arriving meanwhile starts this again: not for this one.
+      pre.dataset.mermaidRendered = "started";
 
       const source = block.textContent ?? "";
       const id = `mermaid-${Math.random().toString(36).slice(2, 10)}`;
@@ -280,7 +388,9 @@
       observer?.disconnect();
       cancelAnimationFrame(colorFrame);
       // Remove the body-level tooltip so it can't outlive the component.
+      if (tooltipEl) tooltips.delete(tooltipEl);
       tooltipEl?.remove();
+      embedRun++;
       tooltipEl = undefined;
     };
   });
@@ -297,27 +407,18 @@
     tick().then(() => {
       if (!articleEl) return;
 
-      // Extract TOC entries
-      const entries = extractToc(articleEl);
-      renderedHeadings.set(entries);
-
-      // Set up intersection observer for active heading
-      setupTocObserver();
-
-      // Add copy buttons to code blocks
-      addCodeCopyButtons();
-
-      // Add image click handlers for lightbox
-      addImageClickHandlers();
-
-      // Add link hover tooltips
-      addLinkTooltips();
-
-      // Open external links in system browser
-      addLinkHandlers();
-
-      // Render Mermaid diagrams
-      renderMermaidBlocks();
+      if (!companion) {
+        // Extract TOC entries
+        renderedHeadings.set(extractToc(articleEl));
+        // Set up intersection observer for active heading
+        setupTocObserver();
+      }
+      dress();
+      if (embedsOf !== documentPath) {
+        embeds = new Map();
+        embedsOf = documentPath;
+      }
+      void renderEmbeds(articleEl, documentPath, [documentPath.toLowerCase()], ++embedRun);
     });
   });
 
@@ -362,11 +463,12 @@
     // Create tooltip element once
     // Sweep any orphaned tooltips left by dev HMR reloads so they can't pile up.
     document.querySelectorAll(".link-tooltip").forEach((el) => {
-      if (el !== tooltipEl) el.remove();
+      if (!tooltips.has(el as HTMLElement)) el.remove();
     });
     if (!tooltipEl || !tooltipEl.isConnected) {
       tooltipEl = document.createElement("div");
       tooltipEl.className = "link-tooltip";
+      tooltips.add(tooltipEl);
       document.body.appendChild(tooltipEl);
     }
 
@@ -376,7 +478,7 @@
       (link as HTMLElement).dataset.tooltipBound = "true";
 
       link.addEventListener("mouseenter", (e) => {
-        const href = link.getAttribute("href") ?? "";
+        const href = hrefOf(link);
         if (!href || href.startsWith("#")) return;
         tooltipEl!.classList.remove("link-preview");
         tooltipEl!.textContent = readableHref(href);
@@ -386,7 +488,7 @@
         tooltipEl!.style.top = `${rect.bottom + 4}px`;
         // A link to another document: after a moment, show how it begins.
         const wikilink = (link as HTMLElement).dataset.wikilink;
-        if (!onLinkPreview || (wikilink === undefined && isUrlHref(href))) return;
+        if (!onLinkPreview || (wikilink === undefined && isUrlHref(link.getAttribute("href") ?? "") && !link.classList.contains("embed-title"))) return;
         const hover = ++previewHover;
         setTimeout(async () => {
           if (hover !== previewHover) return;
@@ -429,8 +531,8 @@
         // Local file path (no URL scheme, or a file: URL) → let the parent
         // resolve it against the current document and open it (#30).
         const wikilink = (link as HTMLElement).dataset.wikilink;
-        if (onLocalLink && (wikilink !== undefined || !isUrlHref(href))) {
-          onLocalLink(href, wikilink);
+        if (onLocalLink && (wikilink !== undefined || link.classList.contains("embed-title") || !isUrlHref(href))) {
+          onLocalLink(hrefOf(link), wikilink);
           return;
         }
         // Real URL → external opener (browser, mail client, …).
@@ -491,7 +593,7 @@
     font-family: {fontFamilyMap[$settings.fontFamily]};
   "
 >
-  {@html html}
+  {@html shownHtml}
 </article>
 
 {#if color}
@@ -952,6 +1054,22 @@
   }
   .codes b { font-size: 12.5px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
   @media print { .color-card { display: none; } }
+
+  /* A note embedded with `![[Note]]`. */
+  article :global(.embed) {
+    margin: 1.2em 0;
+    padding: 0.7em 0 0.2em 1.2em;
+    border-left: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  article :global(.embed-title) {
+    display: inline-block;
+    font: 600 12.5px "Segoe UI", sans-serif;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  article :global(.embed-title:hover) { color: var(--accent); }
+  article :global(.embed-body > :first-child) { margin-top: 0.4em; }
+  article :global(.embed-body > :last-child) { margin-bottom: 0.4em; }
 
   /* `#tag` in the text. */
   article :global(.md-tag) {

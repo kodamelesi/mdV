@@ -280,6 +280,8 @@
     "lineNumbersHint": "在编辑器中显示行号栏。",
     "syntaxHighlighting": "语法高亮",
     "syntaxHighlightingHint": "在编辑器中为标题、链接、强调、列表和代码着色。",
+    "spellcheck": "检查拼写",
+    "spellcheckHint": "在您书写或编辑之处，标出系统拼写检查器不认识的词。它通常只认识系统语言。按住 Shift 右键单击某个词可查看建议。",
     "splitPreviewSide": "分屏时预览的位置",
     "splitPreviewSideHint": "分屏模式下实时预览占窗口的哪一半，编辑器占另一半。",
     "splitPreviewRight": "右侧",
@@ -421,6 +423,7 @@
     "fullscreen": "进入全屏",
     "minimize": "最小化",
     "maximize": "最大化",
+    "exportDocx": "导出为 Word…",
     "exportHtml": "导出为 HTML…"
   },
   "files": {
@@ -537,6 +540,32 @@
     "deleteConfirm": "是，删除所有版本",
     "saveFirst": "请先保存更改。",
     "failed": "操作未成功。{err}"
+  },
+  "tasks": {
+    "title": "任务",
+    "count": "{open} 个未完成 · {done} 个已完成",
+    "showDone": "显示已完成",
+    "filter": "筛选任务",
+    "doing": "进行中",
+    "none": "此文件夹中还没有任务。以 - [ ] 开头的行就是任务。",
+    "allDone": "全部完成。",
+    "changed": "文档已更改，列表已重新读取。"
+  },
+  "calendar": {
+    "title": "每日笔记日历",
+    "previous": "上个月",
+    "next": "下个月",
+    "today": "今天",
+    "hasNote": "有笔记",
+    "hint": "带圆点的日期已有笔记。选择其他日期会新建一篇。"
+  },
+  "beside": {
+    "title": "并排显示文档…",
+    "placeholder": "要并排显示的文档",
+    "swap": "移到前面",
+    "same": "该文档已在前面。",
+    "show": "并排显示",
+    "hide": "关闭并排文档"
   },
   "quickOpen": {
     "title": "转到文件",

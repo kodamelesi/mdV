@@ -4,6 +4,7 @@ mod notes;
 pub mod menu;
 mod print;
 mod single_window;
+mod tasks;
 mod watcher;
 
 use std::sync::Mutex;
@@ -151,6 +152,7 @@ pub fn run() {
             notes::rename_document,
             notes::replace_in_folder,
             notes::create_document,
+            tasks::list_tasks,
             history::list_versions,
             history::read_version,
             history::delete_versions,

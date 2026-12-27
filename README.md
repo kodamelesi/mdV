@@ -137,6 +137,7 @@ Obsidian tarzı bağlantılar önizlemede çalışır ve ağda sayılır: `[[Not
 - **Otomatik kaydetme:** Ayarlar → Düzenleyici'den açılır; yazmayı bıraktıktan iki saniye sonra ve pencereden ayrılınca dosyaya yazar.
 - **Kurtarma:** kaydedilmemiş metin kenarda tutulur. Uygulama sormadan kapanırsa (çökme, elektrik kesintisi) sonraki açılışta geri gelir.
 - **Sürüm geçmişi:** her kayıtta belgenin önceki hali saklanır. Dosya menüsü → Sürüm Geçmişi eski halleri tarihleriyle listeler, dönünce neyin değişeceğini satır satır gösterir ve seçilene döndürür. Belge başına son 50 hal, en fazla 90 gün tutulur; otomatik kayıtlar beş dakikada bir tek sürümde birleşir.
+- **Yazım denetimi:** Ayarlar → Düzenleyici'den açılır. Yazılan yerde, sistemin yazım denetiminin tanımadığı sözcüklerin altı çizilir; genellikle yalnızca sistemin dilini bilir. Shift+sağ tık önerileri gösterir.
 - **Uyarı kutuları:** `> [!note]`, `> [!tip]`, `> [!warning]` gibi Obsidian blokları renkli kutu olarak çizilir; `> [!note]-` katlanmış başlar.
 
 ## Notlarla çalışma
@@ -144,17 +145,22 @@ Obsidian tarzı bağlantılar önizlemede çalışır ve ağda sayılır: `[[Not
 - **Yeniden adlandırma:** F2 açık belgeye yeni ad verir ve klasörde ona giden `[[wiki]]` ve Markdown bağlantılarını günceller.
 - **Klasörde değiştirme:** Klasörde Ara penceresindeki değiştirme alanı, bulunan metni bütün belgelerde değiştirir; önce onay ister.
 - **Günlük not:** Ctrl+Shift+D bugünün notunu açar, yoksa oluşturur.
+- **Günlük not takvimi:** bir ayın günlerini gösterir, notu olanları işaretler. Seçilen günün notu açılır, yoksa oluşturulur.
+- **Görevler:** Ctrl+Shift+K klasördeki bütün `- [ ]` görevlerini belgelerine göre tek sayfada toplar. Kutuya tıklamak görevi kendi belgesinde işaretler.
+- **Yan yana iki belge:** Görünüm menüsü, sayfanın ya da bir sekmenin sağ tık menüsü, ikinci bir belgeyi öndekinin yanında gösterir.
 - **Şablonlar:** Ctrl+Shift+N, `Templates` klasöründeki bir belgeden yeni belge başlatır. `{{date}}`, `{{time}}` ve `{{title}}` doldurulur; "Günlük" adlı şablon günlük notların başlangıcıdır. Klasörler Ayarlar → Düzenleyici'den değişir.
 - **Etiket listesi:** Ctrl+Shift+L klasördeki etiketleri sayılarıyla listeler; birini seçince o etiketi taşıyan belgeler gelir.
 - **Geri bağlantılar:** Başlıklar paneli, açık belgeye bağlantı veren diğer belgeleri de listeler.
 - **Klasörde arama:** Ctrl+Shift+H klasördeki bütün belgelerde arar ve sonucu bulunduğu satırda açar.
 - **Etiketler:** `#etiket` ve ön bilgideki `tags:` tıklanabilir; tıklamak o etiketi klasörde arar. Belge ağı etiketlere göre süzülebilir.
+- **Not gömme:** `![[Not]]` o notu belgenin içinde gösterir, `![[Not#Başlık]]` yalnızca o bölümünü.
 - **Görevler:** önizlemedeki onay kutularına tıklamak dosyadaki `- [ ]` satırını değiştirir.
 - **Resim yapıştırma:** düzenleyiciye yapıştırılan resim belgenin yanındaki `images/` klasörüne kaydedilir ve bağlantısı eklenir.
 - **Renk önizlemesi:** `#1A1B26`, `rgb(26, 27, 38)` ya da `hsl(235, 19%, 13%)` gibi bir renk kodunun üzerine gelince renk küçük bir kartta görünür.
 - **Bağlantı önizlemesi:** başka bir belgeye giden bağlantının üzerinde durunca o belgenin başı küçük bir kartta görünür.
 - **Diyagramlar:** Mermaid diyagramı büyütülüp kaydırılabilen bir pencerede açılır, SVG ya da PNG olarak kaydedilir.
 - **HTML olarak dışa aktarma:** Ctrl+Shift+E belgeyi resimleri ve stilleriyle tek bir HTML dosyasına yazar.
+- **Word'e aktarma:** Dosya menüsünden belgeyi .docx olarak yazar. Başlıklar, listeler, tablolar ve formüller Word'de düzenlenebilir; diyagramlar resim olur.
 - **Yazdırma kenar boşlukları** Ayarlar → Okuma bölümünden seçilir.
 - WSL klasörlerindeki (`\\wsl$\…`) dosyalar da değişince kendiliğinden yenilenir.
 

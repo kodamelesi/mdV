@@ -18,7 +18,7 @@ const rightPadding = (page: Page) =>
   content(page).evaluate((el) => parseFloat(getComputedStyle(el).paddingRight));
 
 async function openToc(page: Page) {
-  await page.getByTitle("Table of Contents", { exact: true }).click();
+  await page.locator("button.outline-toggle").click();
   await expect(page.locator(".toc-sidebar")).toBeVisible();
   // The margin animates in; wait for it to settle.
   await expect.poll(() => rightPadding(page)).toBeGreaterThan(150);

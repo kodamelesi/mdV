@@ -180,9 +180,9 @@ export function installFakeBackend(seed: FakeSeed): void {
       return { matches, truncated: false };
     },
     write_export_file: ({ path, contents }) => {
-      if (!/\.(html?|svg|png)$/i.test(String(path))) throw `Refusing to export to this kind of file: ${path}`;
+      if (!/\.(html?|svg|png|docx)$/i.test(String(path))) throw `Refusing to export to this kind of file: ${path}`;
       const bytes = new Uint8Array(contents as number[]);
-      files.set(String(path), /\.png$/i.test(String(path)) ? `<png ${bytes.length} bytes>` : new TextDecoder().decode(bytes));
+      files.set(String(path), /\.(png|docx)$/i.test(String(path)) ? `<${/\w+$/.exec(String(path))![0]} ${bytes.length} bytes>` : new TextDecoder().decode(bytes));
       return null;
     },
     save_pasted_image: ({ document: doc, stamp, extension, contents }) => {
@@ -240,6 +240,19 @@ export function installFakeBackend(seed: FakeSeed): void {
       files.set(path, contents);
       touch(path);
       return true;
+    },
+    // Like the real one, without its rule about code blocks.
+    list_tasks: ({ folder }) => {
+      const root = String(folder).replace(/\/+$/, "") + "/";
+      const tasks: unknown[] = [];
+      for (const p of [...files.keys()].sort()) {
+        if (!p.startsWith(root) || !/\.(md|markdown|mdown|mkd|mdx)$/i.test(p)) continue;
+        (files.get(p) ?? "").split("\n").forEach((raw, line) => {
+          const m = /^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[([ xX>])\]\s+(\S.*)$/.exec(raw);
+          if (m) tasks.push({ name: p.split("/").pop(), path: p, rel_path: p.slice(root.length), line, text: m[2].trim(), state: m[1] === " " ? "open" : m[1] === ">" ? "doing" : "done" });
+        });
+      }
+      return { tasks, truncated: false };
     },
     list_versions: ({ path }) => (versions.get(path) ?? []).map(({ id, written, text }) => ({ id, written, size: text.length })),
     read_version: ({ path, id }) => {

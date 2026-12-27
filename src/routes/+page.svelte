@@ -3,8 +3,8 @@
   import { open as pickFolder } from "@tauri-apps/plugin-dialog";
   import { printPage } from "$lib/tauri/print";
   import { document as docStore } from "$lib/stores/document";
-  import { tabStore, HOME_TAB_ID, GRAPH_TAB_ID, type Tab } from "$lib/stores/tabs";
-  import { sourceOutline, initRenderer, renderFull, resolveLocalPath, isMarpDoc, setHardLineBreaks, stripFrontmatter } from "$lib/renderer/pipeline";
+  import { tabStore, HOME_TAB_ID, GRAPH_TAB_ID, TASKS_TAB_ID, isPageTab, type Tab } from "$lib/stores/tabs";
+  import { sourceOutline, initRenderer, renderFull, resolveLocalPath, isMarpDoc, sectionOf, setHardLineBreaks, stripFrontmatter } from "$lib/renderer/pipeline";
   import { readMarkdownFile,
     allowAssets,
     getBaseDir,
@@ -51,6 +51,12 @@
   import LanguageDialog from "$lib/components/LanguageDialog.svelte";
   import AboutDialog from "$lib/components/AboutDialog.svelte";
   import GraphView from "$lib/components/GraphView.svelte";
+  import TasksView from "$lib/components/TasksView.svelte";
+  import BesideView from "$lib/components/BesideView.svelte";
+  import type { Embed } from "$lib/utils/embed";
+  import { docxExport } from "$lib/utils/docx";
+  import CalendarDialog from "$lib/components/CalendarDialog.svelte";
+  import type { FolderTask } from "$lib/tauri/tasks";
   import WhatsNewDialog from "$lib/components/WhatsNewDialog.svelte";
   import { whatsNewDue } from "$lib/changelog";
   import { getVersion } from "@tauri-apps/api/app";
@@ -69,6 +75,7 @@
   import { exportName, htmlExport, saveExport, standaloneSvg, type SvgImage } from "$lib/utils/export";
   import { resolveWikilink } from "$lib/utils/doc-graph";
   import CustomPromptModal from "$lib/components/CustomPromptModal.svelte";
+  import Tooltip from "$lib/components/Tooltip.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
   import MessageDialog from "$lib/components/MessageDialog.svelte";
   import { notifyMessage } from "$lib/stores/messages";
@@ -106,16 +113,21 @@
   let pickMode = $state<PickMode | null>(null);
   let renameVisible = $state(false);
   let historyVisible = $state(false);
+  let calendarVisible = $state(false);
   let diagramVisible = $state(false);
   let diagramImage = $state<SvgImage | null>(null);
   let appVersion = $state("");
-  // The document the graph was asked for from: it is marked in the graph and
-  // picks the folder.
+  // The document the graph or the tasks were asked for from: it is marked in
+  // the graph and picks the folder.
   let graphFrom = $state("");
-  const graphOpen = tabStore.graphOpen;
+  const openPages = tabStore.openPages;
   function showGraph() {
     if (activeTab) graphFrom = activeTab.filePath;
-    tabStore.openGraph();
+    tabStore.openPage(GRAPH_TAB_ID);
+  }
+  function showTasks() {
+    if (activeTab) graphFrom = activeTab.filePath;
+    tabStore.openPage(TASKS_TAB_ID);
   }
   let customPromptVisible = $state(false);
   let customPromptSelection = $state("");
@@ -152,7 +164,7 @@
   // ESC handler. Each modal's own ESC handler also calls stopPropagation(); the
   // two together cover both focus-inside and focus-outside-modal cases.
   let anyModalVisible = $derived(
-    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || folderSearchVisible || shortcutsVisible || renameVisible || historyVisible || pickMode !== null || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
+    searchVisible || pasteVisible || openVisible || settingsVisible || aboutVisible || whatsNewVisible || folderSearchVisible || shortcutsVisible || renameVisible || historyVisible || calendarVisible || pickMode !== null || diagramVisible || customPromptVisible || lightboxVisible || languageVisible
   );
 
   // Reading progress: debounced scroll save + restore guard
@@ -265,7 +277,11 @@
   // tabs panel when the tabs are there.
   const sideWidth = $derived(zenMode ? 0 : RIBBON_WIDTH + sideTabsWidth($settings));
   const treeWidth = $derived(Math.max(198, Math.min(264, Math.round(viewport * .19))));
-  const minPage = $derived(activeEditMode === "split" ? 600 : 380);
+  // The document shown beside the one in front, when there is one.
+  let besideId = $state<string | null>(null);
+  const besideTab = $derived<Tab | null>($tabs.find((t) => t.id === besideId) ?? null);
+  const besideShown = $derived(!!besideTab && !!activeTab && besideTab.id !== activeTab.id && !zenMode && !presenting);
+  const minPage = $derived(activeEditMode === "split" || besideShown ? 600 : 380);
   const treeOverlay = $derived(viewport - sideWidth - treeWidth < minPage);
   const leftSpace = $derived(sideWidth + (treeShown && !treeOverlay ? treeWidth : 0));
   const tocOverlay = $derived(viewport - leftSpace - $settings.tocWidth < minPage);
@@ -313,7 +329,7 @@
   // Same for the side tabs panel, and the height of the chrome above the
   // document, which loses the tab row when the tabs move to the side (see
   // utils/layout.ts). Zen mode hides the tabs, so it takes the panel away too.
-  const tabsRow = $derived(($tabs.length > 0 || $graphOpen) && $settings.tabsPosition !== "side");
+  const tabsRow = $derived(($tabs.length > 0 || $openPages.length > 0) && $settings.tabsPosition !== "side");
   $effect(() => {
     const width = zenMode ? 0 : sideTabsWidth($settings);
     const root = document.documentElement;
@@ -625,7 +641,7 @@
 
   /** The documents and tags the editor offers after `[[` and `#`. */
   async function scanForSuggestions() {
-    const root = graphRoot(activeTab?.filePath ?? "");
+    const root = notesRoot();
     return root ? (await scanDocumentLinks(root)).files : [];
   }
 
@@ -652,8 +668,7 @@
   }
 
   /** Where a local link leads: the document's path, or null when it is not one or is not there. */
-  async function linkedDocument(href: string, wikilink?: string): Promise<string | null> {
-    const tab = activeTab;
+  async function linkedDocument(href: string, wikilink?: string, tab = activeTab): Promise<string | null> {
     if (!tab?.filePath || /^(paste|url|new):\/\//.test(tab.filePath)) return null;
     const target = href.replace(/[?#].*$/, "").replace(/^file:\/\//i, "");
     if (!target) return null;
@@ -667,8 +682,8 @@
   }
 
   /** How the document behind a link begins, for the card shown on hover. */
-  async function previewLink(href: string, wikilink?: string): Promise<{ title: string; html: string } | null> {
-    const path = await linkedDocument(href, wikilink);
+  async function previewLink(href: string, wikilink?: string, tab = activeTab): Promise<{ title: string; html: string } | null> {
+    const path = await linkedDocument(href, wikilink, tab);
     if (!path) return null;
     const text = stripFrontmatter(await readMarkdownFile(path));
     // Enough to fill the card, cut at a line so no Markdown is left half open.
@@ -678,6 +693,57 @@
     if (((start.match(/^(```|~~~)/gm) ?? []).length) % 2) start += "\n```";
     if (!start.trim()) return null;
     return { title: basename(path).replace(/\.[^.]+$/, ""), html: renderFull(start, getBaseDir(path)).html };
+  }
+
+  /** The note an embed (`![[Note]]`) in the document at `from` stands for. */
+  async function embeddedNote(name: string, heading: string, from: string): Promise<Embed | null> {
+    if (!isFilePath(from)) return null;
+    const file = /\.(md|markdown|mdown|mkd|mdx)$/i.test(name) ? name : name + ".md";
+    let path = resolveLocalPath(file, getBaseDir(from));
+    if (!(await pathExists(path))) path = (await findWikilinkTarget(name, from)) ?? "";
+    if (!path) return null;
+    // As it is in its tab when it is open, unsaved changes included.
+    const open = get(tabs).find((t) => t.filePath === path);
+    const text = sectionOf(open ? (open.dirty ? open.editContent : open.content) : await readMarkdownFile(path), heading);
+    if (text === null) return null;
+    const { html, assetPaths } = renderFull(text, getBaseDir(path));
+    if (assetPaths.length) await allowAssets(assetPaths, path);
+    const title = basename(path).replace(/\.[^.]+$/, "");
+    return { title: heading ? `${title} › ${heading}` : title, html, path };
+  }
+
+  // ── A second document beside the one in front ─────────────────────────
+  const besideHtml = $derived(!besideShown || !besideTab ? "" : besideTab.dirty
+    ? renderFull(besideTab.editContent, getBaseDir(besideTab.filePath)).html : besideTab.renderedHtml);
+  /** The document in front, to go beside when the one beside comes to the front. */
+  let frontId: string | null = null;
+  $effect(() => {
+    const id = $activeTabId;
+    if (!id || id === HOME_TAB_ID || isPageTab(id)) return;
+    untrack(() => {
+      if (id === besideId) besideId = $tabs.some((t) => t.id === frontId) ? frontId : null;
+      frontId = id;
+    });
+  });
+
+  /** Show the document at `path` beside the one in front, opening it if need be. */
+  async function openBeside(path: string) {
+    const front = activeTab;
+    if (!front) return;
+    let tab = $tabs.find((t) => t.filePath === path);
+    if (!tab) {
+      await openFile(path);
+      tab = get(tabs).find((t) => t.id === get(activeTabId));
+      tabStore.switchTab(front.id);
+      await tick();
+    }
+    if (!tab || tab.id === front.id) { showToast(translate("beside.same")); return; }
+    besideId = tab.id;
+  }
+
+  function toggleBeside() {
+    if (besideShown) besideId = null;
+    else if (activeTab && !anyModalVisible) pickMode = "beside";
   }
 
   function showDiagram(svg: SVGSVGElement) {
@@ -722,8 +788,8 @@
   }
 
   let exportInFlight = false;
-  /** Save the document as shown, as one HTML file with its styles and images inside. */
-  async function exportHtml() {
+  /** Save the document as shown: as one HTML file with its styles and images inside, or as a Word file. */
+  async function exportDocument(kind: "html" | "docx") {
     const tab = activeTab;
     const article = document.querySelector<HTMLElement>("article.md-content");
     if (!tab || exportInFlight) return;
@@ -734,8 +800,8 @@
     exportInFlight = true;
     try {
       const name = exportName(tab.fileName);
-      const html = await htmlExport(article, name);
-      const path = await saveExport(`${name}.html`, "HTML", "html", new TextEncoder().encode(html));
+      const bytes = kind === "docx" ? await docxExport(article, name) : new TextEncoder().encode(await htmlExport(article, name));
+      const path = await saveExport(`${name}.${kind}`, kind === "docx" ? "Word" : "HTML", kind, bytes);
       if (path) showToast(translate("page.exported", { name: basename(path) }));
     } catch (err) {
       showToast(translate("page.saveFailed", { err: String(err) }));
@@ -787,8 +853,34 @@
     }
   }
 
-  async function handleLocalLink(href: string, wikilink?: string) {
-    const tab = activeTab;
+  /**
+   * Tick a task of the Tasks page in its document. False when it was not
+   * done: the document has unsaved changes, or no longer reads as it did.
+   */
+  async function toggleListedTask(task: FolderTask): Promise<boolean> {
+    const tab = $tabs.find((t) => t.filePath === task.path);
+    if (tab && (tab.dirty || tab.diskChanged)) {
+      showToast(translate("page.taskNeedsSave"));
+      return false;
+    }
+    try {
+      const text = await readMarkdownFile(task.path);
+      const line = text.split("\n")[task.line]?.trimEnd() ?? "";
+      const next = line.endsWith(task.text) ? toggleTaskAt(text, task.line) : null;
+      if (next === null) {
+        showToast(translate("tasks.changed"));
+        return false;
+      }
+      await saveFile(task.path, next, true);
+      if (tab) await reloadFile(task.path);
+      return true;
+    } catch (err) {
+      showToast(translate("page.saveFailed", { err: String(err) }));
+      return false;
+    }
+  }
+
+  async function handleLocalLink(href: string, wikilink?: string, tab = activeTab) {
     // paste:// and url:// tabs have no real base dir to resolve against — keep
     // the prior external-opener behavior for their links.
     if (!tab || !tab.filePath || tab.filePath.startsWith("paste://") || tab.filePath.startsWith("url://") || tab.filePath.startsWith("new://")) {
@@ -950,7 +1042,7 @@
     try {
       const t = tabStore.getActiveTab();
       if (t) await handleCloseTab(t.id);
-      else if ($activeTabId === GRAPH_TAB_ID) tabStore.closeGraph();
+      else if (isPageTab($activeTabId)) tabStore.closePage($activeTabId!);
     } finally {
       closeInFlight = false;
     }
@@ -978,8 +1070,8 @@
   // because the dirty-confirm dialog is — a cancelled discard must not quit.
   async function closeActiveTabOnEscape() {
     const tabsBeforeClose = $tabs.length;
-    if ($activeTabId === GRAPH_TAB_ID) {
-      tabStore.closeGraph();
+    if (isPageTab($activeTabId)) {
+      tabStore.closePage($activeTabId!);
     } else if (activeTab && activeTab.id !== HOME_TAB_ID) {
       const closed = await handleCloseTab(activeTab.id);
       if (closed && tabsBeforeClose === 1) {
@@ -1076,7 +1168,7 @@
       shortcutsVisible = true;
     };
     (window as any).__mdhero_export_html = () => {
-      void exportHtml();
+      void exportDocument("html");
     };
     (window as any).__mdhero_whats_new = () => {
       whatsNewVisible = true;
@@ -1269,7 +1361,7 @@
   }
 
   function jumpToHeading(direction: "prev" | "next") {
-    const headings = document.querySelectorAll("article h1[id], article h2[id], article h3[id], article h4[id], article h5[id], article h6[id]");
+    const headings = document.querySelectorAll("main article h1[id], main article h2[id], main article h3[id], main article h4[id], main article h5[id], main article h6[id]");
     if (headings.length === 0) return;
     const offset = chromeTop() + 5;
     const scrollY = window.scrollY + offset;
@@ -1298,7 +1390,7 @@
   // ([Home, ...file tabs], less those folded away in a tab group), wrapping
   // around at both ends.
   function cycleTab(delta: number) {
-    const order = [HOME_TAB_ID, ...tabStore.shownTabs().map((t) => t.id), ...($graphOpen ? [GRAPH_TAB_ID] : [])];
+    const order = [HOME_TAB_ID, ...tabStore.shownTabs().map((t) => t.id), ...$openPages];
     if (order.length <= 1) return;
     const current = order.indexOf($activeTabId ?? HOME_TAB_ID);
     const base = current === -1 ? 0 : current;
@@ -1306,8 +1398,8 @@
     const nextId = order[next];
     if (nextId === HOME_TAB_ID) {
       tabStore.goHome();
-    } else if (nextId === GRAPH_TAB_ID) {
-      tabStore.openGraph();
+    } else if (isPageTab(nextId)) {
+      tabStore.openPage(nextId);
     } else {
       tabStore.switchTab(nextId);
     }
@@ -1335,7 +1427,9 @@
       case "paste_md": if (!anyModalVisible) w.__mdhero_paste(); break;
       case "save": if (activeTab?.dirty) void handleSave(activeTab); break;
       case "save_as": if (activeTab) void handleSaveAs(activeTab); break;
-      case "export_html": void exportHtml(); break;
+      case "export_html": void exportDocument("html"); break;
+      case "export_docx": void exportDocument("docx"); break;
+      case "beside": toggleBeside(); break;
       case "print": printDocument(); break;
       case "close_tab": void closeActiveTab(); break;
       case "quit": w.__mdhero_quit(); break;
@@ -1347,6 +1441,12 @@
       case "open_folder": if (!anyModalVisible) void openFolder(); break;
       case "outline": if (activeTab && $outlineHasContent) showOutline(); break;
       case "graph": if (!anyModalVisible) showGraph(); break;
+      case "tasks": if (!anyModalVisible) showTasks(); break;
+      case "calendar":
+        if (anyModalVisible) break;
+        if (notesRoot()) calendarVisible = true;
+        else showToast(translate("notes.needFolder"));
+        break;
       case "toggle_theme": themeMode.update((m) => cycleTheme(m)); break;
       case "zen": setZen(!zenMode); break;
       case "zoom_in": settings.update((s) => ({ ...s, fontSize: stepFontSize(s.fontSize, 1) })); break;
@@ -1541,13 +1641,19 @@
     }
   }
 
-  /** Open today's note, making it first (from the "Daily" template when there is one). */
-  async function openDailyNote() {
-    const root = graphRoot(activeTab?.filePath ?? "");
+  /** The folder notes are made in; from a page such as Tasks, the one it shows. */
+  const notesRoot = () => graphRoot(activeTab?.filePath ?? (isPageTab($activeTabId) ? graphFrom : ""));
+  const dailyPath = (root: string, when: Date) => joinPath(root, $settings.dailyFolder, dayName(when) + ".md");
+
+  /** Open a day's note, making it first (from the "Daily" template when there is one). */
+  async function openDailyNote(when = new Date()) {
+    const root = notesRoot();
     if (!root) { showToast(translate("notes.needFolder")); return; }
+    // Another day out of the calendar, but the time it is now.
     const now = new Date();
+    now.setFullYear(when.getFullYear(), when.getMonth(), when.getDate());
     const day = dayName(now);
-    const path = joinPath(root, $settings.dailyFolder, day + ".md");
+    const path = dailyPath(root, now);
     try {
       if (!(await pathExists(path))) {
         const template = (await templateText(root, translate("notes.dailyTemplate") + ".md")) ?? (await templateText(root, "Daily.md"));
@@ -1744,7 +1850,7 @@
     // shows the previous tab's content (docStore.set happens below), so
     // getCurrentSourceLine reads the correct article elements. We flush the
     // debounce to ensure nothing is lost on rapid tab switches.
-    if (prevTabId && prevTabId !== HOME_TAB_ID && prevTabId !== GRAPH_TAB_ID) {
+    if (prevTabId && prevTabId !== HOME_TAB_ID && !isPageTab(prevTabId)) {
       const prevTab = allTabs.find((t) => t.id === prevTabId);
       if (prevTab && !prevTab.isEditing && !prevTab.filePath.startsWith("paste://")) {
         clearTimeout(scrollSaveTimer);
@@ -1757,7 +1863,7 @@
 
     prevTabId = id;
 
-    if (!id || id === HOME_TAB_ID || id === GRAPH_TAB_ID) {
+    if (!id || id === HOME_TAB_ID || isPageTab(id)) {
       rawMode = false;
       presenting = false;
       splitMode = false;
@@ -1816,12 +1922,14 @@
   style:--tree-width={treeWidth+"px"}
   style:--tree-start={treeOverlay ? "var(--ribbon-w)" : "calc(var(--ribbon-w) + var(--tabs-w))"}
   style:--doc-left={treeShown && !treeOverlay ? "calc(var(--ribbon-w) + var(--tabs-w) + var(--tree-width))" : "calc(var(--ribbon-w) + var(--tabs-w))"}
-  style:--doc-right={tocShown && !tocOverlay ? "var(--toc-w)" : "0px"}>
+  style:--toc-room={tocShown && !tocOverlay ? "var(--toc-w)" : "0px"}
+  style:--beside-w={besideShown ? "calc((100vw - var(--doc-left) - var(--toc-room)) / 2)" : "0px"}
+  style:--doc-right="calc(var(--toc-room) + var(--beside-w))">
   {#if !zenMode}
     <ProgressBar />
     <!-- Tabs in the top row come first: they are the window's title bar, and
          the toolbar sits under them. -->
-    {#if tabsRow}<TabBar onCloseTab={handleCloseTab} onCloseTabs={closeTabs} />{/if}
+    {#if tabsRow}<TabBar onCloseTab={handleCloseTab} onCloseTabs={closeTabs} onBeside={(tab) => (besideId = tab.id)} />{/if}
     <Toolbar
       {showTree} {showOutline}
       onOpen={() => (openVisible = true)}
@@ -1841,7 +1949,7 @@
       onTogglePresent={togglePresent}
       under={tabsRow}
     />
-    {#if $settings.tabsPosition === "side"}<TabBar onCloseTab={handleCloseTab} onCloseTabs={closeTabs} />{/if}
+    {#if $settings.tabsPosition === "side"}<TabBar onCloseTab={handleCloseTab} onCloseTabs={closeTabs} onBeside={(tab) => (besideId = tab.id)} />{/if}
   {/if}
   <DropZone />
   {#if !zenMode && !presenting}<Ribbon canFiles={!!activeTab || !!$treeRoot} filesShown={treeShown}/>{/if}
@@ -1857,23 +1965,28 @@
   <SettingsDialog bind:visible={settingsVisible} />
   <LanguageDialog bind:visible={languageVisible} />
   <MessageDialog />
-  <ContextMenu onCustom={(text) => { customPromptSelection = text; customPromptVisible = true; }} />
+  <ContextMenu canBeside={!!activeTab && !zenMode && !presenting} {besideShown} onCustom={(text) => { customPromptSelection = text; customPromptVisible = true; }} />
+  <Tooltip />
   <AboutDialog bind:visible={aboutVisible} />
   <WhatsNewDialog bind:visible={whatsNewVisible} currentVersion={appVersion} />
   <ShortcutsDialog bind:visible={shortcutsVisible} />
   <QuickPick bind:mode={pickMode} currentPath={activeTab?.filePath ?? ""} templateFolder={$settings.templateFolder}
-    onCommand={menuCommand} onOpen={(path) => openFile(path)} onTemplate={newFromTemplate} />
+    onCommand={menuCommand} onOpen={(path) => openFile(path)} onBeside={openBeside} onTemplate={newFromTemplate} />
   <RenameDialog bind:visible={renameVisible} name={activeTab?.fileName ?? ""} onRename={renameActive} />
   <HistoryDialog bind:visible={historyVisible} path={activeTab?.filePath ?? ""} name={activeTab?.fileName ?? ""}
     text={activeTab ? (activeTab.isEditing ? activeTab.editContent : activeTab.content) : ""} onRestore={restoreVersion} />
   <FolderSearch bind:visible={folderSearchVisible} currentPath={activeTab?.filePath ?? ""} initialQuery={folderSearchQuery} onOpen={openAtLine}
     unsaved={$tabs.some((t) => t.dirty)} onReplaced={reloadOpenDocuments} />
+  <CalendarDialog bind:visible={calendarVisible} onPick={openDailyNote}
+    hasNote={(day) => pathExists(dailyPath(notesRoot(), day))} />
   <DiagramViewer bind:visible={diagramVisible} image={diagramImage} name={activeTab?.fileName ?? ""} />
   <CustomPromptModal bind:visible={customPromptVisible} selection={customPromptSelection} />
 
   <div class="doc-area">
   {#if $activeTabId === GRAPH_TAB_ID}
     <GraphView currentPath={graphFrom} onOpen={(path) => openFile(path)} />
+  {:else if $activeTabId === TASKS_TAB_ID}
+    <TasksView currentPath={graphFrom} onOpen={(path, line) => (line ? openAtLine(path, line) : openFile(path))} onToggle={toggleListedTask} />
   {:else if !rendererReady}
     <div class="state-center">
       <p class="state-text pulse">{$t('page.loadingRenderer')}</p>
@@ -1919,6 +2032,7 @@
           maxWidth="100%"
           showLineNumbers={$settings.showLineNumbers}
           syntaxHighlighting={$settings.syntaxHighlighting}
+          spellcheck={$settings.spellcheck}
           split
           previewLeft={$settings.splitPreviewSide === "left"}
           onPasteImage={pasteImage}
@@ -1933,6 +2047,8 @@
           onLocalLink={handleLocalLink}
           onDiagram={showDiagram}
           onLinkPreview={previewLink}
+          onEmbed={embeddedNote}
+          documentPath={activeTab.filePath}
         />
       </main>
     {:else if activeTab?.isEditing}
@@ -1948,13 +2064,14 @@
           maxWidth={contentMaxWidth}
           showLineNumbers={$settings.showLineNumbers}
           syntaxHighlighting={$settings.syntaxHighlighting}
+          spellcheck={$settings.spellcheck}
           onPasteImage={pasteImage}
           documentPath={activeTab.filePath}
           onScanFolder={scanForSuggestions}
         />
       {/key}
     {:else if rawMode}
-      <main class="content-main" class:toc-spaced={tocShown}>
+      <main class="content-main" class:toc-spaced={tocShown || besideShown}>
         <div
           class="raw-stack"
           class:with-gutter={rawGutterOn}
@@ -1979,7 +2096,7 @@
         </div>
       </main>
     {:else}
-      <main class="content-main" class:toc-spaced={tocShown}>
+      <main class="content-main" class:toc-spaced={tocShown || besideShown}>
         <FrontmatterBar />
         <MarkdownRenderer
           html={$docStore.renderedHtml}
@@ -1989,12 +2106,31 @@
           onDiagram={showDiagram}
           onTag={searchTag}
           onLinkPreview={previewLink}
+          onEmbed={embeddedNote}
+          documentPath={$docStore.filePath}
         />
       </main>
     {/if}
     {#if !zenMode && !activeTab?.isEditing && !presenting}
       <StatusBar />
       <ScrollToTop />
+    {/if}
+    {#if besideShown && besideTab}
+      <BesideView name={besideTab.fileName} dirty={besideTab.dirty} onSwap={() => tabStore.switchTab(besideTab.id)} onClose={() => (besideId = null)}>
+        {#key besideTab.id}
+          <MarkdownRenderer
+            html={besideHtml}
+            companion
+            documentPath={besideTab.filePath}
+            onImageClick={(src, all, idx) => { lightboxImages = all; lightboxIndex = idx; lightboxVisible = true; }}
+            onLocalLink={(href, wikilink) => handleLocalLink(href, wikilink, besideTab)}
+            onDiagram={showDiagram}
+            onTag={searchTag}
+            onLinkPreview={(href, wikilink) => previewLink(href, wikilink, besideTab)}
+            onEmbed={embeddedNote}
+          />
+        {/key}
+      </BesideView>
     {/if}
     <ImageLightbox bind:visible={lightboxVisible} src="" images={lightboxImages} bind:index={lightboxIndex} />
   {:else}

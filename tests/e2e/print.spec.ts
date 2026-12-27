@@ -22,7 +22,7 @@ const printed = async (page: Page) => ({
 
 const ways = {
   "the shortcut": (page: Page) => page.keyboard.press("ControlOrMeta+KeyP"),
-  "the toolbar button": async (page: Page) => { await page.getByTitle("More actions").click(); await page.getByTitle(/PDF/).click(); },
+  "the toolbar button": async (page: Page) => { await page.getByRole("button", { name: "More actions" }).click(); await page.getByRole("button", { name: /PDF/ }).click(); },
 };
 
 for (const [way, print] of Object.entries(ways)) {

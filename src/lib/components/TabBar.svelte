@@ -2,8 +2,8 @@
   import { tick } from "svelte";
   import { cubicOut } from "svelte/easing";
   import { get } from "svelte/store";
-  import { FileText, ChevronRight, PanelLeft, PanelTop, Link2, FolderOpen, FolderPlus, FolderMinus, X, PanelsTopLeft, PanelRightClose, CopyX, Ungroup, Waypoints } from "@lucide/svelte";
-  import { tabStore, HOME_TAB_ID, GRAPH_TAB_ID, type Tab } from "$lib/stores/tabs";
+  import { FileText, ChevronRight, PanelLeft, PanelTop, Link2, FolderOpen, FolderPlus, FolderMinus, X, PanelsTopLeft, PanelRightClose, CopyX, Ungroup, Columns2, ListChecks, Waypoints } from "@lucide/svelte";
+  import { tabStore, HOME_TAB_ID, GRAPH_TAB_ID, TASKS_TAB_ID, type Tab } from "$lib/stores/tabs";
   import {
     settings,
     clampTabsWidth,
@@ -29,14 +29,22 @@
   let {
     onCloseTab = (id: string) => tabStore.closeTab(id),
     onCloseTabs = (ids: string[]) => ids.forEach((id) => tabStore.closeTab(id)),
+    onBeside,
   }: {
+    /** Show a tab's document beside the one in front. */
+    onBeside?: (tab: Tab) => void;
     /** Returns `false` when the user chose to keep the tab (unsaved changes). */
     onCloseTab?: (id: string) => void | boolean | Promise<void | boolean>;
     /** Closes these tabs one after the other, asking about unsaved changes. */
     onCloseTabs?: (ids: string[]) => void;
   } = $props();
 
-  const { tabs, activeTabId, groups, graphOpen } = tabStore;
+  const { tabs, activeTabId, groups, openPages } = tabStore;
+  /** The pages that have a tab but are not documents. */
+  const PAGES = {
+    [GRAPH_TAB_ID]: { icon: Waypoints, title: "graph.title", name: "graph-tab" },
+    [TASKS_TAB_ID]: { icon: ListChecks, title: "tasks.title", name: "tasks-tab" },
+  } as const;
   let dragIndex = $state(-1);
   let tabDrop = $state<TabDrop | null>(null);
   let contextMenuTab = $state<Tab | null>(null);
@@ -461,6 +469,13 @@
     closeContextMenu();
   }
 
+  function handleBesideFromMenu() {
+    if (!contextMenuTab) return;
+    const tab = contextMenuTab;
+    closeContextMenu();
+    onBeside?.(tab);
+  }
+
   function handleCloseFromMenu() {
     if (!contextMenuTab) return;
     const id = contextMenuTab.id;
@@ -491,7 +506,7 @@
 <svelte:window onkeydowncapture={handleMenuKeydown} />
 
 {#snippet tabName(tab: Tab)}
-  {#if tab.diskChanged}<span class="tab-disk" title={$t('tabbar.diskChanged')}>⟳</span>{:else if tab.dirty}<span class="tab-dirty" title={$t('tabbar.unsaved')}>•</span>{/if}{tab.fileName}
+  {#if tab.diskChanged}<span class="tab-disk" data-tip={$t('tabbar.diskChanged')}>⟳</span>{:else if tab.dirty}<span class="tab-dirty" data-tip={$t('tabbar.unsaved')}>•</span>{/if}{tab.fileName}
 {/snippet}
 
 <!-- `idx` is the tab's place in the whole tab list, which drag and drop works on. -->
@@ -518,7 +533,7 @@
     class:drag-over={tabDrop?.to === idx && !tabDrop.pastEdge && dragIndex !== idx && dragIndex >= 0}
     class:drop-before={dropSide({ tab: idx }) === "before"}
     class:drop-after={dropSide({ tab: idx }) === "after"}
-    title={side && isFileTab(tab) ? stripVerbatimPrefix(tab.filePath) : undefined}
+    data-tip={side && isFileTab(tab) ? stripVerbatimPrefix(tab.filePath) : undefined}
   >
     <FileText size={14} style="flex-shrink:0;opacity:.75" />
     {#if side && withFolder.has(tab.id)}
@@ -580,7 +595,7 @@
               role="button"
               tabindex="0"
               aria-expanded={!group.collapsed}
-              title={groupLabel(group, $tabs)}
+              data-tip={groupLabel(group, $tabs)}
               onmousedown={(e) => handleGroupMouseDown(e, group.id)}
               onclick={() => handleGroupChipClick(group.id)}
               onkeydown={(e) => handleGroupChipKeydown(e, group.id)}
@@ -615,25 +630,27 @@
       {/each}
     </div>
 
-    <!-- The document graph's tab: one at most, after the documents. -->
-    {#if $graphOpen}
+    <!-- The pages' tabs (the graph, the tasks): one of each at most, after the documents. -->
+    {#each $openPages as id (id)}
+      {@const page = PAGES[id as keyof typeof PAGES]}
+      {@const Icon = page.icon}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="tab graph-tab" transition:tabSlide class:active={$activeTabId === GRAPH_TAB_ID} role="tab" tabindex="0"
-        aria-selected={$activeTabId === GRAPH_TAB_ID}
-        onclick={() => tabStore.openGraph()}
-        onauxclick={(e) => { if (e.button === 1) tabStore.closeGraph(); }}
-        onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tabStore.openGraph(); } }}>
-        <Waypoints size={14} style="flex-shrink:0;opacity:.75" />
-        <span class="tab-label">{$t("graph.title")}</span>
+      <div class="tab page-tab {page.name}" transition:tabSlide class:active={$activeTabId === id} role="tab" tabindex="0"
+        aria-selected={$activeTabId === id}
+        onclick={() => tabStore.openPage(id)}
+        onauxclick={(e) => { if (e.button === 1) tabStore.closePage(id); }}
+        onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tabStore.openPage(id); } }}>
+        <Icon size={14} style="flex-shrink:0;opacity:.75" />
+        <span class="tab-label">{$t(page.title)}</span>
         <span role="button" tabindex="-1" class="tab-close" aria-label={$t("common.close")}
-          onclick={(e) => { e.stopPropagation(); tabStore.closeGraph(); }} onkeydown={() => {}}>
+          onclick={(e) => { e.stopPropagation(); tabStore.closePage(id); }} onkeydown={() => {}}>
           <svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="7.5" y2="7.5"/><line x1="7.5" y1="1.5" x2="1.5" y2="7.5"/></svg>
         </span>
       </div>
-    {/if}
+    {/each}
 
     <!-- New tab button -->
-    <button class="new-tab-btn" onclick={handleNewTab} title={$t('tabbar.newTab')}>
+    <button class="new-tab-btn" onclick={handleNewTab} data-tip={$t('tabbar.newTab')} aria-label={$t('tabbar.newTab')}>
       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
         <line x1="6" y1="2" x2="6" y2="10"/>
         <line x1="2" y1="6" x2="10" y2="6"/>
@@ -644,7 +661,7 @@
     <button
       class="layout-btn"
       onclick={toggleTabsPosition}
-      title={side ? $t('tabbar.showTabsTopTitle') : $t('tabbar.showTabsSideTitle')}
+      data-tip={side ? $t('tabbar.showTabsTopTitle') : $t('tabbar.showTabsSideTitle')}
       aria-label={side ? $t('tabbar.showTabsTopTitle') : $t('tabbar.showTabsSideTitle')}
     >
       {#if side}<PanelTop size={14} />{:else}<PanelLeft size={14} />{/if}
@@ -688,6 +705,11 @@
         <FolderOpen size={16}/><span>{copyFeedback?.item === "reveal" ? copyFeedback.text : $t('tabbar.openFileLocation')}</span>
       </button>
       <div class="dropdown-separator"></div>
+    {/if}
+    {#if onBeside && $tabs.some((t) => t.id === $activeTabId) && contextMenuTab.id !== $activeTabId}
+      <button onclick={handleBesideFromMenu} class="dropdown-item">
+        <Columns2 size={16}/><span>{$t('beside.show')}</span>
+      </button>
     {/if}
     <button onclick={handleNewGroupFromMenu} class="dropdown-item">
       <FolderPlus size={16}/><span>{inGroup ? $t('tabbar.moveToNewGroup') : $t('tabbar.addToNewGroup')}</span>
@@ -754,7 +776,7 @@
           role="radio"
           aria-checked={group.color === color}
           aria-label={$t(COLOR_NAMES[color])}
-          title={$t(COLOR_NAMES[color])}
+          data-tip={$t(COLOR_NAMES[color])}
           onclick={() => tabStore.updateGroup(group.id, { color })}
         ></button>
       {/each}
@@ -1454,15 +1476,15 @@
   .tabbar.top .tab.active::after { right: -8px; background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--paper) 8px); }
 
   .tabbar.top .home-tab { flex: none; min-width: 0; width: 38px; padding: 0; justify-content: center; background-image: none; margin-right: 6px; }
-  .tabbar.top .graph-tab { background-image: none; }
+  .tabbar.top .page-tab { background-image: none; }
   /* The start page has a dark toolbar: its tab takes that colour. */
   .tabbar.top .home-tab.active,
-  .tabbar.top .graph-tab.active,
+  .tabbar.top .page-tab.active,
   :global(html.dark) .tabbar.top .home-tab.active,
-  :global(html.dark) .tabbar.top .graph-tab.active { background-color: #153d37; color: #f9f6eb; }
-  .tabbar.top .graph-tab.active .tab-close { color: #f9f6eb; }
-  .tabbar.top .graph-tab.active::before { background: radial-gradient(circle at 0 0, transparent 7.5px, #153d37 8px); }
-  .tabbar.top .graph-tab.active::after { background: radial-gradient(circle at 100% 0, transparent 7.5px, #153d37 8px); }
+  :global(html.dark) .tabbar.top .page-tab.active { background-color: #153d37; color: #f9f6eb; }
+  .tabbar.top .page-tab.active .tab-close { color: #f9f6eb; }
+  .tabbar.top .page-tab.active::before { background: radial-gradient(circle at 0 0, transparent 7.5px, #153d37 8px); }
+  .tabbar.top .page-tab.active::after { background: radial-gradient(circle at 100% 0, transparent 7.5px, #153d37 8px); }
   .tabbar.top .home-tab.active::before { background: radial-gradient(circle at 0 0, transparent 7.5px, #153d37 8px); }
   .tabbar.top .home-tab.active::after { background: radial-gradient(circle at 100% 0, transparent 7.5px, #153d37 8px); }
 

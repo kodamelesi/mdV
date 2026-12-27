@@ -10,6 +10,8 @@ export interface ReaderSettings {
   showLineNumbers: boolean;
   /** Color the Markdown syntax in the editor (#73). */
   syntaxHighlighting: boolean;
+  /** Underline misspelled words in the editor, as the system's spelling checker finds them. */
+  spellcheck: boolean;
   /** Auto-open `marp: true` documents as a slideshow (#44). */
   autoPresentMarp: boolean;
   /** Reopen the files that were open when the app last ran (#72). */
@@ -125,6 +127,7 @@ function loadSettings(): ReaderSettings {
     closeOnEscape: true,
     showLineNumbers: true,
     syntaxHighlighting: true,
+    spellcheck: false,
     autoPresentMarp: true,
     restoreTabsOnLaunch: true,
     tocWidth: DEFAULT_TOC_WIDTH,
@@ -160,6 +163,7 @@ function loadSettings(): ReaderSettings {
         closeOnEscape: storedBoolean(parsed.closeOnEscape, defaults.closeOnEscape),
         showLineNumbers: storedBoolean(parsed.showLineNumbers, defaults.showLineNumbers),
         syntaxHighlighting: storedBoolean(parsed.syntaxHighlighting, defaults.syntaxHighlighting),
+        spellcheck: storedBoolean(parsed.spellcheck, defaults.spellcheck),
         autoPresentMarp: storedBoolean(parsed.autoPresentMarp, defaults.autoPresentMarp),
         restoreTabsOnLaunch: storedBoolean(parsed.restoreTabsOnLaunch, defaults.restoreTabsOnLaunch),
         wrapCodeBlocks: storedBoolean(parsed.wrapCodeBlocks, defaults.wrapCodeBlocks),

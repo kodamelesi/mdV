@@ -119,6 +119,9 @@
       default: return "\u25D1";
     }
   }
+
+  /** A tooltip that names the keys, without them when the command has none. */
+  const withKeys = (key: "toolbar.openTitle" | "toolbar.saveDirty", keys: string) => $t(key, { keys }).replace(/\s*[(（]—[)）]/, "");
 </script>
 
 <svelte:window onkeydown={(e)=>{if(e.key==="Escape" && (showMore || showReaderControls)){e.stopImmediatePropagation();closeAll()}}}/>
@@ -131,14 +134,14 @@
         closeOthers={closeAll} {dirty} {isEditing} hasDocument={!!$document.filePath} logo={brandLogo}/>
       {#if !$document.filePath}<span class="brand"><span>MDViewer</span></span>{/if}
     {:else}
-      <button class="brand" onclick={() => tabStore.goHome()} title={$t("tabbar.home")}>
+      <button class="brand" onclick={() => tabStore.goHome()} data-tip={$t("tabbar.home")}>
         <img src={brandLogo} alt="MDViewer" width="30" height="30"/>
         {#if !$document.filePath}<span>MDViewer</span>{/if}
       </button>
     {/if}
     {#if $document.filePath}
-      <button class="btn open" onclick={onOpen} title={$t('toolbar.openTitle',{keys:$shortcutText.open})}><FolderOpen size={17}/></button>
-      {#if windows}<span class="filename" title={$document.fileName ?? ""}>{dirty ? "• " : ""}{$document.fileName}</span>{/if}
+      <button class="btn open" onclick={onOpen} data-tip={withKeys('toolbar.openTitle',$shortcutText.open)} aria-label={withKeys('toolbar.openTitle',$shortcutText.open)}><FolderOpen size={17}/></button>
+      {#if windows}<span class="filename" data-tip={$document.fileName ?? ""}>{dirty ? "• " : ""}{$document.fileName}</span>{/if}
       {#if currentHeading}<span class="current-heading">{currentHeading}</span>{/if}
     {/if}
   </div>
@@ -148,7 +151,7 @@
     <div class="mode-segmented" role="group" aria-label={$t('toolbar.viewModeAria')}>
       {#each modes as mode}
         <button class="mode-seg" class:active={editMode===mode.id} disabled={mode.id!=="view" && !canEdit}
-          aria-pressed={editMode===mode.id} title={$t(mode.label)} aria-label={$t(mode.label)} onclick={()=>onSetMode(mode.id)}>
+          aria-pressed={editMode===mode.id} data-tip={$t(mode.label)} aria-label={$t(mode.label)} onclick={()=>onSetMode(mode.id)}>
           <mode.icon size={15}/><span>{$t(mode.label)}</span>
         </button>
       {/each}
@@ -157,27 +160,27 @@
   <div class="toolbar-right">
     {#if $document.filePath}
       {#if canPresent}
-        <button class="btn" onclick={onTogglePresent} title={presenting ? $t('toolbar.exitPresentTitle') : $t('toolbar.presentTitle')}><Presentation size={17}/></button>
+        <button class="btn" onclick={onTogglePresent} data-tip={$t(presenting ? 'toolbar.exitPresentTitle' : 'toolbar.presentTitle')} aria-label={$t(presenting ? 'toolbar.exitPresentTitle' : 'toolbar.presentTitle')}><Presentation size={17}/></button>
       {/if}
       {#if isEditing || dirty}
-        <button class="btn save-btn" class:dirty onclick={onSave} disabled={!dirty} title={dirty ? $t('toolbar.saveDirty',{keys:$shortcutText.save}) : $t('toolbar.saveClean')}><Save size={17}/></button>
+        <button class="btn save-btn" class:dirty onclick={onSave} disabled={!dirty} data-tip={dirty ? withKeys('toolbar.saveDirty',$shortcutText.save) : $t('toolbar.saveClean')} aria-label={dirty ? withKeys('toolbar.saveDirty',$shortcutText.save) : $t('toolbar.saveClean')}><Save size={17}/></button>
       {:else}
-        <button class="btn" class:active={showReaderControls} onclick={toggleReaderControls} title={$t('toolbar.readerTitle')}><ALargeSmall size={19}/></button>
+        <button class="btn" class:active={showReaderControls} onclick={toggleReaderControls} data-tip={showReaderControls ? undefined : $t('toolbar.readerTitle')} aria-label={$t('toolbar.readerTitle')}><ALargeSmall size={19}/></button>
       {/if}
       <button class="btn outline-toggle" class:active={$tocVisible && $outlineHasContent}
         disabled={!$outlineHasContent} aria-expanded={$tocVisible && $outlineHasContent} onclick={showOutline}
-        title={$outlineHasContent ? $t("toolbar.tocTitle") : $t("toolbar.tocTitleNoHeadings")}>
+        aria-label={$t("workspace.outline")} data-tip={$outlineHasContent ? $t("toolbar.tocTitle") : $t("toolbar.tocTitleNoHeadings")}>
         <ListTree size={17}/><span>{$t("workspace.outline")}</span>
       </button>
     {/if}
-    <button class="btn theme" onclick={handleThemeToggle} title={$t("toolbar.theme")}>
+    <button class="btn theme" onclick={handleThemeToggle} data-tip={$t("toolbar.theme")} aria-label={$t("toolbar.theme")}>
       <span class="sr-only">{getThemeIcon($themeMode)}</span>
       {#if $themeMode==="light"}<Sun size={17}/>{:else if $themeMode==="dark"}<Moon size={17}/>{:else}<SunMoon size={17}/>{/if}
     </button>
     {#if !$document.filePath}
-      <button class="btn" onclick={onOpenSettings} title={$t("toolbar.settingsAria")}><Settings size={17}/></button>
+      <button class="btn" onclick={onOpenSettings} data-tip={$t("toolbar.settingsAria")} aria-label={$t("toolbar.settingsAria")}><Settings size={17}/></button>
     {:else}
-      <button class="btn more" class:active={showMore} aria-expanded={showMore} title={$t("workspace.more")}
+      <button class="btn more" class:active={showMore} aria-expanded={showMore} data-tip={showMore ? undefined : $t("workspace.more")} aria-label={$t("workspace.more")}
         onclick={()=>{const next=!showMore; closeAll(); showMore=next}}><Ellipsis size={20}/></button>
       {#if showMore}
         <div class="actions" data-tauri-drag-region="false">
@@ -191,7 +194,7 @@
           <hr/>
           <button disabled={isEditing || !$document.content} onclick={handleCopyRichText}><Copy/>{$t("toolbar.copyTitle")} · {$t("toolbar.copyRichText")}</button>
           <button disabled={isEditing || !$document.content} onclick={handleCopyMarkdown}><FileCode/>{$t("toolbar.copyTitle")} · Markdown</button>
-          <button title={$t("toolbar.pdfTitle")} disabled={isEditing || !$document.renderedHtml} onclick={()=>{closeAll();printPage()}}><FileDown/>{$t("toolbar.pdfTitle")}<kbd>{$shortcutText.print}</kbd></button>
+          <button disabled={isEditing || !$document.renderedHtml} onclick={()=>{closeAll();printPage()}}><FileDown/>{$t("toolbar.pdfTitle")}<kbd>{$shortcutText.print}</kbd></button>
           <hr/>
           <button aria-label={$t("toolbar.settingsAria")} onclick={()=>{closeAll();onOpenSettings()}}><Settings/>{$t("toolbar.settingsAria")}<kbd>{$shortcutText.settings}</kbd></button>
         </div>

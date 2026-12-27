@@ -36,5 +36,5 @@ test("compact toolbar keeps file actions and mode controls reachable", async ({p
   await expect(page.locator(".actions")).toBeHidden();
   await page.getByRole("button",{name:"Edit",exact:true}).click();
   await expect(page.locator("textarea.editor")).toBeVisible();
-  await expect(page.getByTitle("Toggle theme")).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Toggle theme" })).toBeInViewport();
 });

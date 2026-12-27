@@ -12,7 +12,7 @@ test.afterEach(async ({ page }) => {
 });
 
 async function openReaderPanel(page: Page) {
-  await page.getByTitle("Reading preferences (Aa)").click();
+  await page.getByRole("button", { name: "Reading preferences (Aa)" }).click();
   await expect(page.locator("input.rc-range").first()).toBeVisible();
 }
 const sizeSlider = (page: Page) => page.locator("input.rc-range").nth(0);

@@ -276,6 +276,14 @@
                 </label>
                 <label class="setting-row">
                   <div class="setting-text">
+                    <span class="setting-label">{$t('settings.spellcheck')}</span>
+                    <span class="setting-hint">{$t('settings.spellcheckHint')}</span>
+                  </div>
+                  <input type="checkbox" class="setting-switch" checked={$settings.spellcheck}
+                    onchange={(e) => settings.update((s) => ({ ...s, spellcheck: e.currentTarget.checked }))} />
+                </label>
+                <label class="setting-row">
+                  <div class="setting-text">
                     <span class="setting-label">{$t('settings.splitPreviewSide')}</span>
                     <span class="setting-hint">{$t('settings.splitPreviewSideHint')}</span>
                   </div>

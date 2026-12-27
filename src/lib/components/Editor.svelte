@@ -26,6 +26,7 @@
     maxWidth = "720px",
     showLineNumbers = false,
     syntaxHighlighting = false,
+    spellcheck = false,
     split = false,
     previewLeft = false,
     onPasteImage,
@@ -43,6 +44,8 @@
     maxWidth?: string;
     showLineNumbers?: boolean;
     syntaxHighlighting?: boolean;
+    /** Let the system's spelling checker underline what it does not know. */
+    spellcheck?: boolean;
     split?: boolean;
     /** In Split, the preview takes the left half and the editor the right (#233). */
     previewLeft?: boolean;
@@ -579,7 +582,7 @@
       class:with-gutter={showLineNumbers}
       class:highlighted={syntaxHighlighting}
       style="font-size: {fontSize}px; line-height: {lineHeight};"
-      spellcheck="false"
+      {spellcheck}
       autocomplete="off"
       autocapitalize="off"
       aria-autocomplete="list"

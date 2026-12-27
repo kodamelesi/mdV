@@ -281,6 +281,8 @@
     "lineNumbersHint": "Düzenleyicinin kenarında satır numaralarını gösterir.",
     "syntaxHighlighting": "Söz dizimi vurgulama",
     "syntaxHighlightingHint": "Başlıkları, bağlantıları, vurguları, listeleri ve kodu renklendirir.",
+    "spellcheck": "Yazım denetimi",
+    "spellcheckHint": "Yazdığınız ya da düzenlediğiniz yerde, sistemin yazım denetiminin tanımadığı sözcüklerin altını çizer. Genellikle yalnızca sistemin dilini bilir. Öneriler için sözcüğe Shift+sağ tıklayın.",
     "splitPreviewSide": "Bölünmüş görünümde önizleme",
     "splitPreviewSideHint": "Canlı önizlemenin hangi tarafta görüneceğini seçin. Diğer tarafta düzenleyici açılır.",
     "splitPreviewRight": "Sağ",
@@ -423,6 +425,7 @@
     "fullscreen": "Tam ekrana geç",
     "minimize": "Simge durumuna küçült",
     "maximize": "Ekranı kapla",
+    "exportDocx": "Word’e aktar…",
     "exportHtml": "HTML olarak dışa aktar…"
   },
   "files": {
@@ -539,6 +542,32 @@
     "deleteConfirm": "Evet, bütün sürümleri sil",
     "saveFirst": "Önce değişikliklerinizi kaydedin.",
     "failed": "Olmadı. {err}"
+  },
+  "tasks": {
+    "title": "Görevler",
+    "count": "{open} açık · {done} bitti",
+    "showDone": "Bitenleri göster",
+    "filter": "Görevlerde ara",
+    "doing": "Sürüyor",
+    "none": "Bu klasörde henüz görev yok. - [ ] ile başlayan her satır bir görevdir.",
+    "allDone": "Bütün görevler bitti.",
+    "changed": "Belge değişmiş. Liste yeniden okundu."
+  },
+  "calendar": {
+    "title": "Günlük Not Takvimi",
+    "previous": "Önceki ay",
+    "next": "Sonraki ay",
+    "today": "Bugün",
+    "hasNote": "notu var",
+    "hint": "Noktalı günlerin notu var. Başka bir gün seçerseniz o günün notu oluşturulur."
+  },
+  "beside": {
+    "title": "Yanda Belge Göster…",
+    "placeholder": "Bunun yanında gösterilecek belge",
+    "swap": "Öne al",
+    "same": "O belge zaten önde.",
+    "show": "Yanda göster",
+    "hide": "Yandaki Belgeyi Kapat"
   },
   "quickOpen": {
     "title": "Dosyaya Git",

@@ -281,6 +281,8 @@
     "lineNumbersHint": "Mostrar la numeración de líneas en el editor.",
     "syntaxHighlighting": "Resaltado de sintaxis",
     "syntaxHighlightingHint": "Colorear títulos, enlaces, énfasis, listas y código en el editor.",
+    "spellcheck": "Revisar la ortografía",
+    "spellcheckHint": "Subraya, donde escribe o edita, las palabras que el corrector del sistema no conoce. Suele conocer solo el idioma del sistema. Mayús+clic derecho sobre una palabra muestra sugerencias.",
     "splitPreviewSide": "Lado de la vista previa en Dividida",
     "splitPreviewSideHint": "Qué mitad de la ventana ocupa la vista previa en el modo Dividida. El editor ocupa la otra mitad.",
     "splitPreviewRight": "Derecha",
@@ -423,6 +425,7 @@
     "fullscreen": "Pantalla completa",
     "minimize": "Minimizar",
     "maximize": "Maximizar",
+    "exportDocx": "Exportar a Word…",
     "exportHtml": "Exportar como HTML…"
   },
   "files": {
@@ -539,6 +542,32 @@
     "deleteConfirm": "Sí, borrar todas las versiones",
     "saveFirst": "Guarda primero tus cambios.",
     "failed": "No ha funcionado. {err}"
+  },
+  "tasks": {
+    "title": "Tareas",
+    "count": "{open} pendientes · {done} hechas",
+    "showDone": "Mostrar hechas",
+    "filter": "Filtrar tareas",
+    "doing": "En curso",
+    "none": "Aún no hay tareas en esta carpeta. Una línea que empieza por - [ ] es una tarea.",
+    "allDone": "Todo está hecho.",
+    "changed": "El documento ha cambiado. Se ha vuelto a leer la lista."
+  },
+  "calendar": {
+    "title": "Calendario de notas diarias",
+    "previous": "Mes anterior",
+    "next": "Mes siguiente",
+    "today": "Hoy",
+    "hasNote": "tiene una nota",
+    "hint": "Los días con punto tienen una nota. Si elige otro día, se crea una."
+  },
+  "beside": {
+    "title": "Mostrar un documento al lado…",
+    "placeholder": "Documento que se mostrará al lado",
+    "swap": "Traer al frente",
+    "same": "Ese documento ya está al frente.",
+    "show": "Mostrar al lado",
+    "hide": "Cerrar el documento de al lado"
   },
   "quickOpen": {
     "title": "Ir al archivo",

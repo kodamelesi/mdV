@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type PickMode = "commands" | "files" | "templates" | "tags";
+  export type PickMode = "commands" | "files" | "beside" | "templates" | "tags";
 </script>
 
 <script lang="ts">
@@ -18,7 +18,7 @@
    * documents of the folder ("files"), its templates ("templates"), or its
    * tags and then the documents that carry the chosen one ("tags").
    */
-  let { mode = $bindable(null), currentPath = "", templateFolder = "", onCommand, onOpen, onTemplate }: {
+  let { mode = $bindable(null), currentPath = "", templateFolder = "", onCommand, onOpen, onBeside, onTemplate }: {
     /** What is listed; null is closed. */
     mode: PickMode | null;
     /** The open document: it decides which folder's documents are listed. */
@@ -27,6 +27,8 @@
     templateFolder?: string;
     onCommand: (id: string) => void;
     onOpen: (path: string) => void;
+    /** A document was chosen in "beside": the documents again, to show next to the open one. */
+    onBeside: (path: string) => void;
     onTemplate: (path: string) => void;
   } = $props();
 
@@ -71,11 +73,11 @@
     return files.filter((f) => paths.has(f.id));
   });
   /** Whether the rows are documents (and not commands or tags). */
-  const listsFiles = $derived(mode === "files" || mode === "templates" || (mode === "tags" && !!tag));
+  const listsFiles = $derived(mode === "files" || mode === "beside" || mode === "templates" || (mode === "tags" && !!tag));
   const rows = $derived(mode === "commands" ? commands : mode === "templates" ? templates : mode === "tags" ? (tag ? tagged : tags) : files);
   const ranked = $derived(rank(rows, query, (row) => (listsFiles ? row.detail : row.name)));
-  const title = $derived<MessageKey>(mode === "files" ? "quickOpen.title" : mode === "templates" ? "notes.fromTemplate" : mode === "tags" ? "tags.title" : "palette.title");
-  const placeholder = $derived<MessageKey>(mode === "files" ? "quickOpen.placeholder" : mode === "templates" ? "notes.templatePlaceholder"
+  const title = $derived<MessageKey>(mode === "files" ? "quickOpen.title" : mode === "beside" ? "beside.title" : mode === "templates" ? "notes.fromTemplate" : mode === "tags" ? "tags.title" : "palette.title");
+  const placeholder = $derived<MessageKey>(mode === "files" ? "quickOpen.placeholder" : mode === "beside" ? "beside.placeholder" : mode === "templates" ? "notes.templatePlaceholder"
     : mode === "tags" ? (tag ? "tags.docsPlaceholder" : "tags.placeholder") : "palette.placeholder");
   const shown = $derived(ranked.slice(0, MAX_SHOWN));
 
@@ -127,7 +129,7 @@
     const kind = mode;
     mode = null;
     // After the window is gone: a command may open another one.
-    tick().then(() => (kind === "commands" ? onCommand(row.id) : kind === "templates" ? onTemplate(row.id) : onOpen(row.id)));
+    tick().then(() => (kind === "commands" ? onCommand(row.id) : kind === "templates" ? onTemplate(row.id) : kind === "beside" ? onBeside(row.id) : onOpen(row.id)));
   }
 
   function key(e: KeyboardEvent) {
@@ -179,7 +181,7 @@
         <p class="message" role="status">{$t(status === "loading" ? "folderSearch.searching" : status === "none" ? "folderSearch.noFolder" : "folderSearch.failed")}</p>
       {:else if !shown.length}
         <p class="message" role="status">{!rows.length && mode === "templates" ? $t("notes.noTemplates", { folder: templateFolder })
-          : $t(!rows.length && mode === "tags" ? "tags.none" : !rows.length && mode === "files" ? "quickOpen.empty" : "quickPick.none")}</p>
+          : $t(!rows.length && mode === "tags" ? "tags.none" : !rows.length && (mode === "files" || mode === "beside") ? "quickOpen.empty" : "quickPick.none")}</p>
       {:else}
         {#each shown as { item, at }, index (item.id)}
           <button class="row" class:selected={index === selected} role="option" aria-selected={index === selected}

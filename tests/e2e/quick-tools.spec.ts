@@ -99,5 +99,5 @@ test("hints show the keys a command has now", async ({ page }) => {
   await expect(settings).toContainText("Alt+Z or Esc to leave.");
   await page.keyboard.press("Escape");
   await page.locator("button.btn.open").hover();
-  await expect(page.locator("button.btn.open")).toHaveAttribute("title", "Open file (Alt+O)");
+  await expect(page.locator("button.btn.open")).toHaveAttribute("data-tip", "Open file (Alt+O)");
 });

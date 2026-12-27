@@ -1277,7 +1277,7 @@ pub fn extract_tags(text: &str) -> Vec<String> {
     tags
 }
 
-const EXPORT_EXTENSIONS: &[&str] = &["html", "htm", "svg", "png"];
+const EXPORT_EXTENSIONS: &[&str] = &["html", "htm", "svg", "png", "docx"];
 const IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "gif", "webp"];
 const MAX_PASTED_IMAGE_BYTES: usize = 25 * 1024 * 1024;
 

@@ -137,6 +137,7 @@ Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[
 - **Saving automatically:** turned on under Settings → Editor; it writes to the file two seconds after you stop typing and when you leave the window.
 - **Recovery:** unsaved text is kept aside. If the app ends without asking (a crash, a power cut), it comes back at the next start.
 - **Version history:** each save keeps the text it replaces. File menu → Version History lists the earlier versions by date, shows line by line what going back would change, and restores the chosen one. The last 50 versions of a document are kept, for at most 90 days; automatic saves become one version every five minutes.
+- **Spelling:** switched on under Settings → Editor. Words the system's spelling checker does not know are underlined where you write; it usually knows the system's language only. Shift+right-click shows its suggestions.
 - **Callouts:** Obsidian blocks such as `> [!note]`, `> [!tip]` and `> [!warning]` are drawn as coloured boxes; `> [!note]-` starts folded.
 
 ## Working with notes
@@ -144,17 +145,22 @@ Obsidian-style links work in the preview and count in the graph: `[[Note]]`, `[[
 - **Renaming:** F2 gives the open document a new name and updates the `[[wiki]]` and Markdown links to it in the folder.
 - **Replace in folder:** the replace field of Search in Folder changes the found text in every document, after asking.
 - **Daily note:** Ctrl+Shift+D opens today's note, making it first when it is not there.
+- **Daily note calendar:** shows a month with the days that have a note marked. Choosing a day opens its note, making it first when it is not there.
+- **Tasks:** Ctrl+Shift+K gathers every `- [ ]` task of the folder on one page, by document. Clicking a box ticks the task in its own document.
+- **Two documents side by side:** the View menu, the right-click menu of the page, or that of a tab, shows a second document beside the one in front.
 - **Templates:** Ctrl+Shift+N starts a new document from one in the `Templates` folder. `{{date}}`, `{{time}}` and `{{title}}` are filled in; a template named "Daily" starts the daily notes. The folders are changed under Settings → Editor.
 - **Tag list:** Ctrl+Shift+L lists the folder's tags with their counts; choosing one lists the documents that carry it.
 - **Backlinks:** the Outline panel also lists the documents that link to the open one.
 - **Search in folder:** Ctrl+Shift+H searches every document in the folder and opens a result at its line.
 - **Tags:** `#tag` and `tags:` in the front matter are clickable; a click searches the folder for the tag. The document graph can be filtered by tag.
+- **Embedded notes:** `![[Note]]` shows that note inside the document, `![[Note#Heading]]` only that part of it.
 - **Tasks:** clicking a checkbox in the preview changes the `- [ ]` line in the file.
 - **Pasting images:** an image pasted into the editor is saved to an `images/` folder beside the document and linked.
 - **Colour preview:** hovering a colour code such as `#1A1B26`, `rgb(26, 27, 38)` or `hsl(235, 19%, 13%)` shows the colour in a small card.
 - **Link preview:** hovering a link to another document shows the start of that document in a small card.
 - **Diagrams:** a Mermaid diagram opens in a viewer that zooms and pans, and saves as SVG or PNG.
 - **Export as HTML:** Ctrl+Shift+E writes the document, with its images and styles, to a single HTML file.
+- **Export to Word:** the File menu writes the document as a .docx. Headings, lists, tables and formulas can be edited in Word; diagrams become pictures.
 - **Print margins** are chosen under Settings → Reading.
 - Files in WSL folders (`\\wsl$\…`) also reload by themselves when they change.
 

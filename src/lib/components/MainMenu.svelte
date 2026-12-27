@@ -6,7 +6,7 @@
     FilePlus2, FolderOpen, Save, SaveAll, Printer, PanelTopClose, CopyX,
     ClipboardPaste, Undo2, Redo2, Scissors, Copy, Clipboard, Scan, Search,
     SunMoon, Focus, Maximize, Minimize, Minus, Square, FolderTree, ListTree,
-    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2, FileSearch, SquareTerminal, PencilLine, History, CalendarDays, LayoutTemplate, Hash, Table, AlignHorizontalSpaceAround
+    RefreshCw, ChevronRight, Link2, Check, Waypoints, Sparkles, FolderSearch, Keyboard, FileCode2, FileSearch, SquareTerminal, PencilLine, History, CalendarDays, NotebookPen, ListChecks, Columns2, FileType2, LayoutTemplate, Hash, Table, AlignHorizontalSpaceAround
   } from "@lucide/svelte";
   import { t, type MessageKey } from "$lib/i18n";
   import { tabStore } from "$lib/stores/tabs";
@@ -80,7 +80,8 @@
       {label:"workspace.folder",icon:FolderPlus,keys:$shortcuts.open_folder,run:menu("open_folder")},
       {label:"quickOpen.title",icon:FileSearch,keys:$shortcuts.quick_open,run:command("quick_open")},
       {label:"empty.openUrl",icon:Link2,run:onUrl},
-      {label:"notes.dailyNote",icon:CalendarDays,keys:$shortcuts.daily_note,run:menu("daily_note"),divider:true},
+      {label:"notes.dailyNote",icon:NotebookPen,keys:$shortcuts.daily_note,run:menu("daily_note"),divider:true},
+      {label:"calendar.title",icon:CalendarDays,keys:$shortcuts.calendar,run:menu("calendar")},
       {label:"notes.fromTemplate",icon:LayoutTemplate,keys:$shortcuts.from_template,run:menu("from_template")},
       {label:"menu.pasteMarkdown",icon:ClipboardPaste,keys:$shortcuts.paste_md,run:onPaste},
       {label:"common.save",icon:Save,keys:$shortcuts.save,run:onSave,disabled:!dirty,divider:true},
@@ -88,6 +89,7 @@
       {label:"rename.title",icon:PencilLine,keys:$shortcuts.rename,run:menu("rename"),disabled:!hasDocument},
       {label:"history.title",icon:History,keys:$shortcuts.history,run:menu("history"),disabled:!hasDocument},
       {label:"menu.exportHtml",icon:FileCode2,keys:$shortcuts.export_html,run:command("export_html"),disabled:!hasDocument || isEditing},
+      {label:"menu.exportDocx",icon:FileType2,keys:$shortcuts.export_docx,run:menu("export_docx"),disabled:!hasDocument || isEditing},
       {label:"menu.print",icon:Printer,keys:$shortcuts.print,run:command("print"),disabled:!hasDocument || isEditing},
       {label:"menu.closeTab",icon:PanelTopClose,keys:$shortcuts.close_tab,run:command("close_tab"),disabled:!hasDocument,divider:true},
       {label:"menu.closeAllTabs",icon:CopyX,run:command("close_all_tabs"),disabled:!$tabs.length}
@@ -107,6 +109,8 @@
       {label:"workspace.outline",icon:ListTree,keys:$shortcuts.outline,run:showOutline,checked:$tocVisible,disabled:!hasDocument || !$outlineHasContent},
       {label:"graph.title",icon:Waypoints,keys:$shortcuts.graph,run:command("graph")},
       {label:"tags.title",icon:Hash,keys:$shortcuts.tags,run:menu("tags")},
+      {label:"tasks.title",icon:ListChecks,keys:$shortcuts.tasks,run:menu("tasks")},
+      {label:"beside.title",icon:Columns2,keys:$shortcuts.beside,run:menu("beside"),disabled:!hasDocument},
       {label:"menu.toggleTheme",icon:SunMoon,keys:$shortcuts.toggle_theme,run:command("toggle_theme"),divider:true},
       {label:"menu.zenMode",icon:Focus,keys:$shortcuts.zen,run:command("zen"),disabled:!hasDocument},
       {label:fullscreen?"workspace.exitFull":"menu.fullscreen",icon:fullscreen?Minimize:Maximize,run:()=>app.setFullscreen(!fullscreen)}
@@ -213,7 +217,7 @@
 </script>
 
 <svelte:window onblur={()=>dismiss()}/>
-<button bind:this={trigger} class="main-menu" class:logo={!!logo} class:opened={visible} title={$t("workspace.menu")}
+<button bind:this={trigger} class="main-menu" class:logo={!!logo} class:opened={visible} data-tip={visible ? undefined : $t("workspace.menu")} aria-label={$t("workspace.menu")}
   aria-haspopup="dialog" aria-expanded={visible} onmousedown={e=>e.preventDefault()} onclick={toggle}>
   {#if logo}<img src={logo} alt="" width="30" height="30"/>{:else if visible}<X size={18}/>{:else}<Menu size={18}/>{/if}
 </button>

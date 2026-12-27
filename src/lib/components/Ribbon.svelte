@@ -3,9 +3,9 @@
   // to all day (Files, search, the graph, tags, today's note) one click away,
   // with Settings at the bottom. Each button runs the same command as its
   // entry in the main menu, so the two can never disagree.
-  import { FolderTree, FolderSearch, Waypoints, Hash, CalendarDays, Settings } from "@lucide/svelte";
+  import { FolderTree, FolderSearch, Waypoints, Hash, ListChecks, NotebookPen, CalendarDays, Settings } from "@lucide/svelte";
   import { t, type MessageKey } from "$lib/i18n";
-  import { shortcutText } from "$lib/shortcuts";
+  import { shortcuts, shortcutText, type CommandId } from "$lib/shortcuts";
   import { treeOpen } from "$lib/stores/workspace";
 
   let { canFiles = false, filesShown = false }: {
@@ -17,28 +17,35 @@
 
   const run = (id: string) => () =>
     (window as unknown as { __mdhero_menu: (id: string) => void }).__mdhero_menu(id);
-  const tip = (label: MessageKey, keys: string | undefined) => (keys ? `${$t(label)} (${keys})` : $t(label));
+  /** The name, with its keys when it has any. */
+  const tip = (label: MessageKey, id: CommandId) => ($shortcuts[id] ? `${$t(label)} (${$shortcutText[id]})` : $t(label));
 </script>
 
 <nav class="ribbon" aria-label={$t("workspace.ribbon")}>
   <button class="tree-toggle" class:active={filesShown} aria-expanded={$treeOpen} disabled={!canFiles}
-    onclick={run("files")} title={tip("workspace.files", $shortcutText.files)} aria-label={$t("workspace.files")}>
+    onclick={run("files")} data-tip-side="right" data-tip={tip("workspace.files", "files")} aria-label={$t("workspace.files")}>
     <FolderTree size={18}/>
   </button>
-  <button onclick={run("folder_search")} title={tip("folderSearch.title", $shortcutText.folder_search)} aria-label={$t("folderSearch.title")}>
+  <button onclick={run("folder_search")} data-tip-side="right" data-tip={tip("folderSearch.title", "folder_search")} aria-label={$t("folderSearch.title")}>
     <FolderSearch size={18}/>
   </button>
-  <button onclick={run("graph")} title={tip("graph.title", $shortcutText.graph)} aria-label={$t("graph.title")}>
+  <button onclick={run("graph")} data-tip-side="right" data-tip={tip("graph.title", "graph")} aria-label={$t("graph.title")}>
     <Waypoints size={18}/>
   </button>
-  <button onclick={run("tags")} title={tip("tags.title", $shortcutText.tags)} aria-label={$t("tags.title")}>
+  <button onclick={run("tags")} data-tip-side="right" data-tip={tip("tags.title", "tags")} aria-label={$t("tags.title")}>
     <Hash size={18}/>
   </button>
-  <button onclick={run("daily_note")} title={tip("notes.dailyNote", $shortcutText.daily_note)} aria-label={$t("notes.dailyNote")}>
+  <button onclick={run("tasks")} data-tip-side="right" data-tip={tip("tasks.title", "tasks")} aria-label={$t("tasks.title")}>
+    <ListChecks size={18}/>
+  </button>
+  <button onclick={run("daily_note")} data-tip-side="right" data-tip={tip("notes.dailyNote", "daily_note")} aria-label={$t("notes.dailyNote")}>
+    <NotebookPen size={18}/>
+  </button>
+  <button onclick={run("calendar")} data-tip-side="right" data-tip={tip("calendar.title", "calendar")} aria-label={$t("calendar.title")}>
     <CalendarDays size={18}/>
   </button>
   <span class="space"></span>
-  <button onclick={run("settings")} title={tip("settings.title", $shortcutText.settings)} aria-label={$t("settings.title")}>
+  <button onclick={run("settings")} data-tip-side="right" data-tip={tip("settings.title", "settings")} aria-label={$t("settings.title")}>
     <Settings size={18}/>
   </button>
 </nav>

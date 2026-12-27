@@ -12,7 +12,7 @@ test.afterEach(async ({ page }) => {
   expect(await fake.unknown(page)).toEqual([]);
 });
 
-const themeButton = (page: Page) => page.getByTitle("Toggle theme");
+const themeButton = (page: Page) => page.getByRole("button", { name: "Toggle theme" });
 const html = (page: Page) => page.locator("html");
 
 /** Press the toolbar's theme button until it shows `icon` (☀ light, ☾ dark, ◑ system). */

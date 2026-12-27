@@ -281,6 +281,8 @@
     "lineNumbersHint": "Afficher les numéros de ligne dans la marge de l'éditeur.",
     "syntaxHighlighting": "Coloration syntaxique",
     "syntaxHighlightingHint": "Colorer les titres, les liens, l'emphase, les listes et le code dans l'éditeur.",
+    "spellcheck": "Vérifier l’orthographe",
+    "spellcheckHint": "Souligne, là où vous écrivez ou modifiez, les mots que le correcteur du système ne connaît pas. Il ne connaît en général que la langue du système. Maj+clic droit sur un mot affiche des suggestions.",
     "splitPreviewSide": "Côté de l'aperçu en mode Fractionné",
     "splitPreviewSideHint": "La moitié de la fenêtre occupée par l'aperçu en direct en mode Fractionné. L'éditeur occupe l'autre moitié.",
     "splitPreviewRight": "Droite",
@@ -423,6 +425,7 @@
     "fullscreen": "Passer en plein écran",
     "minimize": "Réduire",
     "maximize": "Agrandir",
+    "exportDocx": "Exporter vers Word…",
     "exportHtml": "Exporter en HTML…"
   },
   "files": {
@@ -539,6 +542,32 @@
     "deleteConfirm": "Oui, supprimer toutes les versions",
     "saveFirst": "Enregistrez d’abord vos modifications.",
     "failed": "Cela n’a pas fonctionné. {err}"
+  },
+  "tasks": {
+    "title": "Tâches",
+    "count": "{open} à faire · {done} terminées",
+    "showDone": "Afficher les terminées",
+    "filter": "Filtrer les tâches",
+    "doing": "En cours",
+    "none": "Pas encore de tâche dans ce dossier. Une ligne qui commence par - [ ] est une tâche.",
+    "allDone": "Tout est terminé.",
+    "changed": "Le document a changé. La liste a été relue."
+  },
+  "calendar": {
+    "title": "Calendrier des notes du jour",
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "today": "Aujourd’hui",
+    "hasNote": "a une note",
+    "hint": "Les jours marqués d’un point ont une note. Choisir un autre jour en crée une."
+  },
+  "beside": {
+    "title": "Afficher un document à côté…",
+    "placeholder": "Document à afficher à côté",
+    "swap": "Mettre au premier plan",
+    "same": "Ce document est déjà au premier plan.",
+    "show": "Afficher à côté",
+    "hide": "Fermer le document à côté"
   },
   "quickOpen": {
     "title": "Aller au fichier",

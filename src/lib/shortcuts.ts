@@ -12,10 +12,10 @@ import { derived, writable } from "svelte/store";
 import { isMac } from "./utils/platform";
 
 export type CommandId =
-  | "new_document" | "open" | "open_folder" | "paste_md" | "save" | "save_as" | "export_html" | "print" | "close_tab" | "quit"
+  | "new_document" | "open" | "open_folder" | "paste_md" | "save" | "save_as" | "export_html" | "export_docx" | "print" | "close_tab" | "quit"
   | "toggle_edit" | "toggle_raw" | "find" | "folder_search"
   | "files" | "outline" | "graph" | "toggle_theme" | "zen" | "zoom_in" | "zoom_out" | "zoom_reset"
-  | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open" | "rename" | "history" | "daily_note" | "from_template" | "tags"
+  | "next_tab" | "prev_tab" | "settings" | "shortcuts" | "palette" | "quick_open" | "rename" | "history" | "daily_note" | "calendar" | "from_template" | "tags" | "tasks" | "beside"
   | "table_insert" | "table_row" | "table_column" | "table_delete_row" | "table_delete_column" | "table_format";
 
 export type ShortcutGroup = "file" | "edit" | "view";
@@ -40,8 +40,10 @@ export const COMMANDS: ShortcutCommand[] = [
   { id: "rename", group: "file", label: "rename.title", keys: "F2" },
   { id: "history", group: "file", label: "history.title", keys: "" },
   { id: "daily_note", group: "file", label: "notes.dailyNote", keys: "Ctrl+Shift+D" },
+  { id: "calendar", group: "file", label: "calendar.title", keys: "" },
   { id: "from_template", group: "file", label: "notes.fromTemplate", keys: "Ctrl+Shift+N" },
   { id: "export_html", group: "file", label: "menu.exportHtml", keys: "Ctrl+Shift+E" },
+  { id: "export_docx", group: "file", label: "menu.exportDocx", keys: "" },
   { id: "print", group: "file", label: "menu.print", keys: "Ctrl+P" },
   { id: "close_tab", group: "file", label: "menu.closeTab", keys: "Ctrl+W" },
   { id: "quit", group: "file", label: "menu.quit", keys: "Ctrl+Q" },
@@ -59,6 +61,8 @@ export const COMMANDS: ShortcutCommand[] = [
   { id: "outline", group: "view", label: "workspace.outline", keys: "Ctrl+Shift+O" },
   { id: "graph", group: "view", label: "graph.title", keys: "Ctrl+Shift+G" },
   { id: "tags", group: "view", label: "tags.title", keys: "Ctrl+Shift+L" },
+  { id: "tasks", group: "view", label: "tasks.title", keys: "Ctrl+Shift+K" },
+  { id: "beside", group: "view", label: "beside.title", keys: "" },
   { id: "toggle_theme", group: "view", label: "menu.toggleTheme", keys: "Ctrl+Shift+T" },
   { id: "zen", group: "view", label: "menu.zenMode", keys: "Ctrl+Shift+F" },
   { id: "zoom_in", group: "view", label: "shortcuts.zoomIn", keys: "Ctrl+=" },

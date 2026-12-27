@@ -49,6 +49,11 @@ export const HOME_TAB_ID = "__home__";
 /** The document graph's tab. Like Home it is not a document: there is at most
  *  one, it is not remembered between launches, and nothing is saved for it. */
 export const GRAPH_TAB_ID = "__graph__";
+/** The page with the folder's tasks: a tab of the same kind. */
+export const TASKS_TAB_ID = "__tasks__";
+
+/** Whether `id` is one of the pages that have a tab but are not documents. */
+export const isPageTab = (id: string | null) => id === GRAPH_TAB_ID || id === TASKS_TAB_ID;
 
 /** A tab group as saved with the session: its look and the files it held. */
 export interface SavedGroup {
@@ -124,10 +129,10 @@ function createTabStore() {
   const tabs = writable<Tab[]>([]);
   const activeTabId = writable<string | null>(HOME_TAB_ID);
   const groups = writable<TabGroup[]>([]);
-  /** Whether the document graph has a tab. */
-  const graphOpen = writable(false);
-  /** The tab that was in front when the graph came up, to go back to. */
-  let beforeGraph: string | null = null;
+  /** The pages that have a tab (the graph, the tasks), in the order they were opened. */
+  const openPages = writable<string[]>([]);
+  /** The document that was in front when a page came up, to go back to. */
+  let beforePage: string | null = null;
 
   // Captured once, before the persistence subscription below overwrites the
   // key with this (empty) session. `restoreSession` reads it on launch.
@@ -230,7 +235,7 @@ function createTabStore() {
 
   function closeTab(id: string) {
     if (id === HOME_TAB_ID) return; // Can't close home tab
-    if (id === GRAPH_TAB_ID) { closeGraph(); return; }
+    if (isPageTab(id)) { closePage(id); return; }
     saveScrollPosition();
     const currentTabs = get(tabs);
     const idx = currentTabs.findIndex((t) => t.id === id);
@@ -253,21 +258,21 @@ function createTabStore() {
     activeTabId.set(HOME_TAB_ID);
   }
 
-  /** Brings the document graph's tab to the front, opening it if need be. */
-  function openGraph() {
+  /** Brings a page's tab (the graph, the tasks) to the front, opening it if need be. */
+  function openPage(id: string) {
     const active = get(activeTabId);
-    if (active === GRAPH_TAB_ID) return;
+    if (active === id) return;
     saveScrollPosition();
-    beforeGraph = active;
-    graphOpen.set(true);
-    activeTabId.set(GRAPH_TAB_ID);
+    if (!isPageTab(active)) beforePage = active;
+    openPages.update((pages) => (pages.includes(id) ? pages : [...pages, id]));
+    activeTabId.set(id);
   }
 
-  /** Closes the graph's tab; from it, goes back to where one came from. */
-  function closeGraph() {
-    graphOpen.set(false);
-    if (get(activeTabId) !== GRAPH_TAB_ID) return;
-    const back = get(tabs).find((t) => t.id === beforeGraph);
+  /** Closes a page's tab; from it, goes back to where one came from. */
+  function closePage(id: string) {
+    openPages.update((pages) => pages.filter((p) => p !== id));
+    if (get(activeTabId) !== id) return;
+    const back = get(tabs).find((t) => t.id === beforePage);
     const next = back ?? nearestShownTab(get(tabs), collapsedGroupIds(get(groups)), get(tabs).length - 1);
     activeTabId.set(next ? next.id : HOME_TAB_ID);
   }
@@ -537,9 +542,9 @@ function createTabStore() {
     reorderTabs,
     reorderGroup,
     goHome,
-    graphOpen,
-    openGraph,
-    closeGraph,
+    openPages,
+    openPage,
+    closePage,
     setEditing,
     updateEditContent,
     markSaved,
