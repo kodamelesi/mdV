@@ -21,6 +21,30 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.13.1",
+    date: "2026-12-27",
+    notes: {
+      en: [
+        "Tooltips in the panels and windows show every time too: Files, the outline, the search bar, tasks, the calendar and the rest.",
+      ],
+      tr: [
+        "Panellerdeki ve pencerelerdeki ipuçları da artık her seferinde görünüyor: Dosyalar, başlıklar, arama çubuğu, görevler, takvim ve diğerleri.",
+      ],
+      de: [
+        "Auch die Tooltips in den Bereichen und Fenstern erscheinen jetzt jedes Mal: Dateien, Gliederung, Suchleiste, Aufgaben, Kalender und die übrigen.",
+      ],
+      es: [
+        "Los mensajes de ayuda de los paneles y las ventanas también aparecen siempre: Archivos, el esquema, la barra de búsqueda, las tareas, el calendario y los demás.",
+      ],
+      fr: [
+        "Les infobulles des panneaux et des fenêtres s’affichent aussi à chaque fois : Fichiers, le plan, la barre de recherche, les tâches, le calendrier et les autres.",
+      ],
+      "zh-CN": [
+        "面板和窗口中的提示现在也每次都会显示：文件、大纲、搜索栏、任务、日历等。",
+      ],
+    },
+  },
+  {
     version: "0.13.0",
     date: "2026-12-27",
     notes: {
